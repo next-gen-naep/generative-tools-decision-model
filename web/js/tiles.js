@@ -232,6 +232,13 @@ export const RENDERERS = {
       : t.preset === 'change' ? "Shades show NAEP's test of each state's change."
       : "Shades show NAEP's test of each state against the nation.";
     body.append(h(`<div class="bar-note">${note} ${sig} Click a state, or move to it with the arrow keys and press Enter, to add it to the comparison.</div>`));
+    const st = (t.props.states || []).filter((s) => s.value != null && s.se);
+    if (t.depth === 'expert' && st.length > 5) {
+      const ses = st.map((s) => s.se).sort((a, b) => a - b), med = ses[Math.floor(ses.length / 2)];
+      const top = [...st].sort((a, b) => b.value - a.value), lead = top[0];
+      const tied = top.filter((s) => s !== lead && lead.value - s.value < 1.96 * Math.sqrt(lead.se ** 2 + s.se ** 2)).length;
+      body.append(h(`<p class="bar-note">State margins of error (95%) run from ±${(1.96 * ses[0]).toFixed(1)} to ±${(1.96 * ses.at(-1)).toFixed(1)} points. Two states with typical standard errors (${med.toFixed(1)}) need to differ by about ${(1.96 * Math.SQRT2 * med).toFixed(1)} points before the difference is likely to be real. By that rough rule, ${tied} state${tied === 1 ? '' : 's'} can't be told apart from ${esc(lead.label)} at the top. Hover a state for its score and standard error; for NAEP's own tests, shade by the nation or open the ranking's uncertainty view.</p>`));
+    }
   },
 
   gap(body, t, ctx) {
@@ -245,21 +252,26 @@ export const RENDERERS = {
     const verdict = { wider: 'significantly wider than', narrower: 'significantly narrower than', ns: 'not significantly different from' }[hd.sig] || 'compared with';
     const unitWord = t.unit === '%' ? ' pts' : hd.now !== null && Math.abs(Math.round(hd.now)) === 1 ? ' point' : ' points';
     const where = p.dimension === 'groups' ? ` in ${esc(p.place)}` : '';
-    body.append(h(`<p class="gap-head"><b>${hd.now === null ? '‡' : hd.now.toFixed(0) + unitWord}</b> between ${esc(p.a.label)} and ${esc(p.b.label)}${where} in ${p.latest},
+    const intro = t.depth === 'intro', expert = t.depth === 'expert';
+    const nowPt = p.points.find((q) => q.year === p.latest), mo = (pt) => (pt?.gap_se ? ` ± ${(1.96 * pt.gap_se).toFixed(1)}` : '');
+    body.append(h(`<p class="gap-head"><b>${hd.now === null ? '‡' : hd.now.toFixed(0) + unitWord}</b>${expert ? mo(nowPt) : ''} between ${esc(p.a.label)} and ${esc(p.b.label)}${where} in ${p.latest},
       ${verdict} ${hd.then === null ? '‡' : hd.then.toFixed(0)} in ${p.ref}.</p>`));
+    if (intro && hd.sig) body.append(h(`<p class="bar-note">${hd.sig === 'ns' ? `In plain words: NAEP can't be sure the gap changed since ${p.ref}. A difference this small could come from which students happened to be tested.`
+      : `In plain words: the gap really did ${hd.sig === 'wider' ? 'grow' : 'shrink'} since ${p.ref}. Check which group moved: a gap can shrink because the higher group fell.`}</p>`));
     const host = document.createElement('div');
     host.className = 'chart';
     host.style.minHeight = '170px';
     body.append(host);
     const colorA = p.dimension === 'places' ? ctx.color(p.a.key) : 'var(--series-1)';
     const colorB = p.dimension === 'places' ? ctx.color(p.b.key) : 'var(--series-2)';
-    requestAnimationFrame(() => gapChart(host, { ...p, mode: t.preset, unit: t.unit, colorA, colorB }));
+    requestAnimationFrame(() => gapChart(host, { ...p, mode: t.preset, unit: t.unit, colorA, colorB, band: expert }));
     const leg = t.preset === 'dumbbell'
       ? `<span class="mk"><i class="sw" style="background:${colorA}"></i>${esc(p.a.label)}</span><span class="mk"><i class="sw" style="background:${colorB}"></i>${esc(p.b.label)}</span>`
       : t.preset === 'bars'
       ? `<span class="mk"><i class="sw" style="background:var(--seq-700)"></i>${p.latest}</span><span class="mk"><i class="sw" style="background:var(--seq-400)"></i>gap significantly different from ${p.latest}</span><span class="mk"><i class="sw" style="background:var(--surface);outline:1.5px dashed var(--seq-400);outline-offset:-1.5px"></i>not significantly different</span>`
       : `<span class="mk"><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="var(--series-1)"/></svg>gap significantly different from ${p.latest}</span><span class="mk"><svg width="10" height="10"><circle cx="5" cy="5" r="3.5" fill="none" stroke="var(--series-1)" stroke-width="1.5"/></svg>not significantly different</span>`;
-    body.append(h(`<div class="legend">${leg}</div><div class="bar-note">Gap = ${esc(p.a.label)} minus ${esc(p.b.label)}. Whether the gap changed is tested by the NAEP Data Service.</div>`));
+    const bandLeg = expert && t.preset === 'line' && p.points.some((q) => q.gap_se) ? '<span class="mk"><i class="sw-range"></i>95% margin of each year\'s gap</span>' : '';
+    body.append(h(`<div class="legend">${leg}${bandLeg}</div><div class="bar-note">Gap = ${esc(p.a.label)} minus ${esc(p.b.label)}. Whether the gap changed is tested by the NAEP Data Service.${expert ? ` Margins combine both groups' standard errors (±1.96 × √(SE₁² + SE₂²)); NAEP's own test of the change also accounts for how the samples overlap, so use the marks, not the margins, to judge change.` : ''}</div>`));
   },
 
   distribution(body, t, ctx) {
@@ -319,6 +331,14 @@ export const RENDERERS = {
     } else {
       requestAnimationFrame(() => spreadChart(host, { places: p.places, year: p.latest, colorOf: ctx.color, focus: p.focus }));
       body.append(h(`<div class="bar-note">${p.latest}. Box = middle half of students (25th–75th percentile); whiskers reach the 10th and 90th.</div>`));
+      if (t.depth === 'expert') {
+        // the numbers behind the boxes, with each average's margin and a spread figure (SD ≈ (P90 − P10) / 2.563 if scores are roughly normal)
+        const rows = p.places.map((pl) => ({ pl, v: pl.points.find((pt) => pt.year === p.latest), m: (p.means || {})[pl.key] })).filter((r) => r.v && r.v.p10 != null);
+        const cells = (r) => ['p10', 'p25', 'p50', 'p75', 'p90'].map((k) => `<td>${r.v[k] == null ? '‡' : Math.round(r.v[k])}</td>`).join('');
+        body.append(h(`<div class="table-wrap"><table class="data fit"><thead><tr><td></td><th scope="col">10th</th><th scope="col">25th</th><th scope="col">Median</th><th scope="col">75th</th><th scope="col">90th</th><th scope="col">Average</th><th scope="col">SD (est.)</th></tr></thead><tbody>
+          ${rows.map((r) => `<tr><th scope="row">${esc(r.pl.label)}</th>${cells(r)}<td>${r.m?.value != null ? `${r.m.value.toFixed(1)}${r.m.se ? ` ±${(1.96 * r.m.se).toFixed(1)}` : ''}` : '—'}</td><td>${r.v.p90 != null ? ((r.v.p90 - r.v.p10) / 2.563).toFixed(0) : '—'}</td></tr>`).join('')}
+          </tbody></table></div><div class="table-note">SD estimated as (90th − 10th) / 2.563, which assumes roughly normal scores. A difference in averages divided by the SD is the effect size (Cohen's d).</div>`));
+      }
     }
     // students vs the average: the chance range of an average is far narrower than the spread of students, and
     // showing only the first makes differences look bigger and surer than they are (Hofman et al. 2020; Zhang et al. 2023)
@@ -341,6 +361,9 @@ export const RENDERERS = {
     if (t.preset === 'cuts' && p.cuts) { cutsView(body, t); return; }
     if (!p.rows.length) { body.append(h('<p class="bar-note">Achievement-level results are not available for this selection.</p>')); return; }
     const focus = t.preset === 'proficient_focus';
+    const intro = t.depth === 'intro', expert = t.depth === 'expert';
+    const r0 = p.rows[0], tot0 = r0.at_or_above_proficient ?? ((r0.proficient ?? 0) + (r0.advanced ?? 0));
+    if (intro) body.append(h(`<p class="gap-head">About <b>${Math.round(tot0 / 10)} in 10</b> students in ${esc(r0.label)} scored at or above Proficient. Proficient is a high bar, not the same as working at grade level.</p>`));
     const segs = [
       ['below', 'Below Basic', focus ? 'var(--grid)' : 'var(--seq-200)', focus ? 'var(--ink-2)' : 'var(--seq-700)'],
       ['basic', 'Basic', focus ? 'var(--axis)' : 'var(--seq-300)', focus ? 'var(--ink-2)' : '#0b0b0b'],
@@ -360,6 +383,17 @@ export const RENDERERS = {
     }
     body.append(h(`<div class="legend">${segs.map(([, label, bg]) => `<span class="mk"><i class="sw" style="background:${bg}"></i>${label}</span>`).join('')}</div>
       <div class="bar-note">${p.year}. Percentages may not sum to 100 due to rounding.</div>`));
+    if (expert && p.cuts?.pct) {
+      // where each cut score falls among students: the share above a cut depends on where the cut sits in the spread
+      const c = p.cuts, q = c.pct, ks = [[10, 'p10'], [25, 'p25'], [50, 'p50'], [75, 'p75'], [90, 'p90']];
+      const pctOf = (v) => { if (v <= q.p10) return '10th or lower'; if (v >= q.p90) return '90th or higher';
+        for (let i = 1; i < ks.length; i++) { const [a, ka] = ks[i - 1], [b, kb] = ks[i];
+          if (v <= q[kb]) return `${Math.round(a + (b - a) * (v - q[ka]) / (q[kb] - q[ka]))}th`; } return ''; };
+      body.append(h(`<table class="data fit cut-table"><thead><tr><th scope="col">Cut score</th><th scope="col">Score</th><th scope="col">Percentile in ${esc(c.place)}</th><th scope="col">Points from the middle student</th></tr></thead><tbody>
+        ${[['Basic', c.basic], ['Proficient', c.proficient]].map(([n, v]) => `<tr><th scope="row">${n}</th><td>${v}</td><td>about the ${pctOf(v)}</td><td>${v - q.p50 >= 0 ? '+' : '−'}${Math.abs(v - q.p50).toFixed(0)}</td></tr>`).join('')}
+        </tbody></table>
+        <div class="bar-note">Scale 0–500. The middle student scored ${Math.round(q.p50)}${c.mean != null ? `, the average ${c.mean.toFixed(1)}` : ''}. The share above a cut depends on how many students sit near it, so the same score change can move the share at Basic and the share at Proficient by different amounts.</div>`));
+    }
   },
 
   table(body, t) {

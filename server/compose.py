@@ -19,6 +19,7 @@ The model never writes text or numbers. It only scores catalog entries.
 """
 import hashlib
 import json
+import math
 import os
 import re
 import threading
@@ -2524,14 +2525,16 @@ def _tile(tid, q, d, facts, a1, scores, sids, sup, links, a2, fups):
     g_text = C.guide(tid, base["preset"])   # the line for this version; a tool without one gets none rather than a wrong one
     guided = q.get("arm") == "new" and g_text is not None
     guides = {tid: g_text} if g_text else {}
-    pt = LR.parts(tid, support=q["support"], set_by_you=(q.get("lit") or {}).get("support_set_by") == "you",
+    chosen = (q.get("lit") or {}).get("support_set_by") == "you"
+    pt = LR.parts(tid, support=q["support"], set_by_you=chosen,
                   stat_index=_how_level(q), prompt=q.get("prompt", ""),
                   mastery=_mastery(q, _TOOL_DYN.get(tid, "")) if guided else 0.0,
                   seen=sum(1 for h in q.get("history", []) if tid in (h.get("tiles") or [])),
                   n_years=len(q["years"]), band_on=bool(q.get("band_on")), guided=guided, guides=guides)
     if q.get("learner"):  # the new rows: uncertainty picture, guides for value readers, fading on evidence (step 5)
         LR.adapt(tid, pt, q["learner"], seen=sum(1 for h in q.get("history", []) if tid in (h.get("tiles") or [])),
-                 evidence=_mastery(q, _TOOL_DYN.get(tid, "")), n_years=len(q["years"]), guided=guided, guides=guides)
+                 evidence=_mastery(q, _TOOL_DYN.get(tid, "")), n_years=len(q["years"]), guided=guided, guides=guides,
+                 chosen=chosen)
     base["toggles"].update(pt["toggles"])
     base.update({k: pt[k] for k in ("depth", "guide", "guide_folded", "picture", "marks", "axis_controls") if k in pt})
     if (q.get("worries") or {}).get(tid):  # Gal's worry question for what the question takes for granted
@@ -3193,10 +3196,12 @@ def _gap_props(q, d):
     L = q["latest"]
     if q["group"] != "TOTAL":
         vals = {(r["group"], r["year"]): r["value"] for r in d.get("groups", [])}
+        ses = {(r["group"], r["year"]): r.get("se") for r in d.get("groups", [])}
         labels = {r["group"]: r["group_label"] for r in d.get("groups", [])}
         dim = "groups"
     else:
         vals = {(r["juris"], r["year"]): r["value"] for r in d["total"]}
+        ses = {(r["juris"], r["year"]): r.get("se") for r in d["total"]}
         labels = {j: C.JURIS.get(j, j) for j in (a, b)}
         dim = "places"
     # orient so the gap is positive in the latest year (a = higher group)
@@ -3222,7 +3227,11 @@ def _gap_props(q, d):
                 else:
                     larger = (raw == "higher") != flip  # oriented gap larger in latest year?
                     sig = "wider" if larger else "narrower"
-        pts.append({"year": y, "a": va, "b": vb, "gap": gap, "latest_vs": sig})
+        sa, sb = ses.get((a, y)), ses.get((b, y))
+        # the gap's standard error from both groups' (treated as independent samples): for the margin drawn in the
+        # advanced view; whether the gap changed still comes from NAEP's own test above
+        gse = math.sqrt(sa ** 2 + sb ** 2) if sa and sb else None
+        pts.append({"year": y, "a": va, "b": vb, "gap": gap, "gap_se": gse, "latest_vs": sig})
     # A significant change is "wider" or "narrower" by size, so a gap that flips sign isn't called wider.
     g_latest = next((p["gap"] for p in pts if p["year"] == L), None)
     for p in pts:

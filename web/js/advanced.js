@@ -460,6 +460,7 @@ export function districts(body, t, ctx) {
   const val = (i) => (mode === 'vs_large_city' ? i.value - p.large_city : mode === 'change' ? (i.ref_value == null ? null : i.value - i.ref_value) : i.value);
   const rows = items.map((i) => ({ ...i, v: val(i) })).filter((i) => i.v !== null).sort((a, b) => b.v - a.v);
   const hl = new Set(p.highlight || []);
+  const expert = t.depth === 'expert';
   let html = '';
   if (mode === 'rank') {
     const lo = Math.min(...rows.map((r) => r.value - 1.96 * (r.se || 0)), p.large_city ?? Infinity) - 1;
@@ -468,7 +469,7 @@ export function districts(body, t, ctx) {
     html = rows.map((r) => `<div class="rk-row ${hl.has(r.key) ? 'hl' : ''}" data-k="${r.key}"><span class="name">${esc(r.label)}</span><div class="rk-track">
       ${r.se ? `<i class="rk-range" style="left:${pos(r.value - 1.96 * r.se)}%;width:${pos(r.value + 1.96 * r.se) - pos(r.value - 1.96 * r.se)}%"></i>` : ''}
       <i class="rk-dot" style="left:${pos(r.value)}%"></i>${p.large_city != null ? `<i class="rk-ref" style="left:${pos(p.large_city)}%"></i>` : ''}</div>
-      <span class="rk-val">${fmt(r.value, t.unit, true)}</span></div>`).join('');
+      <span class="rk-val">${fmt(r.value, t.unit, true)}${expert && r.se ? `<span class="rk-se"> ±${(1.96 * r.se).toFixed(1)}</span>` : ''}</span></div>`).join('');
   } else {
     const m = Math.max(1, ...rows.map((r) => Math.abs(r.v)));
     html = rows.map((r) => `<div class="diff-row rk-row ${hl.has(r.key) ? 'hl' : ''}" data-k="${r.key}"><span class="name">${esc(r.label)}</span>
@@ -477,8 +478,9 @@ export function districts(body, t, ctx) {
   }
   // one colour either way: these differences aren't tested for significance, so red and blue would claim too much
   const ref = mode === 'rank' && p.large_city != null ? `<div class="legend"><span class="mk"><i class="sw-line"></i>Large-city average, ${fmt(p.large_city, t.unit, true)}</span><span class="mk"><i class="sw-range"></i>margin of error</span></div>` : '';
-  body.append(h(`${ref}<div class="ranks" style="max-height:330px">${html}</div>`));
-  const note = mode === 'rank' ? `${p.year}. Each bar is a district's margin of error (95%).`
+  body.append(h(`${ref}<div class="ranks${expert && mode === 'rank' ? ' ranks--se' : ''}" style="max-height:330px">${html}</div>`));
+  const lcTied = mode === 'rank' && p.large_city != null ? rows.filter((r) => r.se && Math.abs(r.value - p.large_city) < 1.96 * r.se).length : 0;
+  const note = mode === 'rank' ? `${p.year}. Each bar is a district's margin of error (95%).${expert ? ` Margins are ±1.96 standard errors. ${lcTied} of ${rows.length} districts have the large-city average inside their margin (a rough check; NAEP's own tests are in the comparison tool).` : ''}`
     : mode === 'vs_large_city' ? `${p.year}. Difference from large city (${fmt(p.large_city, t.unit, true)}); not tested for significance here.`
       : `Change from ${p.ref_year} to ${p.year}; districts that joined later are left out.`;
   const sortedBy = mode === 'rank' ? 'average score' : mode === 'vs_large_city' ? 'difference from large city' : 'change';

@@ -73,6 +73,8 @@ six-step scale of statistical literacy drawn from education research. The scale 
 - **Newcomers** get simpler versions of each tool: a one-line "how to read this" that fades after a couple of
   uses, the chance band already drawn, and a ranking that shows only the top few and the places asked about.
 - **Experienced readers** get significance markers, standard errors, more simulated draws and the full ranking.
+  The map, district ranking, gap, score distribution and achievement levels also show their margins of error and
+  the numbers behind the picture, such as where the cut scores fall among students.
 - **Over a session,** the app keeps track of which ideas a person already uses. When their questions show they
   reason about, say, chance, the tools for that idea go one step deeper while the others stay as they were. A
   caution card already seen opens folded the next time.

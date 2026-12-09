@@ -309,10 +309,11 @@ def folded(evidence, seen):
     return evidence >= MASTERY_DEEPENS or (seen >= GUIDE_FADES_AFTER and evidence >= 0)
 
 
-def adapt(tid, out, prof, *, seen, evidence, n_years, guided, guides):
-    """The new rows on top of `parts` for one tool. Changes `out` in place."""
+def adapt(tid, out, prof, *, seen, evidence, n_years, guided, guides, chosen=False):
+    """The new rows on top of `parts` for one tool. Changes `out` in place. `chosen`: the person picked the support
+    level themselves, so the level alone decides whether the how-to-read line shows."""
     if guided:
-        wants = out.get("depth") == "intro" or prof.get("vis") in GUIDE_VIS
+        wants = out.get("depth") == "intro" or (prof.get("vis") in GUIDE_VIS and not chosen)
         out.pop("guide", None)
         if wants and not folded(evidence, seen):
             out["guide"] = guides[tid]

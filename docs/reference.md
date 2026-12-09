@@ -256,7 +256,13 @@ Based on the project's research synthesis (`docs/research/synthesis.md`, not inc
 - **Depth follows the learner's literacy read**, a 6-level scale, or the level they choose. Newcomers get a
   one-line "how to read this" inside each tool (it fades after two encounters), the chance band on, a simpler
   simulator (one button, a plain verdict) and a rank tool showing only the top 5 and the places asked about.
-  Experts get significance markers, more draws, standard errors and the full rank list.
+  Experts get significance markers, more draws, standard errors and the full rank list. Each tool draws its own
+  advanced layer: the gap gets each year's margin, the map and district ranking print every margin of error and how
+  far apart two places must be before the difference is likely real, the score distribution gets a table of
+  percentiles with each average's margin and an estimated standard deviation, and the achievement levels show
+  where each cut score falls among students. Newcomers to the gap and the achievement levels also get the result
+  in plain words. When the person picks a level themselves, that level alone decides whether the "how to read
+  this" line shows; otherwise a question that asks for a single value also gets it at first meeting.
 - **Per-concept learner model:** Von reads each question for evidence that the person already reasons about a
   dynamic (asks whether a change could be chance, uses percentiles, asks who was tested…). Using
   that dynamic's tool counts too. With enough evidence this session, that dynamic's tools go one level deeper for

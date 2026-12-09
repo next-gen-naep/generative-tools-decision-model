@@ -328,7 +328,7 @@ export function stateMap(host, { states, national, unit, mode, highlight, ref_ye
       const rank = ranked.indexOf(code) + 1;
       const diff = s.value !== null && national !== null ? s.value - national : null;
       const chg = s.ref_value != null && s.value !== null ? s.value - s.ref_value : null;
-      showTip(`<b>${s.label}</b><div class="tt-row"><span>Result</span><span>${fmt(s.value, unit, true)}</span></div>` +
+      showTip(`<b>${s.label}</b><div class="tt-row"><span>Result</span><span>${fmt(s.value, unit, true)}${s.se ? ` ± ${(1.96 * s.se).toFixed(1)}` : ''}</span></div>` +
         (chg !== null ? `<div class="tt-row"><span>Change since ${ref_year}</span><span>${chg >= 0 ? '+' : ''}${chg.toFixed(1)}</span></div>` : '') +
         (rank ? `<div class="tt-row"><span>Rank</span><span>${rank} of ${ranked.length}</span></div>` : '') +
         (diff !== null ? `<div class="tt-row"><span>vs national</span><span>${diff >= 0 ? '+' : ''}${diff.toFixed(1)}</span></div>` : '') +
@@ -427,7 +427,7 @@ export function slopeChart(host, { series, unit, from, to, focus }) {
 }
 
 // ------------------------------------------------------------------ gap chart
-export function gapChart(host, { points, mode, unit, latest, a, b, colorA, colorB }) {
+export function gapChart(host, { points, mode, unit, latest, a, b, colorA, colorB, band = false }) {
   host.innerHTML = '';
   const W = Math.max(260, host.clientWidth), H = Math.max(130, host.clientHeight || 200);
   const pts = points.filter((p) => p.gap !== null);
@@ -439,7 +439,9 @@ export function gapChart(host, { points, mode, unit, latest, a, b, colorA, color
   const inset = mode === 'line' ? 6 : bw0 / 2 + 8;   // the first bar or dot sits clear of the axis numbers
   const x = (yr) => M.l + inset + (years.length === 1 ? 0.5 : (years.indexOf(yr)) / (years.length - 1)) * (W - M.l - M.r - 2 * inset);
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Gap between ${a.label} and ${b.label}` }, host);
-  let vals = mode === 'dumbbell' ? pts.flatMap((p) => [p.a, p.b]) : pts.map((p) => p.gap);
+  const showBand = band && mode !== 'dumbbell' && pts.some((p) => p.gap_se);
+  const m = (p) => 1.96 * (p.gap_se || 0);
+  let vals = mode === 'dumbbell' ? pts.flatMap((p) => [p.a, p.b]) : showBand ? pts.flatMap((p) => [p.gap - m(p), p.gap + m(p)]) : pts.map((p) => p.gap);
   let lo = Math.min(...vals), hi = Math.max(...vals);
   if (mode !== 'dumbbell') { lo = Math.min(0, lo); }
   const pad = (hi - lo) * 0.12 || 2; hi += pad; if (mode === 'dumbbell') lo -= pad;
@@ -455,6 +457,10 @@ export function gapChart(host, { points, mode, unit, latest, a, b, colorA, color
     const t = el('text', { x: x(yr), y: H - M.b + 16, 'text-anchor': 'middle' }, svg); t.textContent = yr;
   });
   const bw = bw0;
+  if (showBand && mode === 'line') {   // advanced: each year's margin of error around the gap
+    const up = pts.map((p) => `${x(p.year)},${y(p.gap + m(p))}`), dn = pts.map((p) => `${x(p.year)},${y(p.gap - m(p))}`).reverse();
+    el('path', { d: `M${up.join('L')}L${dn.join('L')}Z`, fill: 'var(--series-1)', opacity: 0.14 }, svg);
+  }
   if (mode === 'bars') {
     // the bar itself says whether that year's gap differs from the latest: solid if it does, outlined if not
     for (const p of pts) {
@@ -462,6 +468,7 @@ export function gapChart(host, { points, mode, unit, latest, a, b, colorA, color
       el('rect', { x: x(p.year) - bw / 2, y: top, width: bw, height: Math.max(1, bot - top), rx: 3,
         fill: p.year === latest ? 'var(--seq-700)' : ns ? 'var(--surface)' : 'var(--seq-400)',
         stroke: p.year === latest ? 'none' : ns ? 'var(--seq-400)' : 'none', 'stroke-width': 1.5, 'stroke-dasharray': ns ? '3 2' : '' }, svg);
+      if (showBand && p.gap_se) el('line', { x1: x(p.year), x2: x(p.year), y1: y(p.gap + m(p)), y2: y(p.gap - m(p)), stroke: 'var(--ink-2)', 'stroke-width': 1.5 }, svg);
     }
   } else if (mode === 'dumbbell') {
     for (const p of pts) {
@@ -495,7 +502,7 @@ export function gapChart(host, { points, mode, unit, latest, a, b, colorA, color
     const p = points.find((q) => q.year === yr);
     const sig = p.latest_vs ? { ns: `not significantly different from the ${latest} gap`, wider: `the ${latest} gap is significantly wider`, narrower: `the ${latest} gap is significantly narrower` }[p.latest_vs] : '';
     showTip(`<b>${yr}</b><div class="tt-row"><span>${a.label}</span><span>${fmt(p.a, unit, true)}</span></div><div class="tt-row"><span>${b.label}</span><span>${fmt(p.b, unit, true)}</span></div>` +
-      `<div class="tt-row"><span>Gap</span><span>${p.gap === null ? '—' : p.gap.toFixed(1)}</span></div>${sig ? `<div style="opacity:.8">${sig}</div>` : ''}`, e.clientX, e.clientY);
+      `<div class="tt-row"><span>Gap</span><span>${p.gap === null ? '—' : p.gap.toFixed(1)}${band && p.gap_se ? ` ± ${(1.96 * p.gap_se).toFixed(1)}` : ''}</span></div>${sig ? `<div style="opacity:.8">${sig}</div>` : ''}`, e.clientX, e.clientY);
   });
   hit.addEventListener('pointerleave', hideTip);
 }
