@@ -1,0 +1,49 @@
+id,question,vis_level,chart_terms,misleading_aware
+v01,"What does NAEP actually test, and who takes it?",none,no,no
+v02,where do i find the interactive tool to make my own graphs of state results,none,yes,no
+v03,How are students picked for the Nation's Report Card? my kid's school was never asked,none,no,no
+v04,Is the NAEP Data Explorer hard to use? Can I make a map of states by score there?,none,yes,no
+v05,"what does the margin of error thing mean in the report, I keep seeing plus/minus numbers",none,no,no
+v06,how often is the test given,none,no,no
+v07,How should I read the confidence interval stuff in the technical notes?,none,no,no
+v08,Do the charts on the NAEP site start the axis at zero or not? want to know before I put one in my slides,none,yes,yes
+v09,What was Ohio's 8th grade math average in 2024?,read,no,no
+v10,"whats the percent of 4th graders at proficient in reading nationally, latest year",read,no,no
+v11,"On the bar chart of achievement levels, how tall is the Below Basic bar for Texas 8th grade reading?",read,yes,no
+v12,I'm on the map on the Utah state profile page. what's the number it shows for 4th grade math?,read,yes,no
+v13,What score did 8th graders nationally get in reading in 2022?,read,no,no
+v14,How many points is the average 12th grade math score? Dont have time to dig,read,no,no
+v15,Mississippi 4th grade reading score 2024??,read,no,no
+v16,What percent of Black 8th graders in Michigan scored at or above Basic in math last time?,read,no,no
+v17,"The y-axis on this chart starts at 240, so what is the actual value for the 2024 dot?",read,yes,yes
+v18,what's the national average for 8th grade science,read,no,no
+v19,What's the plus or minus on Maine's 4th grade math 2024 score?,read,no,no
+v20,How did Cleveland score in 8th grade math in 2024,read,no,no
+v21,Did the gap between Black and White 4th graders in math narrow since 2019?,between,no,no
+v22,The bars make it look like a cliff from 2019 to 2022 but the axis starts at 200. Is the drop really that big?,between,yes,yes
+v23,"Which state is ranked highest in 8th grade reading, and is it really different from #2?",between,no,no
+v24,"Two charts in the paper show math and reading drops, but one goes 0-500 and the other 230-290. Can I compare them at all?",between,yes,yes
+v25,Is the line going down since 2013 for 12th graders?,between,yes,no
+v26,"Compare Florida and California 4th grade reading, who's ahead?",between,no,no
+v27,"reporter used 2013 as the start year for the decline, but wasn't that a peak? what do the numbers look like from 2003?",between,no,yes
+v28,This map colors states red if they're even one point under the nation. Does that blow up tiny differences?,between,yes,yes
+v29,How much did 8th grade math fall from 2019 to 2022 for low-income kids vs higher income?,between,no,no
+v30,Did Texas do better than Oklahoma in 4th grade math,between,no,no
+v31,On the Data Explorer the bands for the two years overlap. So is the change real?,between,yes,no
+v32,Is 'plunging' fair when the graph only shows 2019 to 2024?,between,yes,yes
+v33,"Boys vs girls in 8th grade reading, who is ahead now and has that shifted over the years?",between,no,no
+v34,Board packet shows Basic/Proficient/Advanced percentages for 2022 and 2024 with different sample sizes. How do I compare them?,between,no,no
+v35,Will scores keep sliding or bounce back by 2028?,beyond,no,no
+v36,Where will we be in a few years if this line keeps heading down?,beyond,yes,no
+v37,Why did the graph for 8th grade math drop so sharply in 2022?,beyond,yes,no
+v38,does the dip in 2022 mean schools failed during covid?,beyond,no,no
+v39,If the trend were extended would 4th grade reading hit 200 by 2030? The axis is stretched so it looks steeper than it is,beyond,yes,yes
+v40,Why is the map for the South mostly dark compared to the Northeast?,beyond,yes,no
+v41,What does it mean for our school funding that we are in the lower tier?,beyond,no,no
+v42,Is the pandemic the reason for the drop or was the decline already underway before 2020?,beyond,no,no
+v43,Will the next report card show a recovery?,beyond,no,no
+v44,A think tank graph says phonics laws are why Mississippi rose. Are they cherry-picking the start year to make it work?,beyond,yes,yes
+v45,what do these results say about how prepared grads are for college,beyond,no,no
+v46,Why do differences between states look so small on this ranking graph when the headline says huge?,beyond,yes,yes
+v47,Are low scores in poor districts going to stay that way? The gap looks flat for 20 years,beyond,no,no
+v48,"how come 12th grade numbers look worse than 4th, are kids getting worse as they go up?",beyond,no,no

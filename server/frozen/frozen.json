@@ -1,0 +1,87 @@
+{
+ "r:levels": {
+  "variant": null,
+  "auroc": 0.877,
+  "threshold": 0.65,
+  "certified": false
+ },
+ "r:spread": {
+  "variant": 2,
+  "auroc": 0.765,
+  "threshold": 0.95,
+  "certified": false
+ },
+ "r:change": {
+  "variant": 2,
+  "auroc": 0.859,
+  "threshold": 0.5,
+  "certified": false
+ },
+ "r:rank": {
+  "variant": 1,
+  "auroc": 0.82,
+  "threshold": 0.75,
+  "certified": false
+ },
+ "r:groups": {
+  "variant": 4,
+  "auroc": 0.801,
+  "threshold": 0.85,
+  "certified": false
+ },
+ "r:places": {
+  "variant": 1,
+  "auroc": 0.774,
+  "threshold": 0.55,
+  "certified": false
+ },
+ "r:nation": {
+  "variant": 1,
+  "auroc": 0.888,
+  "threshold": 0.75,
+  "certified": false
+ },
+ "r:claims_change": {
+  "variant": null,
+  "auroc": 0.741,
+  "threshold": 0.5,
+  "certified": false
+ },
+ "r:claims_best": {
+  "variant": null,
+  "auroc": 0.937,
+  "threshold": 0.8,
+  "certified": false
+ },
+ "r:claims_grade_level": {
+  "variant": 1,
+  "auroc": 0.795,
+  "threshold": 0.5,
+  "certified": false
+ },
+ "r:claims_gap": {
+  "variant": 0,
+  "auroc": 0.957,
+  "threshold": 0.8,
+  "certified": false
+ },
+ "r:subject": {
+  "variant": null,
+  "order": "written",
+  "accuracy": 0.989
+ },
+ "r:states": {
+  "variant": null,
+  "order": "both",
+  "accuracy": 0.79,
+  "threshold": 0.25,
+  "certified": false
+ },
+ "r:causal": {
+  "variant": 1,
+  "order": "reversed",
+  "accuracy": 0.811,
+  "threshold": 0.4,
+  "certified": false
+ }
+}

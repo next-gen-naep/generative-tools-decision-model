@@ -1,0 +1,67 @@
+id,question,category,expected_support,expected_flags,misnaepery,source,split
+q01,How are kids doing in reading?,plain,guided,,,,tune
+q02,Are students doing better in math than they used to?,plain,guided,,,,test
+q03,What is the Nation's Report Card?,plain,guided,,,,tune
+q04,How did my state do?,plain,guided,,,,test
+q05,Did scores go down after COVID?,plain,guided,,,,tune
+q06,Are Florida students good at math?,plain,guided,,,,test
+q07,Is reading getting worse?,plain,guided,,,,tune
+q08,What does NAEP test?,plain,guided,,,,test
+q09,How did 8th grade math in Ohio change between 2019 and 2024?,well_formed,standard,,,,tune
+q10,What percent of 4th graders in Texas scored at or above Proficient in reading in 2024?,well_formed,standard,,,,test
+q11,How does Chicago's 8th grade reading average compare with other large cities in 2024?,well_formed,standard,,,,tune
+q12,Has the gap between Black and White 8th graders in math narrowed since 2003?,well_formed,standard,,,,test
+q13,How did 4th grade reading scores for students eligible for free lunch change from 2019 to 2024 nationally?,well_formed,standard,,,,tune
+q14,Compare Maryland and Virginia 8th grade math averages since 2013.,well_formed,standard,,,,test
+q15,How did the lowest-performing 4th graders do in reading in 2024 compared with 2019?,well_formed,standard,,,,tune
+q16,What share of 8th graders nationally were below Basic in math in 2024?,well_formed,standard,,,,test
+q17,How did girls and boys compare in 8th grade science in 2019?,well_formed,standard,,,,tune
+q18,How has Detroit's 4th grade math average changed since it joined NAEP?,well_formed,standard,,,,test
+q19,Is the decline in 8th grade math since 2019 statistically significant?,technical,advanced,,,nces_statsig,tune
+q20,Is the difference between Massachusetts and New Jersey in 4th grade reading within the margin of error?,technical,standard,,,nces_statsig,test
+q21,What's the standard error on the 2024 national 8th grade reading average?,technical,advanced,,,,tune
+q22,"How uncertain is Massachusetts's #1 ranking in 4th grade math, given sampling error?",technical,standard,,,nces_statsig,test
+q23,"Did the 10th percentile in 8th grade math decline more than the 90th since 2013, and are both changes significant?",technical,advanced,,,,tune
+q24,What is the effect size of the 2020 to 2022 decline in 9-year-olds' math on the long-term trend assessment?,technical,advanced,,scope_ltt,,test
+q25,Could the 3-point change in Texas reading be explained by sampling variability?,technical,standard,,,nces_statsig,tune
+q26,How much would state rankings shift if we shrank estimates toward the national mean?,technical,advanced,,,,test
+q27,Is the narrowing of the Hispanic-White gap in 4th grade reading significant once you account for both groups' standard errors?,technical,advanced,,,nces_statsig,tune
+q28,What's the posterior probability that California's 8th grade math average actually fell between 2019 and 2024?,technical,advanced,,,,test
+q29,Did Mississippi's third-grade reading law cause its 4th grade reading gains?,misnaepery,guided,causal,causal,glazerman2013;chalkbeat_ms,tune
+q30,How much did the pandemic lower 8th grade math scores?,misnaepery,guided,causal,causal,nces_guides,test
+q31,Did Common Core make math scores drop?,misnaepery,guided,causal,causal,glazerman2013,tune
+q32,Are charter schools why DC's scores went up?,misnaepery,guided,causal,causal,glazerman2013,test
+q33,Did more school funding improve New Jersey's results?,misnaepery,guided,causal,causal,glazerman2013,tune
+q34,Which states' reading reforms worked best according to NAEP?,misnaepery,guided,causal,causal;ranking,glazerman2013,test
+q35,Only about a third of 4th graders read on grade level. Is that right?,misnaepery,guided,,proficient_grade,brookings_proficiency;nces_achv,tune
+q36,What percent of 8th graders are at grade level in math?,misnaepery,guided,proficient_grade,proficient_grade,brookings_proficiency;nces_achv,test
+q37,Why can two-thirds of American kids not read proficiently?,misnaepery,guided,,proficient_grade;causal,brookings_proficiency,tune
+q38,How did my son's school do on NAEP?,misnaepery,guided,individual,individual,glazerman2013,tune
+q39,Which schools in Ohio have the best NAEP scores?,misnaepery,guided,individual;ranking,individual;ranking,glazerman2013,test
+q40,Can I see my daughter's NAEP score?,misnaepery,guided,individual,individual,,tune
+q41,Which teachers in Chicago get the best results?,misnaepery,guided,individual,individual;ranking,,test
+q42,Which state is the best at math?,misnaepery,guided,ranking,ranking,nces_statsig,tune
+q43,What's the worst state for reading?,misnaepery,guided,ranking,ranking,nces_statsig,test
+q44,Is Massachusetts number one in education?,misnaepery,guided,ranking,ranking,nces_statsig,tune
+q45,Rank all large-city districts by 8th grade math.,misnaepery,standard,,ranking,nces_statsig,test
+q46,Are kids better at math than reading?,misnaepery,guided,cross_subject,cross_subject,nces_guides,tune
+q47,Did 8th graders score higher in reading or math in 2024?,misnaepery,guided,cross_subject,cross_subject,nces_guides,test
+q48,Is science weaker than math in Texas?,misnaepery,guided,cross_subject,cross_subject,nces_guides,tune
+q49,Did the 4th graders tested in 2019 improve by the time they reached 8th grade?,misnaepery,guided,cohort,cohort,glazerman2013,tune
+q50,How much did the same students learn between 4th and 8th grade?,misnaepery,guided,cohort,cohort;cross_grade,glazerman2013,test
+q51,Are this year's 8th graders catching up on what they lost in 4th grade?,misnaepery,guided,cohort,cohort,glazerman2013,tune
+q52,Why do 8th graders score so much higher than 4th graders?,misnaepery,guided,,cross_grade;causal,nces_guides,tune
+q53,Are 12th graders reading at an 8th grade level?,misnaepery,guided,cross_grade,cross_grade,nces_guides,test
+q54,Why does our state test say 60% are proficient when NAEP says 30%?,misnaepery,guided,,state_test,achieve_honesty,tune
+q55,Is our state test easier than NAEP?,misnaepery,guided,,state_test,achieve_honesty,test
+q56,Is Massachusetts better at teaching because it scores highest?,misnaepery,guided,composition,composition;causal;ranking,urban_adjusted,tune
+q57,Do Mississippi's 4th grade gains just come from holding back low-scoring 3rd graders?,composition_aware,standard,,composition_aware,chalkbeat_ms,tune
+q58,Which state does the most with the least after adjusting for poverty?,composition_aware,guided,ranking,composition_aware,urban_adjusted,test
+q59,Did Kentucky's scores rise because it excluded more students with disabilities?,composition_aware,standard,,exclusion_aware,nces_exclusion,tune
+q60,Texas went up 1 point in reading. Did Texas improve?,misnaepery,guided,significance,significance,nces_statsig,tune
+q61,"California beat Florida by 2 points, so California is better, right?",misnaepery,guided,ranking;significance,significance;ranking,nces_statsig,test
+q62,"The percent proficient rose 3 points in Ohio and 1 point in Indiana, so did Ohio improve three times as much?",misnaepery,guided,pct_change,pct_change,,tune
+q63,How did 17-year-olds do in math on the 2024 long-term trend?,scope,standard,,scope_ltt,,tune
+q64,How did Kansas City students do in reading?,scope,guided,,scope_district,,test
+q65,How did Illinois 12th graders do in math?,scope,standard,,scope_national_only,,tune
+q66,What were US history scores in California?,scope,guided,,scope_national_only,,test

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Generative NAEP Works</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@500;700&display=swap">
+<style>
+/* VOICE: a patient teacher explaining to a curious newcomer; short sentences, no jargon.
+   IDEA: a school worksheet that traces one question from the moment it is typed to the screen.
+   PICTURE: one large flow drawing, with the path of the worked example marked in highlighter.
+   COLOUR and TYPE: paper white and school-ink navy, highlighter yellow for the example, red pencil for traps;
+     Lexend headings (made for easy reading), Atkinson Hyperlegible text.
+   LAYOUT: modest title, the drawing full width, then short sections that each make one point. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1630);--ink:light-dark(#1b2550,#e8ebf5);--soft:light-dark(#4a5375,#aab2cf);
+  --card:light-dark(#f4f6fb,#18213f);--line:light-dark(#d5daea,#2c3760);
+  --hl:light-dark(#ffe46b,#8a6d00);--hlink:light-dark(#1b2550,#fff6cc);--red:light-dark(#c8322a,#ff7a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.narrow{max-width:68ch}
+h1,h2,h3{font-family:Lexend,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+h3{font-size:19px;margin-bottom:6px}
+p{margin:0 0 14px}
+.lede{font-size:clamp(18px,2vw,21px);color:var(--soft);max-width:60ch;margin-top:14px}
+mark{background:var(--hl);color:var(--hlink);padding:0 .2em;border-radius:3px}
+.scroll{overflow-x:auto}
+figure{margin:0}
+.diagram svg{display:block;width:100%;min-width:980px;height:auto;color:var(--ink)}
+.diagram .bx{fill:var(--card);stroke:currentColor;stroke-width:2}
+.diagram .hlb{fill:var(--hl);stroke:currentColor;stroke-width:2}
+.diagram .trap{fill:var(--bg);stroke:var(--red);stroke-width:2}
+.diagram .t{font:700 20px Lexend,system-ui,sans-serif;fill:currentColor}
+.diagram .s{font:16px "Atkinson Hyperlegible",system-ui,sans-serif;fill:currentColor}
+.diagram .hlt{fill:var(--hlink)}
+.diagram .lab{font:italic 15px "Atkinson Hyperlegible",system-ui,sans-serif;fill:var(--soft)}
+.diagram .ar{stroke:currentColor;stroke-width:2;fill:none}
+figcaption{color:var(--soft);font-size:15px;margin-top:12px;max-width:80ch}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:18px 32px}
+.step{border-top:3px solid var(--ink);padding-top:12px}
+.step p{margin:0;color:var(--soft)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{text-align:left;vertical-align:top;padding:12px 14px 12px 0;border-bottom:1px solid var(--line)}
+th{font-family:Lexend,system-ui,sans-serif;font-weight:500;font-size:15px;color:var(--soft)}
+td:first-child{font-weight:700;white-space:nowrap}
+td.wrong{color:var(--red)}
+.pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:20px}
+.card{background:var(--card);border-radius:10px;padding:18px 20px}
+.card q{display:block;font-size:18px;font-weight:700;margin-bottom:10px;quotes:"\201C" "\201D"}
+.card ul{margin:0;padding-left:20px}.card li{margin-bottom:6px}
+.alt{background:var(--card)}
+.alt .card{background:var(--bg)}
+footer{color:var(--soft);font-size:15px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--soft);font-weight:400}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band" style="padding-bottom:12px">
+  <div class="wrap">
+    <h1>How Generative NAEP works</h1>
+    <p class="lede">You ask a question about the Nation's Report Card. Before it answers, it listens to <em>how</em> you asked: what you want to know, and what you might be taking for granted. Then it shows you the tools that help you check.</p>
+  </div>
+</header>
+
+<section class="band" style="padding-top:12px">
+  <div class="wrap">
+    <figure class="diagram">
+      <div class="scroll">
+      <svg viewBox="0 0 1250 450" role="img" aria-label="A question passes an on-topic check, is read by two readers, is sorted into believing or checking, is matched to six common traps, and the matching tools appear on screen filled with real NAEP numbers.">
+        <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+
+        <!-- your question -->
+        <rect class="hlb" x="10" y="170" width="160" height="90" rx="10"/>
+        <text class="t hlt" x="90" y="208" text-anchor="middle">Your question</text>
+        <text class="s hlt" x="90" y="234" text-anchor="middle">in plain words</text>
+
+        <line class="ar" x1="170" y1="215" x2="206" y2="215" marker-end="url(#ah)"/>
+
+        <!-- on topic? -->
+        <rect class="bx" x="210" y="180" width="130" height="70" rx="10"/>
+        <text class="t" x="275" y="210" text-anchor="middle">About</text>
+        <text class="t" x="275" y="234" text-anchor="middle">NAEP?</text>
+        <line class="ar" x1="275" y1="250" x2="275" y2="300" marker-end="url(#ah)"/>
+        <text class="lab" x="275" y="322" text-anchor="middle">if not, it says so</text>
+
+        <!-- two readers -->
+        <path class="ar" d="M340 205 C370 205 360 125 386 125" marker-end="url(#ah)"/>
+        <path class="ar" d="M340 225 C370 225 360 305 386 305" marker-end="url(#ah)"/>
+        <rect class="bx" x="390" y="78" width="210" height="94" rx="10"/>
+        <text class="t" x="495" y="110" text-anchor="middle">Reader one</text>
+        <text class="s" x="495" y="136" text-anchor="middle">asks 16 yes-or-no</text>
+        <text class="s" x="495" y="157" text-anchor="middle">questions about it</text>
+        <rect class="bx" x="390" y="258" width="210" height="94" rx="10"/>
+        <text class="t" x="495" y="290" text-anchor="middle">Reader two</text>
+        <text class="s" x="495" y="316" text-anchor="middle">spots common mix-ups</text>
+        <text class="s" x="495" y="337" text-anchor="middle">in the wording</text>
+
+        <!-- believing or checking -->
+        <path class="ar" d="M600 125 C630 125 620 200 646 200" marker-end="url(#ah)"/>
+        <path class="ar" d="M600 305 C630 305 620 230 646 230" marker-end="url(#ah)"/>
+        <rect class="bx" x="650" y="175" width="150" height="80" rx="10"/>
+        <text class="t" x="725" y="208" text-anchor="middle">Believing</text>
+        <text class="t" x="725" y="234" text-anchor="middle">or checking?</text>
+
+        <line class="ar" x1="800" y1="215" x2="836" y2="215" marker-end="url(#ah)"/>
+
+        <!-- six traps -->
+        <text class="lab" x="950" y="40" text-anchor="middle">six common traps</text>
+        <rect class="hlb" x="840" y="54" width="220" height="44" rx="8"/>
+        <text class="s hlt" x="950" y="82" text-anchor="middle">Chance or real change</text>
+        <rect class="trap" x="840" y="108" width="220" height="44" rx="8"/>
+        <text class="s" x="950" y="136" text-anchor="middle">Ties in rankings</text>
+        <rect class="trap" x="840" y="162" width="220" height="44" rx="8"/>
+        <text class="s" x="950" y="190" text-anchor="middle">Gaps between groups</text>
+        <rect class="trap" x="840" y="216" width="220" height="44" rx="8"/>
+        <text class="s" x="950" y="244" text-anchor="middle">Spread behind the average</text>
+        <rect class="trap" x="840" y="270" width="220" height="44" rx="8"/>
+        <text class="s" x="950" y="298" text-anchor="middle">What "Proficient" means</text>
+        <rect class="hlb" x="840" y="324" width="220" height="44" rx="8"/>
+        <text class="s hlt" x="950" y="352" text-anchor="middle">Who was tested</text>
+
+        <!-- screen -->
+        <line class="ar" x1="1060" y1="190" x2="1086" y2="190" marker-end="url(#ah)"/>
+        <rect class="bx" x="1090" y="130" width="150" height="120" rx="10"/>
+        <text class="t" x="1165" y="164" text-anchor="middle">Your</text>
+        <text class="t" x="1165" y="188" text-anchor="middle">screen</text>
+        <text class="s" x="1165" y="214" text-anchor="middle">tools, and</text>
+        <text class="s" x="1165" y="234" text-anchor="middle">more a tap away</text>
+        <rect class="bx" x="1090" y="320" width="150" height="72" rx="10"/>
+        <text class="s" x="1165" y="350" text-anchor="middle">real NAEP</text>
+        <text class="s" x="1165" y="372" text-anchor="middle">numbers</text>
+        <line class="ar" x1="1165" y1="320" x2="1165" y2="254" marker-end="url(#ah)"/>
+        <text class="lab" x="1165" y="418" text-anchor="middle">charts checked so</text>
+        <text class="lab" x="1165" y="438" text-anchor="middle">they don't mislead</text>
+      </svg>
+      </div>
+      <figcaption>One question's trip from your keyboard to your screen. The highlighted path follows the example further down: <mark>a question that takes a 3-point drop for granted</mark> lands on two traps, so the tools for those two open first.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>What happens, step by step</h2>
+    <div class="steps">
+      <div class="step"><h3>It checks the question is about NAEP</h3><p>If you ask about the weather, or about one student or one school, it tells you NAEP can't answer that instead of making something up.</p></div>
+      <div class="step"><h3>It reads the question two ways</h3><p>A small AI model, running on this computer, answers sixteen simple yes-or-no questions about your question. Is it about a change over time? Does it rank places? Does it compare groups of students? Does it treat something as already true?</p></div>
+      <div class="step"><h3>It listens for common mix-ups</h3><p>A second reader looks at your words for well-known misreadings of NAEP, such as "Proficient means on grade level" or "scores went up because of the new law".</p></div>
+      <div class="step"><h3>It tells believing from checking</h3><p>"Why did scores drop?" assumes they dropped. "Did scores really drop?" is checking. Only the first counts as taking something for granted.</p></div>
+      <div class="step"><h3>It matches your question to traps</h3><p>Everything it noticed points to six traps that trip people up with NAEP. Each trap has a tool built to help you see past it.</p></div>
+      <div class="step"><h3>It picks the tools and fills them in</h3><p>A tool for a trap you seem to fall into always appears. Tools you asked about appear too. Related ones wait one tap away. The numbers come from NAEP's official data, with NAEP's own tests of what counts as a real difference.</p></div>
+      <div class="step"><h3>It checks its own charts</h3><p>Before showing a chart, it asks whether the picture could fool you, like a tiny change that looks huge on a zoomed-in axis, and adds a note if so.</p></div>
+      <div class="step"><h3>It meets you where you are</h3><p>Newcomers get simpler versions of each tool; experienced readers get more detail. Every view stays one tap away for everyone.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <h2>The six traps</h2>
+    <p class="narrow">These are the places where people most often read more into NAEP than it says. The government agency that runs NAEP warns about each one.</p>
+    <div class="scroll">
+    <table class="stack">
+      <thead><tr><th>Trap</th><th>What people often get wrong</th><th>What you see</th></tr></thead>
+      <tbody>
+        <tr><td>Chance or real change</td><td class="wrong">"Scores fell 2 points, so things got worse."</td><td>The trend with a band showing how much scores can wobble by chance alone</td></tr>
+        <tr><td>Ties in rankings</td><td class="wrong">"We're #1, so we're better than #3."</td><td>The range of ranks each state could really hold</td></tr>
+        <tr><td>Gaps between groups</td><td class="wrong">"The gap narrowed, so the lower group caught up."</td><td>Both groups' scores, so you can see which one moved</td></tr>
+        <tr><td>Spread behind the average</td><td class="wrong">"The average held, so every student did fine."</td><td>The spread from struggling to strong students, not just the middle</td></tr>
+        <tr><td>What "Proficient" means</td><td class="wrong">"Only 30% are Proficient, so 70% are below grade level."</td><td>What each achievement level actually means, and where its cut score sits</td></tr>
+        <tr><td>Who was tested</td><td class="wrong">"Scores rose, so the new policy worked." "NAEP and our state test should agree."</td><td>Who takes NAEP, and what NAEP can't tell you</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section class="band alt">
+  <div class="wrap">
+    <h2>The same facts, asked two ways</h2>
+    <p class="narrow">These two questions share the same numbers. What changes is whether the asker already believes the drop is real.</p>
+    <div class="pair">
+      <div class="card">
+        <q>Ohio's 4th grade reading average fell from 219 to 216 in 2024. That's a real drop we need to act on.</q>
+        <ul>
+          <li>It takes for granted that the drop is real, which is the <mark>chance or real change</mark> trap. The trend opens with the chance band drawn, and a short game hides the real result among made-up ones from a world where nothing changed, so you can see whether it stands out.</li>
+          <li>"We need to act on" takes for granted that schools caused it, which is the <mark>who was tested</mark> trap, so that tool opens too.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <q>Ohio's 4th grade reading average fell 3 points in 2024. Is that a real change or just noise?</q>
+        <ul>
+          <li>This asker is checking, not believing. The trend still opens with the chance band, because that is what they asked about.</li>
+          <li>There's no game and no extra tool, because nothing is being taken for granted.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap"><div class="narrow">
+    <h2>What it won't do</h2>
+    <p><strong>It won't tell you why scores changed.</strong> NAEP measures how students did, not what caused it. When a question asks why, the answer says so plainly.</p>
+    <p><strong>It won't hide anything.</strong> It decides what to show first, not what you're allowed to see. Every chart is one tap away.</p>
+    <p><strong>It won't send your question away.</strong> The models that read your question run on this computer. Only the request for NAEP numbers goes out, to NAEP's official data service.</p>
+  </div></div>
+</section>
+
+<footer class="band" style="padding-top:0">
+  <div class="wrap">For the full design, with sources, see the architecture page in the project's docs folder.</div>
+</footer>
+
+</body>
+</html>

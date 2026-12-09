@@ -1,0 +1,120 @@
+{
+ "r:levels": {
+  "variant": null,
+  "auroc": 0.985,
+  "threshold": 0.5,
+  "certified": true,
+  "pack_flips": 0.016
+ },
+ "r:spread": {
+  "variant": null,
+  "auroc": 0.989,
+  "threshold": 0.75,
+  "certified": false,
+  "pack_flips": 0.0
+ },
+ "r:change": {
+  "variant": null,
+  "auroc": 0.982,
+  "threshold": 0.3,
+  "certified": true,
+  "pack_flips": 0.014
+ },
+ "r:rank": {
+  "variant": 2,
+  "auroc": 0.985,
+  "threshold": 0.8,
+  "certified": false,
+  "pack_flips": 0.007
+ },
+ "r:groups": {
+  "variant": 0,
+  "auroc": 0.961,
+  "threshold": 0.2,
+  "certified": false,
+  "pack_flips": 0.016
+ },
+ "r:places": {
+  "variant": 0,
+  "auroc": 0.97,
+  "threshold": 0.65,
+  "certified": false,
+  "pack_flips": 0.007
+ },
+ "r:nation": {
+  "variant": null,
+  "auroc": 0.986,
+  "threshold": 0.8,
+  "certified": false,
+  "pack_flips": 0.012
+ },
+ "r:claims_change": {
+  "variant": 0,
+  "auroc": 0.917,
+  "threshold": 0.9,
+  "certified": true,
+  "pack_flips": 0.01,
+  "claim_threshold": 0.7
+ },
+ "r:claims_best": {
+  "variant": null,
+  "auroc": 0.993,
+  "threshold": 0.7,
+  "certified": false,
+  "pack_flips": 0.009
+ },
+ "r:claims_all": {
+  "variant": 3,
+  "auroc": 0.992,
+  "threshold": 0.9,
+  "certified": false,
+  "pack_flips": 0.002
+ },
+ "r:claims_grade_level": {
+  "variant": 2,
+  "auroc": 0.952,
+  "threshold": 0.7,
+  "certified": false,
+  "pack_flips": 0.007
+ },
+ "r:claims_gap": {
+  "variant": 0,
+  "auroc": 0.998,
+  "threshold": 0.9,
+  "certified": false,
+  "pack_flips": 0.002
+ },
+ "r:state_test": {
+  "variant": 2,
+  "auroc": 0.992,
+  "threshold": 0.65,
+  "certified": false,
+  "pack_flips": 0.014
+ },
+ "r:states": {
+  "variant": 0,
+  "order": "written",
+  "accuracy": 0.866,
+  "threshold": 0.65,
+  "certified": true,
+  "pack_flips": 0.002,
+  "gate": 0.5
+ },
+ "r:causal": {
+  "variant": 2,
+  "order": "reversed",
+  "accuracy": 0.904,
+  "threshold": 0.7,
+  "certified": false,
+  "pack_flips": 0.019
+ },
+ "r:ask": {
+  "variant": null,
+  "order": "written",
+  "accuracy": 0.812,
+  "threshold": 0.35,
+  "certified": false,
+  "pack_flips": 0.153,
+  "pass_below": 0.05
+ }
+}

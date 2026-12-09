@@ -1,0 +1,522 @@
+<title>Generative NAEP Architecture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column; a wide flow diagram, then the design table and the feature questions as reference. */
+:root {
+  --bg: #f6f7f9; --panel: #ffffff; --fg: #1b2230; --muted: #5a6475; --line: #c9d0db;
+  --accent: #2c5fb8; --accent-soft: #e4ecfa; --model: #7a4bb5; --model-soft: #f0e9f8; --code: #2f7d5b; --code-soft: #e3f2ea;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12161d; --panel: #1a2029; --fg: #e3e8f0; --muted: #9aa5b6; --line: #354050;
+  --accent: #7ea6ef; --accent-soft: #1f2d45; --model: #b993e6; --model-soft: #2c2340; --code: #6fc39c; --code-soft: #1b3229; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12161d; --panel: #1a2029; --fg: #e3e8f0; --muted: #9aa5b6; --line: #354050;
+  --accent: #7ea6ef; --accent-soft: #1f2d45; --model: #b993e6; --model-soft: #2c2340; --code: #6fc39c; --code-soft: #1b3229; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--sans); }
+.wrap { max-width: 1060px; margin: 0 auto; padding-block: 32px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+h1 { font-size: 1.9rem; font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+h2 { font-size: 1.15rem; font-weight: 600; margin: 0 0 10px; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); }
+.key { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 0.85rem; color: var(--muted); }
+.key span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; border: 1.5px solid; }
+.key .k-model::before { background: var(--model-soft); border-color: var(--model); }
+.key .k-code::before { background: var(--code-soft); border-color: var(--code); }
+.key .k-table::before { background: var(--accent-soft); border-color: var(--accent); }
+.key .k-later::before { border-style: dashed; border-color: var(--muted); }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+.scroll { overflow-x: auto; }
+svg { display: block; min-width: 960px; width: 100%; height: auto; }
+figcaption { margin-top: 10px; font-size: 0.88rem; color: var(--muted); max-width: 80ch; }
+svg text { font-family: var(--sans); fill: var(--fg); font-size: 13px; }
+svg .t-h { font-weight: 600; font-size: 14px; }
+svg .t-s { fill: var(--muted); font-size: 11.5px; }
+svg .t-l { fill: var(--muted); font-size: 11px; font-family: var(--mono); }
+svg .b-model { fill: var(--model-soft); stroke: var(--model); }
+svg .b-code { fill: var(--code-soft); stroke: var(--code); }
+svg .b-table { fill: var(--accent-soft); stroke: var(--accent); }
+svg .b-in { fill: var(--panel); stroke: var(--line); }
+svg .b-out { fill: var(--panel); stroke: var(--fg); }
+svg rect { stroke-width: 1.5; }
+svg .edge { stroke: var(--muted); stroke-width: 1.4; fill: none; }
+svg .edge-later { stroke: var(--muted); stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; }
+svg .arrowhead { fill: var(--muted); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+code { font-family: var(--mono); font-size: 0.85em; }
+.chip { display: inline-block; font-family: var(--mono); font-size: 0.8rem; background: var(--model-soft); color: var(--fg); border-radius: 4px; padding: 1px 6px; margin: 2px 4px 2px 0; }
+.chip.fact { background: var(--code-soft); }
+.results { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.res { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.res b { display: block; font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.res span { font-size: 0.85rem; color: var(--muted); }
+ol.qs { margin: 0; padding-left: 22px; display: grid; gap: 4px; font-size: 0.92rem; }
+ol.qs code { color: var(--muted); }
+sup { font-size: 0.7em; line-height: 0; margin-left: 1px; }
+sup a { color: var(--accent); text-decoration: none; font-variant-numeric: tabular-nums; }
+sup a:hover, sup a:focus-visible { text-decoration: underline; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.steps { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; counter-reset: s; }
+.steps li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 4px 12px; counter-increment: s; }
+.steps li::before { content: counter(s); grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 0.85rem; display: grid; place-items: center; }
+.steps b { font-weight: 600; }
+.steps p { color: var(--fg); }
+.prose { display: grid; gap: 10px; }
+ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 76ch; }
+ol.refs { margin: 0; padding-left: 26px; display: grid; gap: 6px; font-size: 0.86rem; color: var(--muted); max-width: 90ch; }
+ol.refs li { padding-left: 4px; }
+ol.refs li:target { color: var(--fg); background: var(--accent-soft); border-radius: 4px; }
+ol.refs a { color: var(--accent); word-break: break-word; }
+td.why { font-size: 0.85rem; color: var(--muted); min-width: 200px; }
+</style>
+
+<div class="wrap">
+  <header style="display:grid;gap:8px">
+    <h1>Generative NAEP Architecture</h1>
+    <p class="lede">Generative NAEP is a learning environment for interpreting results from the National Assessment of Educational Progress (NAEP). Given a free-text question, two small decision models characterize its wording, deterministic code retrieves the relevant estimates and NAEP's significance tests, and a rule table selects interactive tools. A learner model then adapts how each tool is presented.</p>
+    <p>Rather than returning a single answer, the system presents tools for the inferential issues that commonly underlie misreadings of NAEP: sampling variability, ties in rankings, changes in group gaps, score dispersion, the meaning of achievement levels, and differences in tested populations<sup><a href="#r1">1</a>,<a href="#r2">2</a>,<a href="#r3">3</a></sup>. The architecture follows natural-language visualization systems, which represent a query as structured features, combine these with properties of the data, and select representations by explicit rules<sup><a href="#r4">4</a>,<a href="#r5">5</a>,<a href="#r6">6</a></sup>.</p>
+  </header>
+
+  <div class="key">
+    <span class="k-model">Decision models (d1-2B, d1-omni-600M)</span>
+    <span class="k-code">Code: parsing, NAEP data, statistics</span>
+    <span class="k-table">Design table</span>
+  </div>
+
+  <figure>
+    <div class="scroll">
+    <svg viewBox="0 0 1220 650" role="img" aria-label="Flow: a question first passes the coverage guard, which replies Not covered for assessments this app does not fetch. Otherwise two small models read the wording, the parser reads places, grades and years, and the facts engine runs NAEP's tests on the data. The coverage check compares the request with the catalog and offers the closest data when something is missing. The design table turns the readings and facts into tools, the learner profile sets how each tool opens, and everything lands in the bento.">
+      <defs>
+        <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" class="arrowhead"/>
+        </marker>
+      </defs>
+
+      <!-- inputs -->
+      <rect class="b-in" x="16" y="80" width="136" height="64" rx="8"/>
+      <text class="t-h" x="30" y="107">Question</text>
+      <text class="t-s" x="30" y="126">typed in plain words</text>
+
+      <rect class="b-in" x="16" y="300" width="136" height="72" rx="8"/>
+      <text class="t-h" x="30" y="326">Session</text>
+      <text class="t-s" x="30" y="345">earlier questions,</text>
+      <text class="t-s" x="30" y="360">tools used</text>
+
+      <rect class="b-in" x="16" y="520" width="136" height="72" rx="8"/>
+      <text class="t-h" x="30" y="546">NAEP data</text>
+      <text class="t-s" x="30" y="565">estimates and</text>
+      <text class="t-s" x="30" y="580">standard errors</text>
+
+      <!-- guard -->
+      <rect class="b-code" x="190" y="56" width="200" height="150" rx="8"/>
+      <text class="t-h" x="206" y="82">Coverage guard</text>
+      <text class="t-s" x="206" y="102">runs before the model</text>
+      <text class="t-s" x="206" y="122">spots NAEP data this app</text>
+      <text class="t-s" x="206" y="138">doesn't fetch: TEL, writing,</text>
+      <text class="t-s" x="206" y="154">Puerto Rico, DoDEA</text>
+      <text class="t-s" x="206" y="176">skipped if the question</text>
+      <text class="t-s" x="206" y="192">isn't about NAEP</text>
+
+      <rect class="b-out" x="1030" y="6" width="176" height="52" rx="8"/>
+      <text class="t-h" x="1046" y="28">Not covered</text>
+      <text class="t-s" x="1046" y="46">related questions, NDE link</text>
+
+      <rect class="b-out" x="1030" y="66" width="176" height="62" rx="8"/>
+      <text class="t-h" x="1046" y="87">Closest data</text>
+      <text class="t-s" x="1046" y="105">what's missing; nearest data</text>
+      <text class="t-s" x="1046" y="121">as questions to tap</text>
+
+
+      <!-- coverage check -->
+      <rect class="b-code" x="750" y="44" width="220" height="86" rx="8"/>
+      <text class="t-h" x="766" y="66">Coverage check</text>
+      <text class="t-s" x="766" y="85">year, grade, state results, place,</text>
+      <text class="t-s" x="766" y="101">school, student, two groups at once,</text>
+      <text class="t-s" x="766" y="117">survey topic, subscale, LTT by age</text>
+
+      <!-- readers -->
+      <rect class="b-model" x="430" y="60" width="250" height="180" rx="8"/>
+      <text class="t-h" x="446" y="86">Reads the question</text>
+      <text class="t-s" x="446" y="106">d1-2B: 16 yes/no rows</text>
+      <text class="t-s" x="446" y="126">change · rank · groups · places</text>
+      <text class="t-s" x="446" y="142">levels · spread · claims · cause</text>
+      <text class="t-s" x="446" y="158">states a conclusion, or asks?</text>
+      <text class="t-s" x="446" y="178">d1-omni-600M: everything else</text>
+      <text class="t-s" x="446" y="194">result type, tiles, links</text>
+      <text class="t-s" x="446" y="210" font-style="italic">both at once, about 1.3 s</text>
+      <text class="t-s" x="446" y="228">Mac: 8-bit build; elsewhere: PyTorch</text>
+
+      <rect class="b-model" x="430" y="290" width="250" height="106" rx="8"/>
+      <text class="t-h" x="446" y="316">Learner profile</text>
+      <text class="t-s" x="446" y="336">statistics, charts, uncertainty</text>
+      <text class="t-s" x="446" y="352">evidence: wording, actions in tools</text>
+      <text class="t-s" x="446" y="368">choices the person makes</text>
+      <text class="t-s" x="446" y="386" font-style="italic">sets how each tool opens</text>
+
+      <rect class="b-code" x="430" y="430" width="250" height="190" rx="8"/>
+      <text class="t-h" x="446" y="456">Parse and facts engine</text>
+      <text class="t-s" x="446" y="476">places, grades, years, subject</text>
+      <text class="t-s" x="446" y="492">NAEP significance tests</text>
+      <text class="t-s" x="446" y="508">tied ranks, gap moved, missing</text>
+      <text class="t-s" x="446" y="524">who was tested, by place</text>
+      <text class="t-s" x="446" y="540">a change: real · not · borderline</text>
+      <text class="t-s" x="446" y="556">groups NAEP doesn't report (‡)</text>
+      <text class="t-s" x="446" y="572">spread of students · step tests</text>
+      <text class="t-s" x="446" y="600">numbers come only from NAEP</text>
+
+      <!-- design table -->
+      <rect class="b-table" x="750" y="150" width="220" height="340" rx="8"/>
+      <text class="t-h" x="766" y="176">Design table</text>
+      <text class="t-s" x="766" y="196">features + facts → dynamics</text>
+      <text class="t-l" x="766" y="220">noise   → trend</text>
+      <text class="t-l" x="766" y="238">ties    → rank tool</text>
+      <text class="t-l" x="766" y="256">gap     → gap over time</text>
+      <text class="t-l" x="766" y="274">spread  → distribution</text>
+      <text class="t-l" x="766" y="292">levels  → achievement levels</text>
+      <text class="t-l" x="766" y="310">who     → who was tested</text>
+      <text class="t-s" x="766" y="336">+ settings</text>
+      <text class="t-s" x="766" y="354">chance band · rank view</text>
+      <text class="t-s" x="766" y="370">split by group · carryover</text>
+      <text class="t-s" x="766" y="390">+ uncertainty view</text>
+      <text class="t-s" x="766" y="408">base-year band · plausible lines</text>
+      <text class="t-s" x="766" y="424">lineup · spread of students</text>
+      <text class="t-s" x="766" y="444">+ worry question · civic facets</text>
+      <text class="t-s" x="766" y="462">+ versions picked by rule</text>
+      <text class="t-s" x="766" y="482">weights: literature, then logs</text>
+
+      <!-- bento -->
+      <rect class="b-out" x="1030" y="204" width="176" height="433" rx="8"/>
+      <g transform="translate(0,100)">
+      <text class="t-h" x="1046" y="126">Bento</text>
+      <text class="t-s" x="1046" y="150">answer, from NAEP's tests</text>
+      <text class="t-s" x="1046" y="166">no subject? a bar offers five</text>
+      <text class="t-s" x="1046" y="188">main tool: strongest</text>
+      <text class="t-s" x="1046" y="203">dynamic</text>
+      <text class="t-s" x="1046" y="225">a tool for every other</text>
+      <text class="t-s" x="1046" y="240">dynamic the data can draw</text>
+      <text class="t-s" x="1046" y="262">uncertainty view set by</text>
+      <text class="t-s" x="1046" y="277">the question and reader</text>
+      <text class="t-s" x="1046" y="299">"worth asking" on the</text>
+      <text class="t-s" x="1046" y="314">tool that can answer it</text>
+      <text class="t-s" x="1046" y="336">moves inside each tool</text>
+      <text class="t-s" x="1046" y="358">Tools to try</text>
+      <text class="t-s" x="1046" y="380">caution cards with</text>
+      <text class="t-s" x="1046" y="395">this result's numbers</text>
+      <text class="t-s" x="1046" y="417">depth per tool:</text>
+      <text class="t-s" x="1046" y="432">intro · standard · expert</text>
+      <text class="t-s" x="1046" y="454">chart checks: does each</text>
+      <text class="t-s" x="1046" y="469">chart's message survive</text>
+      <text class="t-s" x="1046" y="484">a redraw? cue + other views</text>
+      <text class="t-s" x="1046" y="506">map shades by NAEP's tests:</text>
+      <text class="t-s" x="1046" y="521">nation · change · one state</text>
+      </g>
+
+      <!-- edges -->
+      <path class="edge" d="M152 112 H190" marker-end="url(#ah)"/>
+      <path class="edge" d="M290 56 V46 Q290 36 300 36 H1030" marker-end="url(#ah)"/>
+      <text class="t-l" x="440" y="29">names an assessment this tool doesn't fetch</text>
+      <path class="edge" d="M390 130 H430" marker-end="url(#ah)"/>
+
+      <path class="edge" d="M152 134 H160 Q170 134 170 144 V530 Q170 540 180 540 H430" marker-end="url(#ah)"/>
+      <text class="t-l" x="200" y="532">words</text>
+      <path class="edge" d="M152 336 H164 A6 6 0 0 1 176 336 H430" marker-end="url(#ah)"/>
+      <text class="t-l" x="200" y="328">history</text>
+      <path class="edge" d="M152 566 H430" marker-end="url(#ah)"/>
+
+      <path class="edge" d="M555 240 V290" marker-end="url(#ah)"/>
+      <text class="t-l" x="562" y="270">wording</text>
+
+      <path class="edge" d="M680 87 H750" marker-end="url(#ah)"/>
+      <text class="t-l" x="686" y="79">subject</text>
+      <path class="edge" d="M680 170 H710 Q720 170 720 180 V200 Q720 210 730 210 H750" marker-end="url(#ah)"/>
+      <text class="t-l" x="686" y="162">answers</text>
+      <path class="edge" d="M860 130 V150" marker-end="url(#ah)"/>
+      <text class="t-l" x="868" y="145">has it</text>
+      <path class="edge" d="M970 97 H1030" marker-end="url(#ah)"/>
+      <text class="t-l" x="976" y="89">lacks it</text>
+
+      <path class="edge" d="M680 336 H750" marker-end="url(#ah)"/>
+      <text class="t-l" x="690" y="328">opening</text>
+      <path class="edge" d="M680 520 H710 Q720 520 720 510 V440 Q720 430 730 430 H750" marker-end="url(#ah)"/>
+      <text class="t-l" x="686" y="512">facts</text>
+
+      <path class="edge" d="M970 330 H1030" marker-end="url(#ah)"/>
+      <text class="t-l" x="976" y="322">tools</text>
+
+      <path class="edge" d="M680 600 H990 Q1000 600 1000 590 V530 Q1000 520 1010 520 H1030" marker-end="url(#ah)"/>
+      <text class="t-l" x="760" y="592">numbers, caution cards, notes on missing data</text>
+
+    </svg>
+    </div>
+    <figcaption>Two checks prevent responses based on data that were not requested. A coverage guard rejects assessments outside the system's scope before any model is queried. After parsing, a coverage check compares the request with the data catalog and, where data are missing, offers the nearest available data as alternative queries. Otherwise the design table selects the tools; the models describe the question but never select tools.</figcaption>
+  </figure>
+
+  <section class="prose">
+    <h2>Decision models</h2>
+    <p>Both models belong to Liquid AI's d1 family of decision models, which differ from large language models (LLMs) in the form of their output. An LLM generates text token by token; its output is unconstrained and must be interpreted. A decision model receives an input text and a set of typed questions (binary, multiple choice, or ordinal) and returns a probability distribution over each question's predefined answers. Because it produces no text, it cannot introduce figures or claims of its own.</p>
+    <p>Selected outputs of d1-2B for the input "Texas 8th grade math scores fell since 2019, so is the new curriculum to blame?" (all 16 questions answered in 0.6 s):</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Question</th><th>Output</th></tr></thead>
+      <tbody>
+        <tr><td>Does the question ask whether scores went up or down over time?</td><td>P(yes) = 0.95</td></tr>
+        <tr><td>Does it compare two or more places?</td><td>P(yes) = 0.06</td></tr>
+        <tr><td>Does it say a score rose, fell or differs?</td><td>P(yes) = 0.94</td></tr>
+        <tr><td>How does it link schools, teachers or a policy to scores?</td><td>possible cause 0.88; direct cause 0.03; correlation 0.04; none 0.05</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Code compares each probability with a question-specific cutoff. For this input the system shows the trend tool with the prompt "What would you need to know to say why? NAEP shows what changed, not what caused it."</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th></th><th>Decision model</th><th>LLM</th><th>LLM with retrieval (RAG)</th></tr></thead>
+      <tbody>
+        <tr><td>Output</td><td>Probabilities over fixed answers</td><td>Free text</td><td>Free text conditioned on retrieved documents</td></tr>
+        <tr><td>Fabrication</td><td>Limited to choosing a wrong answer</td><td>Possible</td><td>Reduced but not eliminated; sources may be misstated or ignored</td></tr>
+        <tr><td>Use in the system</td><td>Thresholded by code</td><td>Requires interpretation</td><td>Requires interpretation</td></tr>
+        <tr><td>Determinism</td><td>Deterministic</td><td>Usually sampled</td><td>Usually sampled, and dependent on what is retrieved</td></tr>
+        <tr><td>Evaluation</td><td>Per-question precision against labeled data</td><td>Requires judging free text</td><td>Requires judging both retrieval and generation</td></tr>
+        <tr><td>Scale</td><td>0.6B and 2B parameters, run locally</td><td>Typically far larger, often run remotely</td><td>An LLM plus a document index</td></tr>
+        <tr><td>Compute and memory</td><td>About 4 GB of memory for both models (1.5 GB and 2.3 GB, measured); one forward pass answers all questions, about 1.3 s per request on a laptop CPU/GPU, no server hardware</td><td>Weights alone need about 2 bytes per parameter at 16-bit precision (about 16 GB for an 8B model, 140 GB for a 70B model); one forward pass per generated token, so cost grows with answer length; larger models need dedicated GPUs</td><td>An LLM's requirements plus an embedding model and a vector index that grows with the document collection; retrieved passages lengthen the input and so raise the compute per request</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>Retrieval-augmented generation (RAG) grounds an LLM by supplying retrieved documents in its input<sup><a href="#r7">7</a></sup>. This reduces unsupported statements but does not eliminate them; commercial RAG systems for legal research, for example, still produced incorrect or unsupported answers to 17–33% of queries<sup><a href="#r8">8</a></sup>. Generative NAEP shares RAG's premise that output should rest on retrieved data, but retrieval is performed by deterministic queries to NAEP's data service, and the retrieved estimates are displayed directly, with answer text filled from fixed templates, rather than passed to a text generator.</p>
+    <p>The model answers only the questions it is asked, so selecting and wording those questions is most of the design effort. Small decision models answer narrow, literal questions far more accurately than holistic ones, which motivates the literal phrasing of d1-2B's questions.</p>
+  </section>
+
+  <section class="prose">
+    <h2>Pipeline</h2>
+    <ol class="steps">
+      <li><b>Scope check.</b>
+        <p>Before any model is queried, code detects assessments or jurisdictions outside the system's data (e.g., writing, Technology and Engineering Literacy, Puerto Rico) and responds with related answerable questions and a link to the NAEP Data Explorer.</p></li>
+      <li><b>Question features.</b>
+        <p>d1-2B answers 16 literal questions about the wording, each with a cutoff set on 432 labeled questions. d1-omni-600M concurrently answers the remaining questions, such as result type and relevant explanations; combined latency is about 1.3 s on a laptop. The answers are mapped to the features used by the design table<sup><a href="#r9">9</a>,<a href="#r10">10</a>,<a href="#r11">11</a>,<a href="#r12">12</a>,<a href="#r13">13</a></sup>. On Apple Silicon d1-2B runs as Liquid's 8-bit MLX build; on other machines the regular PyTorch build runs with its own cutoffs and gave the same decisions in spot checks, best on an NVIDIA GPU (about 4 s per question on a CPU). With <code>--no-rows</code>, d1-omni-600M alone answers 13 broader feature questions.</p></li>
+      <li><b>Data.</b>
+        <p>Code extracts jurisdictions, grades, years and subject, retrieves the estimates, and applies NAEP's significance tests to identify significant changes, statistical ties, changes in gaps, missing estimates, and differences in tested populations. It also retrieves the standard deviation of students' scores and the number tested, NAEP's test of each change from one assessment to the next, and NAEP's test of two places within each racial/ethnic group, for the versions described under Tool selection. All displayed figures originate from NAEP<sup><a href="#r14">14</a></sup>.</p></li>
+      <li><b>Coverage.</b>
+        <p>The request is compared with the catalog (year, grade, jurisdiction, student group, long-term trend, school type). Missing elements are reported together with the nearest available alternatives, which are generated from the catalog so that each resolves to existing data. Questions that name no subject default to mathematics with a subject selector; an earlier version that rejected them excluded about half of the test questions.</p></li>
+      <li><b>Tool selection.</b>
+        <p>The design table maps features to patterns (change, ranking, gap, dispersion, achievement levels, tested population) and patterns to tools. Up to two requested tools are shown and related tools are offered, as are tools that qualified but did not fit on a full screen; a tool that tests an assumption made by the question is always shown. An assumption is detected either by the models' answers or by the misreading flags of the literacy reader (wording cues and a small trained classifier), provided the question does not doubt the claim. If more than 15% of the question's words are unrecognized, requested tools are offered rather than shown, since the models' answers are less reliable on misspelled text. If no feature applies, the system shows the trend and achievement levels, the standard views of a score report<sup><a href="#r15">15</a></sup>. Every answer carries a decision record that traces each tool back through the readings to the literal rows and wording flags behind it; the design-table page lists every row with its sources and shows the record for each blind-set question.</p>
+        <p>Five versions of existing tools are chosen by rules on the question's wording rather than by the decision models, and each addresses the pattern its tool already covers. A question about whether a change is large opens the key figure beside three benchmarks on the same scale: the change's margin of error, the standard deviation of students' scores, and the distance from Basic to Proficient<sup><a href="#r38">38</a></sup>. A question about fluctuation opens the trend as one bar per change between consecutive assessments, solid where NAEP's test finds the change significant. A question about cut scores, or one that equates Proficient with grade level, draws the cut scores across the distribution of students. A question about whether a comparison of places is fair compares them within each racial/ethnic group, which reveals when an overall difference shrinks or reverses within groups<sup><a href="#r39">39</a></sup>. A question about sampling opens a simulation in which sample averages narrow with the square root of the sample size, beside NAEP's actual sample and reported margin, whose excess over the simple-random-sample formula reflects the sampling of whole schools. A version whose data is unavailable is removed from the tool's menu.</p></li>
+      <li><b>Chart checks.</b>
+        <p>After the tools are drawn, code checks whether each chart's message survives closer examination, following McNutt et al.'s notion of a visualization mirage<sup><a href="#r35">35</a></sup>. A trend whose change NAEP calls not significant but which fills at least a quarter of the zoomed axis is flagged using NAEP's own verdict. Ranked bars and the state map are redrawn 1,000 times within each estimate's standard error; a flag is raised when the focus keeps its rank in fewer than 80% of redraws, or, in the map's results view, when at least one state in ten changes shade in a typical redraw. A flag adds a note and two or three alternative views of the same uncertainty, such as the chance band, a zero-based axis or the rank tool; it never changes which tools appear. On 210 blind-set questions the trend and ranking checks never fired in an opening view, because the design table's settings already show the uncertainty there; the ranking check fired on 2 of 29 comparisons once switched to a view without significance marks, and the map check fired on every map before the map's tested views were shaded by NAEP's tests (next step). The trend note leads with NAEP's verdict because marking a truncated axis does not by itself remove the exaggeration it causes<sup><a href="#r36">36</a></sup>.</p></li>
+      <li><b>Map shading.</b>
+        <p>The state map's views that compare states with the nation, with an earlier year or with one state now shade each state by NAEP's own significance test, as NAEP's state maps and State Comparisons tool do: a neutral tile means NAEP finds no significant difference. The earlier shading binned the raw difference and disagreed with NAEP's verdict on 72 of 612 tiles across six subject, grade and statistic sets, most often by tinting states as rising or falling when NAEP found no significant change. A view against one state appears when the question names a state. The results view keeps its shading, and its note now offers the tested views. On the 210 blind-set questions, 41 of 57 maps open in a tested view; the other 16 open in the results view, where the map check still fires. A value-suppressing uncertainty palette<sup><a href="#r37">37</a></sup> was tried for the results view and left out, because NAEP's state standard errors are similar enough that it coarsened every state alike without reducing the differently shaded pairs whose difference is not significant.</p></li>
+      <li><b>Learner model.</b>
+        <p>The learner model estimates statistical literacy (six levels<sup><a href="#r16">16</a></sup>), graph comprehension<sup><a href="#r17">17</a></sup>, and treatment of uncertainty from the user's questions, updated with in-tool behavior such as lineup responses. It sets each tool's initial view, explanatory notes, and level of detail. The estimates are visible to and editable by the user, do not affect tool selection, and can be disabled (<code>--no-learner</code>).</p></li>
+      <li><b>Exploration.</b>
+        <p>Tools provide one-step actions (showing the chance band, simulating samples, disaggregating by group) modeled on common data moves<sup><a href="#r18">18</a></sup>. Follow-up questions inherit the preceding jurisdiction, grade, subject and tools<sup><a href="#r19">19</a></sup>.</p></li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>Design table</h2>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Pattern</th><th>Tool</th><th>Triggering features</th><th>Default</th><th>Rationale</th></tr></thead>
+      <tbody>
+        <tr><td>Change vs. chance</td><td>Trend with chance band</td><td><span class="chip">asks about change</span><span class="chip">compares with the past</span><span class="chip">presupposes a change</span></td><td>band shown</td><td class="why">Small changes often fall within sampling error; outcome-based displays improve judgments of reliability<sup><a href="#r20">20</a>,<a href="#r21">21</a></sup>.</td></tr>
+        <tr><td>Ties in rankings</td><td>Rank tool</td><td><span class="chip">asks about rank</span><span class="chip">names a best or worst place</span></td><td>rank view</td><td class="why">Rankings conceal ties; best/worst claims are a documented misuse of NAEP<sup><a href="#r3">3</a></sup>.</td></tr>
+        <tr><td>Gaps</td><td>Gap over time</td><td><span class="chip">compares groups</span><span class="chip">asserts a gap change</span></td><td></td><td class="why">Plotting the difference directly supports judgments of change<sup><a href="#r13">13</a></sup>.</td></tr>
+        <tr><td>Dispersion</td><td>Score distribution</td><td><span class="chip">mentions low or high scorers</span><span class="chip">asserts uniform change</span></td><td>split by group offered</td><td class="why">A stable mean can mask diverging percentiles<sup><a href="#r2">2</a></sup>.</td></tr>
+        <tr><td>Achievement levels</td><td>Achievement levels</td><td><span class="chip">asks about Basic, Proficient, Advanced</span><span class="chip">equates Proficient with grade level</span></td><td></td><td class="why">Proficient does not denote grade level<sup><a href="#r3">3</a></sup>.</td></tr>
+        <tr><td>Tested population</td><td>Who was tested</td><td><span class="chip">links schools or policy to scores</span><span class="chip">mentions a state test</span><span class="chip fact">names 2+ places</span></td><td></td><td class="why">Differences in tested populations can account for differences in scores<sup><a href="#r1">1</a></sup>.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="lede" style="margin-top:10px">Purple: model-derived features; green: parsed facts. A feature is active when its probability exceeds the question's cutoff. Implementation: <code>server/design.py</code>.</p>
+  </section>
+
+  <section>
+    <h2>Questions answered by d1-2B</h2>
+    <ol class="qs">
+      <li>Does the question ask about the share of students at Basic, Proficient or Advanced?</li>
+      <li>Does it mention low scorers, high scorers or percentiles?</li>
+      <li>Does it ask whether scores went up or down over time?</li>
+      <li>Does it ask which place is highest, lowest or ranked first?</li>
+      <li>Does it compare two groups of students?</li>
+      <li>Does it compare two or more places?</li>
+      <li>Does it compare a place with the nation?</li>
+      <li>Does it state a conclusion or ask a question?</li>
+      <li>Does it say a score rose, fell or differs?</li>
+      <li>Does it name a place as best, worst, top or last?</li>
+      <li>Does it say every student, every group or all kids?</li>
+      <li>Does it treat Proficient as grade level or passing?</li>
+      <li>How does it link schools, teachers or a policy to scores?</li>
+      <li>Does it say a gap closed, narrowed or widened?</li>
+      <li>Does it mention a state's own test?</li>
+      <li>What does this sentence ask: whether something is true, or why and how much?</li>
+    </ol>
+    <p class="lede" style="margin-top:10px">A claim is treated as presupposed if it is stated, or if the final question indicates that it is not under inquiry: "Why did scores drop?" presupposes the decline; "Did scores really drop?" does not. Because these questions miss several claim types (percent-change comparisons, state tests, Proficient as grade level), undoubted misreading flags from the literacy reader also count. Wording and cutoffs: <code>server/frozen/frozen_d1-2b-mlx.json</code> (Mac build) and <code>frozen_d1-2b.json</code> (PyTorch build).</p>
+  </section>
+
+  <section class="prose">
+    <h2>Coverage</h2>
+    <p>Requests for unavailable data receive an explanation and, where possible, the nearest available data as alternative queries, each of which opens the full set of tools.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Request</th><th>Response</th><th>Alternatives offered</th></tr></thead>
+      <tbody>
+        <tr><td>Not about NAEP</td><td>Out of scope</td><td>example questions</td></tr>
+        <tr><td>An assessment outside the system (writing, TEL, arts)</td><td>Not covered</td><td>a related subject; the NAEP Data Explorer</td></tr>
+        <tr><td>Unavailable year, grade, jurisdiction, long-term trend or school type</td><td>Nearest data, with the reason</td><td>first assessed year, an assessed grade, the containing state, the nation, main NAEP, public schools</td></tr>
+        <tr><td>No subject named ("How did Detroit do?")</td><td>Tools in mathematics, with a subject selector</td><td>other subjects for the same grade and place</td></tr>
+        <tr><td>Partially covered</td><td>Answer and tools</td><td>a note on the missing element</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <ul class="plain">
+      <li>All 100 alternatives generated across two test sets resolved to existing data.</li>
+      <li>Of 160 new questions, 73 requested unavailable data: 33 received an explanation, 21 a subject selector, and 13 an unqualified answer. None of the 81 answerable questions was rejected (<code>eval/coverage/README.md</code>).</li>
+      <li>The models could not reliably judge data availability, so this check is implemented in code.</li>
+    </ul>
+  </section>
+
+  <section class="prose">
+    <h2>Prompts for presupposed claims</h2>
+    <p>When a question presupposes a claim, the tool that can test it displays a prompt adapted from Gal's worry questions<sup><a href="#r1">1</a></sup>. The prompts invite reconsideration rather than correct the user<sup><a href="#r22">22</a></sup> and are selected from the same features as the tools.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Presupposition</th><th>Tool</th><th>Prompt</th></tr></thead>
+      <tbody>
+        <tr><td>Schools or teachers cause the scores</td><td>Who was tested</td><td>What else could explain the difference? Places differ in who is tested, family income and more.</td></tr>
+        <tr><td>A small change is real</td><td>Trend</td><td>Could this change be chance? Is it bigger than the chance band?</td></tr>
+        <tr><td>One place is the best</td><td>Rank tool</td><td>Are the places near the top really different, or statistically tied?</td></tr>
+        <tr><td>All students moved with the average</td><td>Distribution</td><td>Is an average the right summary? Did low and high scorers move the same way?</td></tr>
+        <tr><td>Proficient means grade level</td><td>Achievement levels</td><td>What does Proficient mean here? It is a high bar, not grade level.</td></tr>
+        <tr><td>A gap closed or widened</td><td>Gap</td><td>Did the gap really move, and which group moved?</td></tr>
+        <tr><td>A state test and NAEP agree</td><td>Achievement levels</td><td>Do the two tests measure the same thing, with the same bar for Proficient?</td></tr>
+        <tr><td>(causal or predictive question)</td><td>Main chart</td><td>What would you need to know to say why? NAEP shows what changed, not what caused it.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <section class="prose">
+    <h2>Uncertainty representations</h2>
+    <p>The question and the data determine which uncertainty representations a tool offers; the learner model determines which is shown first.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Condition</th><th>Representation</th><th>Rationale</th></tr></thead>
+      <tbody>
+        <tr><td>Change over time</td><td>A band around the base-year estimate; later estimates inside it do not differ measurably</td><td class="why">The relevant uncertainty is that of the change; judging differences by interval overlap misleads even researchers<sup><a href="#r21">21</a>,<a href="#r23">23</a></sup>.</td></tr>
+        <tr><td>A claimed or presupposed change</td><td>Hypothetical outcome plots: the trend redrawn under resampling</td><td class="why">Animated outcomes support more accurate trend judgments than static error bars<sup><a href="#r20">20</a>,<a href="#r24">24</a></sup>.</td></tr>
+        <tr><td>A claimed change that is borderline or not significant</td><td>Lineup: the observed change among five simulated under no change</td><td class="why">If the observed result cannot be identified, chance alone plausibly explains it<sup><a href="#r25">25</a>,<a href="#r26">26</a></sup>.</td></tr>
+        <tr><td>One student, or uniform change across students</td><td>Distribution of student scores beside the uncertainty of the mean, with the probability of superiority</td><td class="why">Displaying only inferential uncertainty inflates perceived effect sizes, even among experts<sup><a href="#r27">27</a>,<a href="#r28">28</a></sup>.</td></tr>
+        <tr><td>A ranking</td><td>Plausible rank ranges; overlapping ranges indicate ties</td><td class="why">Rankings conceal ties<sup><a href="#r3">3</a></sup>.</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="lede">Sources: <code>docs/research/uncertainty-by-question.md</code>.</p>
+  </section>
+
+  <section class="prose">
+    <h2>Adaptation to the learner</h2>
+    <p>Because question wording is a weak indicator of knowledge, the learner model sets only initial states, and every view remains one action away. When uncertain it defaults to more support, since omitted support harms novices more than redundant support hinders experts<sup><a href="#r29">29</a></sup>.</p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>The user's questions</th><th>Initial trend view</th></tr></thead>
+      <tbody>
+        <tr><td>Treat estimates as exact</td><td>A frequency statement ("If NAEP tested 20 new samples of students, about 14 would show a decline") with NAEP's significance result; hypothetical outcomes on request<sup><a href="#r30">30</a></sup></td></tr>
+        <tr><td>Question whether a result is real</td><td>Chance band; hypothetical outcomes animate for claimed changes</td></tr>
+        <tr><td>Name uncertainty ("margin of error")</td><td>Chance band and significance markers</td></tr>
+        <tr><td>Use technical terms ("standard error")</td><td>Band, markers, and the change with its standard error and z-score; fewer explanatory notes<sup><a href="#r31">31</a></sup></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <ul class="plain">
+      <li>Charts adapt to graph comprehension: values are labeled for users who request a single value, the change is annotated for users who compare, and a zero-baseline control is offered to users who question a chart's scale.</li>
+      <li>Explanatory notes collapse once the user demonstrates understanding or has seen a tool twice, and reappear after an incorrect lineup response or a repeated misreading<sup><a href="#r32">32</a></sup>.</li>
+      <li>Invariant across users: NAEP's significance result is stated in words, and non-significant changes are never described as "no change."</li>
+      <li>A control at the top of the page displays the model's estimates and lets the user choose another uncertainty view or support level.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Results</h2>
+    <div class="results">
+      <div class="res"><b>41 / 51</b><span>requested tools shown on a fresh blind set (47 within one action)</span></div>
+      <div class="res"><b>28 / 39</b><span>assume/doubt pairs classified correctly on a second blind set (12 with the models alone; p &lt; 0.001)</span></div>
+      <div class="res"><b>0.48</b><span>unrequested tools per question requesting none</span></div>
+      <div class="res"><b>0.12</b><span>unrequested tools on misspelled questions with the typo check (0.42 without)</span></div>
+    </div>
+    <p class="lede" style="margin-top:10px">Both fresh sets were written without access to the system or earlier test sets and labeled by two raters (exact agreement 206 of 210 and 139 of 140; κ ≥ 0.99). The first (147 questions, 29 pairs) measured tool selection; errors on its pairs guided further fixes, so pair accuracy is reported on the second (60 questions, 39 pairs), which was not used for development. Model latency is 1.41 s; the uncertainty-literacy classifier agrees with two labelers on 98.8% of 431 questions; enabling the learner model changed tool selection for none of 227 test questions. These measures concern tool selection; effects on understanding require a user study.</p>
+  </section>
+
+  <section class="prose">
+    <h2>Findings from development</h2>
+    <ul class="plain">
+      <li>Small models answer narrow, literal questions accurately and holistic ones ("What does the question take for granted?") near chance, which motivated the 16 literal questions.</li>
+      <li>Direct tool selection by a model was inaccurate (74 of 114): it conflates several judgments and assigns a single tool to questions involving several patterns.</li>
+      <li>An ablation showed that 51 of 111 model questions never affected the output; removing them reduced latency from 2.8 to 1.5 s.</li>
+      <li>Wording effects were large: the option "a state's own test" attracted 44 of 105 questions until it named STAAR and MCAS.</li>
+      <li>Overlapping answer options caused misclassification; with "one place" and "change" in the same list, "Are Texas math scores going down?" was classified as describing one place.</li>
+      <li>The 8-bit MLX build of d1-2B matched the full-precision model (16 of 6,912 answers changed, all near cutoffs) at half the latency and memory.</li>
+      <li>Model judgments of prior understanding were unreliable, positive on 29–66% of questions that showed none; wording and in-tool behavior are better evidence.</li>
+      <li>d1-2B's questions do not detect follow-ups, so these are identified from opening phrases such as "what about" and "and".</li>
+      <li>Errors on assume/doubt pairs lay almost entirely on the assuming side: doubting questions were rarely misread, but the claim-type questions often fell below their cutoffs. Adding the literacy reader's misreading flags, together with an explicit-doubt veto and broader wording cues, raised correct pairs on an untouched second set from 12 to 28 of 39 (16 gained, none lost; p &lt; 0.001) without adding unrequested tools.</li>
+    </ul>
+  </section>
+
+  <section class="prose">
+    <h2>Limitations</h2>
+    <ul class="plain">
+      <li>Cutoffs, the misreading flags and the uncertainty-literacy classifier were developed on earlier labeled sets; the results above come from blind sets, but they are small and their confidence intervals wide (54–81% for pair accuracy).</li>
+      <li>Misspellings reduce the models' precision by 5 to 40 points. The typo check detects 132 of 141 misspelled versions of the fresh questions and none of the originals, but it only demotes tools; it does not correct the reading.</li>
+      <li>No prior study maps questions to learning tools of this kind; the design table draws on visualization research and statistics education.</li>
+      <li>Adapting uncertainty representations to the reader has not been evaluated, and fading support showed no average effect in a meta-analysis of computer-based scaffolding<sup><a href="#r33">33</a></sup>; both require user studies.</li>
+      <li>Answers below a cutoff only offer their tool, as recommended for low-confidence inferences<sup><a href="#r34">34</a></sup>, but the system does not otherwise scale its actions to model confidence.</li>
+    </ul>
+  </section>
+
+  <section class="prose">
+    <h2>References</h2>
+    <ol class="refs">
+      <li id="r1">Gal, I. (2002). Adults' statistical literacy: Meanings, components, responsibilities. <i>International Statistical Review</i>, 70(1). <a href="https://www.stat.auckland.ac.nz/~iase/publications/isr/02.Gal.pdf">PDF</a></li>
+      <li id="r2">Wild, C. J., &amp; Pfannkuch, M. (1999). Statistical thinking in empirical enquiry. <i>International Statistical Review</i>, 67(3). <a href="https://www.stat.auckland.ac.nz/~iase/publications/isr/99.Wild.Pfannkuch.pdf">PDF</a></li>
+      <li id="r3">National Academies of Sciences, Engineering, and Medicine (2017). <i>Evaluation of the Achievement Levels for Mathematics and Reading on the National Assessment of Educational Progress</i>. <a href="https://doi.org/10.17226/23409">doi:10.17226/23409</a></li>
+      <li id="r4">Moritz, D., Wang, C., Nelson, G. L., Lin, H., Smith, A. M., Howe, B., &amp; Heer, J. (2019). Formalizing visualization design knowledge as constraints: Actionable and extensible models in Draco. <i>IEEE TVCG</i>, 25(1). <a href="https://doi.org/10.1109/TVCG.2018.2865240">doi:10.1109/TVCG.2018.2865240</a></li>
+      <li id="r5">Narechania, A., Srinivasan, A., &amp; Stasko, J. (2021). NL4DV: A toolkit for generating analytic specifications for data visualization from natural language queries. <i>IEEE TVCG</i>, 27(2). <a href="https://doi.org/10.1109/TVCG.2020.3030378">doi:10.1109/TVCG.2020.3030378</a></li>
+      <li id="r6">Fu, S., Xiong, K., Ge, X., Tang, S., Chen, W., &amp; Wu, Y. (2020). Quda: Natural language queries for visual data analytics. <a href="https://arxiv.org/abs/2005.03257">arXiv:2005.03257</a></li>
+      <li id="r7">Lewis, P., Perez, E., Piktus, A., Petroni, F., Karpukhin, V., Goyal, N., Küttler, H., Lewis, M., Yih, W., Rocktäschel, T., Riedel, S., &amp; Kiela, D. (2020). Retrieval-augmented generation for knowledge-intensive NLP tasks. <i>NeurIPS</i>, 33. <a href="https://arxiv.org/abs/2005.11401">arXiv:2005.11401</a></li>
+      <li id="r8">Magesh, V., Surani, F., Dahl, M., Suzgun, M., Manning, C. D., &amp; Ho, D. E. (2025). Hallucination-free? Assessing the reliability of leading AI legal research tools. <i>Journal of Empirical Legal Studies</i>. <a href="https://arxiv.org/abs/2405.20362">arXiv:2405.20362</a></li>
+      <li id="r9">Munzner, T. (2014). <i>Visualization Analysis and Design</i>. CRC Press. <a href="https://doi.org/10.1201/b17511">doi:10.1201/b17511</a></li>
+      <li id="r10">Brehmer, M., &amp; Munzner, T. (2013). A multi-level typology of abstract visualization tasks. <i>IEEE TVCG</i>, 19(12). <a href="https://doi.org/10.1109/TVCG.2013.124">doi:10.1109/TVCG.2013.124</a></li>
+      <li id="r11">Amar, R., Eagan, J., &amp; Stasko, J. (2005). Low-level components of analytic activity in information visualization. <i>IEEE InfoVis</i>. <a href="https://doi.org/10.1109/INFVIS.2005.1532136">doi:10.1109/INFVIS.2005.1532136</a></li>
+      <li id="r12">Bargagliotti, A., Franklin, C., Arnold, P., et al. (2020). <i>Pre-K–12 Guidelines for Assessment and Instruction in Statistics Education II (GAISE II)</i>. American Statistical Association. <a href="https://www.amstat.org/gaise">amstat.org/gaise</a></li>
+      <li id="r13">Gleicher, M., Albers, D., Walker, R., Jusufi, I., Hansen, C. D., &amp; Roberts, J. C. (2011). Visual comparison for information visualization. <i>Information Visualization</i>, 10(4). <a href="https://doi.org/10.1177/1473871611416549">doi:10.1177/1473871611416549</a></li>
+      <li id="r14">Wu, Y., Agarwal, P. K., Li, C., Yang, J., &amp; Yu, C. (2014). Toward computational fact-checking. <i>Proceedings of the VLDB Endowment</i>, 7(7). <a href="https://doi.org/10.14778/2732286.2732295">doi:10.14778/2732286.2732295</a></li>
+      <li id="r15">Hambleton, R. K., &amp; Zenisky, A. L. (2013). Reporting test scores in more meaningful ways: A research-based approach to score report design. In K. F. Geisinger (Ed.), <i>APA Handbook of Testing and Assessment in Psychology</i>, Vol. 3. American Psychological Association.</li>
+      <li id="r16">Watson, J., &amp; Callingham, R. (2003). Statistical literacy: A complex hierarchical construct. <i>Statistics Education Research Journal</i>, 2(2). <a href="https://figshare.utas.edu.au/articles/journal_contribution/Statistical_Literacy_A_Complex_Hierarchical_Construct/22846007">figshare</a></li>
+      <li id="r17">Friel, S. N., Curcio, F. R., &amp; Bright, G. W. (2001). Making sense of graphs. <i>Journal for Research in Mathematics Education</i>, 32(2). <a href="https://doi.org/10.2307/749671">doi:10.2307/749671</a></li>
+      <li id="r18">Erickson, T., Wilkerson, M., Finzer, W., &amp; Reichsman, F. (2019). Data moves. <i>Technology Innovations in Statistics Education</i>, 12(1). <a href="https://escholarship.org/uc/item/0mg8m7g6">escholarship</a></li>
+      <li id="r19">Hoque, E., Setlur, V., Tory, M., &amp; Dykeman, I. (2018). Applying pragmatics principles for interaction with visual analytics. <i>IEEE TVCG</i>, 24(1). <a href="https://doi.org/10.1109/TVCG.2017.2744684">doi:10.1109/TVCG.2017.2744684</a></li>
+      <li id="r20">Hullman, J., Resnick, P., &amp; Adar, E. (2015). Hypothetical outcome plots outperform error bars and violin plots for inferences about reliability of variable ordering. <i>PLOS ONE</i>. <a href="https://doi.org/10.1371/journal.pone.0142444">doi:10.1371/journal.pone.0142444</a></li>
+      <li id="r21">Correll, M., &amp; Gleicher, M. (2014). Error bars considered harmful: Exploring alternate encodings for mean and error. <i>IEEE TVCG</i>, 20(12). <a href="https://doi.org/10.1109/TVCG.2014.2346298">doi:10.1109/TVCG.2014.2346298</a></li>
+      <li id="r22">Reiser, B. J. (2004). Scaffolding complex learning: The mechanisms of structuring and problematizing student work. <i>Journal of the Learning Sciences</i>, 13(3). <a href="https://doi.org/10.1207/s15327809jls1303_2">doi:10.1207/s15327809jls1303_2</a></li>
+      <li id="r23">Helske, J., Helske, S., Cooper, M., Ynnerman, A., &amp; Besançon, L. (2021). Can visualization alleviate dichotomous thinking? Effects of visual representations on the cliff effect. <i>IEEE TVCG</i>, 27(8). <a href="https://doi.org/10.1109/TVCG.2021.3073466">doi:10.1109/TVCG.2021.3073466</a></li>
+      <li id="r24">Kale, A., Nguyen, F., Kay, M., &amp; Hullman, J. (2019). Hypothetical outcome plots help untrained observers judge trends in ambiguous data. <i>IEEE TVCG</i>, 25(1). <a href="https://doi.org/10.1109/TVCG.2018.2864909">doi:10.1109/TVCG.2018.2864909</a></li>
+      <li id="r25">Buja, A., Cook, D., Hofmann, H., Lawrence, M., Lee, E.-K., Swayne, D. F., &amp; Wickham, H. (2009). Statistical inference for exploratory data analysis and model diagnostics. <i>Philosophical Transactions of the Royal Society A</i>, 367. <a href="https://doi.org/10.1098/rsta.2009.0120">doi:10.1098/rsta.2009.0120</a></li>
+      <li id="r26">Wickham, H., Cook, D., Hofmann, H., &amp; Buja, A. (2010). Graphical inference for infovis. <i>IEEE TVCG</i>, 16(6). <a href="https://doi.org/10.1109/TVCG.2010.161">doi:10.1109/TVCG.2010.161</a></li>
+      <li id="r27">Hofman, J. M., Goldstein, D. G., &amp; Hullman, J. (2020). How visualizing inferential uncertainty can mislead readers about treatment effects in scientific results. <i>CHI</i>. <a href="https://doi.org/10.1145/3313831.3376454">doi:10.1145/3313831.3376454</a></li>
+      <li id="r28">Zhang, S., Heck, P. R., Meyer, M. N., Chabris, C. F., Goldstein, D. G., &amp; Hofman, J. M. (2023). An illusion of predictability in scientific results: Even experts confuse inferential uncertainty and outcome variability. <i>PNAS</i>, 120(33). <a href="https://doi.org/10.1073/pnas.2302491120">doi:10.1073/pnas.2302491120</a></li>
+      <li id="r29">Tetzlaff, L., Simonsmeier, B., Peters, T., &amp; Brod, G. (2025). A meta-analysis of the expertise reversal effect. <i>Learning and Instruction</i>, 98. <a href="https://doi.org/10.1016/j.learninstruc.2025.102142">doi:10.1016/j.learninstruc.2025.102142</a></li>
+      <li id="r30">Garcia-Retamero, R., Okan, Y., &amp; Cokely, E. T. (2012). Using visual aids to improve communication of risks about health: A review. <i>The Scientific World Journal</i>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC3354448">PMC3354448</a></li>
+      <li id="r31">Kalyuga, S., &amp; Sweller, J. (2005). Rapid dynamic assessment of expertise to improve the efficiency of adaptive e-learning. <i>Educational Technology Research and Development</i>, 53. <a href="https://doi.org/10.1007/BF02504800">doi:10.1007/BF02504800</a></li>
+      <li id="r32">Salden, R. J. C. M., Aleven, V., Schwonke, R., &amp; Renkl, A. (2010). The expertise reversal effect and worked examples in tutored problem solving. <i>Instructional Science</i>, 38(3). <a href="https://doi.org/10.1007/s11251-009-9107-8">doi:10.1007/s11251-009-9107-8</a></li>
+      <li id="r33">Belland, B. R., Walker, A. E., Kim, N. J., &amp; Lefler, M. (2017). Synthesizing results from empirical research on computer-based scaffolding in STEM education: A meta-analysis. <i>Review of Educational Research</i>, 87(2). <a href="https://doi.org/10.3102/0034654316670999">doi:10.3102/0034654316670999</a></li>
+      <li id="r34">Horvitz, E. (1999). Principles of mixed-initiative user interfaces. <i>CHI</i>. <a href="https://doi.org/10.1145/302979.303030">doi:10.1145/302979.303030</a></li>
+      <li id="r35">McNutt, A., Kindlmann, G., &amp; Correll, M. (2020). Surfacing visualization mirages. <i>Proceedings of CHI 2020</i>. arXiv:2001.02316.</li>
+      <li id="r36">Correll, M., Bertini, E., &amp; Franconeri, S. (2020). Truncating the y-axis: Threat or menace? <i>Proceedings of CHI 2020</i>. arXiv:1907.02035.</li>
+      <li id="r37">Correll, M., Moritz, D., &amp; Heer, J. (2018). Value-suppressing uncertainty palettes. <i>Proceedings of CHI 2018</i>. <a href="https://doi.org/10.1145/3173574.3174216">doi:10.1145/3173574.3174216</a></li>
+      <li id="r38">Bloom, H. S., Hill, C. J., Black, A. R., &amp; Lipsey, M. W. (2008). Performance trajectories and performance gaps as achievement effect-size benchmarks for educational interventions. <i>Journal of Research on Educational Effectiveness</i>, 1(4). <a href="https://doi.org/10.1080/19345740802400072">doi:10.1080/19345740802400072</a></li>
+      <li id="r39">Wainer, H. (1986). The SAT as a social indicator: A pretty bad idea. In H. Wainer (Ed.), <i>Drawing inferences from self-selected samples</i>. Springer.</li>
+    </ol>
+  </section>
+</div>

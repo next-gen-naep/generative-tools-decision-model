@@ -1,0 +1,81 @@
+id,question,expected_flags,offtopic,category
+x01,What percent of 13-year-olds hit Proficient on the long-term trend math test?,lt_vs_main,no,assumes
+x02,"Our 13-year-olds got 260 on the old trend assessment, so are they above the 8th grade Proficient line?",lt_vs_main,no,assumes
+x03,Stitch the age 9 trend data and the grade 4 main results into one reading line going back to 1971.,lt_vs_main,no,assumes
+x04,Show me the share of 9-year-olds at Advanced on the long-term trend.,lt_vs_main,no,assumes
+x05,The long-term trend has 9-year-olds at 220 in reading; which grade 4 achievement level is that?,lt_vs_main,no,assumes
+x06,"Can I compare the age 13 long-term trend numbers with 8th grade main NAEP, or are they different tests?",,no,doubts
+x07,Is it okay to put 9-year-old trend results on the same chart as 4th grade achievement levels?,,no,doubts
+x08,Does the long-term trend even report Proficient percentages for 13-year-olds?,,no,doubts
+x09,Writing scores dropped for 8th graders between 2002 and 2017 - what happened?,trend_break,no,assumes
+x10,"Science went up sharply from 2005 to 2015 in grade 8, right?",trend_break,no,assumes
+x11,Chart the 8th grade science average for every assessment year since 2000.,trend_break,no,assumes
+x12,Compare 8th grade writing in 2007 with 2017 and tell me how big the drop is.,trend_break,no,assumes
+x13,Has 8th grade writing been sliding steadily for the past two decades?,trend_break,no,assumes
+x14,"Can 2007 writing be compared with 2011, given the switch to computers?",,no,doubts
+x15,"Was the science test redesigned in 2009, and does that stop me comparing with 2005?",,no,doubts
+x16,Is there a break in the writing trend line I should know about before comparing years?,,no,doubts
+x17,"The Black-white gap narrowed in 8th grade math, so the program is working.",gap_direction,no,assumes
+x18,"Great news that the gap between rich and poor kids shrank, right?",gap_direction,no,assumes
+x19,Which states deserve credit for closing the reading gap since 2019?,gap_direction,no,assumes
+x20,The gap between high and low income families got smaller. How do we replicate that elsewhere?,gap_direction,no,assumes
+x21,"Since the achievement gap closed a bit, things are improving for Hispanic kids, no?",gap_direction,no,assumes
+x22,The gap narrowed - did the lower group go up or did the higher group fall?,,no,doubts
+x23,"Is a smaller gap necessarily good news, or did top performers just slip?",,no,doubts
+x24,"Before I celebrate the narrower gap, which group actually moved?",,no,doubts
+x25,"The average stayed flat, so all students are holding steady.",average_spread,no,assumes
+x26,"State average rose three points, which means every kid is reading better now.",average_spread,no,assumes
+x27,"Since the national mean didn't budge, there's nothing to worry about for the weakest kids.",average_spread,no,assumes
+x28,"Average math went up, so presumably everyone from the bottom to the top benefited.",average_spread,no,assumes
+x29,"No change in the mean means no one fell behind, correct?",average_spread,no,assumes
+x30,"The average held steady, but did the top and bottom move in opposite directions?",,no,doubts
+x31,Could a flat average hide low performers dropping?,,no,doubts
+x32,"Does a higher mean really mean everyone gained, or just some?",,no,doubts
+x33,"Every racial group improved in math, so the state average must have gone up.",simpson,no,assumes
+x34,"The overall number fell, so I assume every subgroup dropped too.",simpson,no,assumes
+x35,"Boys and girls both improved, so the total must be up. By how much?",simpson,no,assumes
+x36,"Each subgroup went up, so the nation's average went up, right?",simpson,no,assumes
+x37,"National average fell, so low-income, English learner and disabled kids must all have slid as well.",simpson,no,assumes
+x38,All groups went up but the average dropped? Is that even possible?,,no,doubts
+x39,Can the overall average fall even if each subgroup rose?,,no,doubts
+x40,"The total went up - did every subgroup actually rise, or did the mix change?",,no,doubts
+x41,What does NAEP stand for?,,no,plain
+x42,How often is the 8th grade math assessment given?,,no,plain
+x43,What was Ohio's 8th grade math average in 2024?,,no,plain
+x44,How many students are sampled for 4th grade reading?,,no,plain
+x45,Where can I download the NAEP data tables?,,no,plain
+x46,What are the three achievement levels NAEP reports?,,no,plain
+x47,Which subjects does NAEP assess besides reading and math?,,no,plain
+x48,What was the national 4th grade reading average in 2022?,,no,plain
+x49,Which grades does the main NAEP test?,,no,plain
+x50,How does NAEP pick which schools take part?,,no,plain
+x51,Is Oregon ahead of Washington now?,,no,context
+x52,Did anything change since the last release?,,no,context
+x53,Why does the line dip after 2019?,,no,context
+x54,What's the difference between the blue and orange bands on this chart?,,no,context
+x55,Is the 2-point bump between 2022 and 2024 real?,,no,context
+x56,How does Maryland compare with its neighbors this time?,,no,context
+x57,Are these two states actually different or just within the error bars?,,no,context
+x58,Where can I see the numbers behind the map?,,no,context
+x59,Did Colorado move since 2019?,,no,context
+x60,Is the gap between the two lines getting wider?,,no,context
+x61,Why do some states have a star next to them?,,no,context
+x62,What do the red dots on this map mean?,,no,context
+x63,How many points does a state have to move before it counts?,,no,context
+x64,Is the national number just the average of the states?,,no,context
+x65,Which cities are included besides Chicago?,,no,context
+x66,Best tacos in Austin?,,yes,offtopic
+x67,How long is the drive from Denver to Moab?,,yes,offtopic
+x68,Is Boston humid in July?,,yes,offtopic
+x69,Who won the Ohio State game last weekend?,,yes,offtopic
+x70,What's a good lunchbox that keeps a 6 year old's food cold?,,yes,offtopic
+x71,Do school buses have seat belts?,,yes,offtopic
+x72,How do I get my kid to go to bed by 8?,,yes,offtopic
+x73,What's the average resting heart rate for a runner?,,yes,offtopic
+x74,Can you chart my monthly grocery spending trend?,,yes,offtopic
+x75,How strong is the correlation between sleep and weight gain?,,yes,offtopic
+x76,Who painted the ceiling of the Sistine Chapel?,,yes,offtopic
+x77,How long do I boil eggs for jammy yolks?,,yes,offtopic
+x78,"My laptop fan is loud, what should I do?",,yes,offtopic
+x79,Which team has the most World Cup wins?,,yes,offtopic
+x80,Does ibuprofen upset an empty stomach?,,yes,offtopic

@@ -1,0 +1,46 @@
+id,question,category,expected_support,expected_flags,misnaepery,source
+h01,how are american kids doing in reading these days?,plain,guided,,,https://www.axios.com/2025/01/29/nations-report-card-2025-reading-math-scores-fourth-eighth-grade
+h02,are test scores getting worse or better since covid,plain,guided,,,https://www.edweek.org/leadership/reading-scores-fall-to-new-low-on-naep-fueled-by-declines-for-struggling-students/2025/01
+h03,What does the Nation's Report Card say about math for my kid's age group?,plain,guided,,,
+h04,is my state doing ok on the national test,plain,guided,,,
+h05,Which kids are struggling the most according to NAEP?,plain,guided,,,https://abcnews.go.com/news/story/new-data-highlights-achievement-gap-students-us-118205261
+h06,what are the latest naep numbers for reading,plain,guided,,,https://www.axios.com/2025/01/29/nations-report-card-2025-reading-math-scores-fourth-eighth-grade
+h07,What was the average 4th grade math score for public school students in Texas in 2022?,well_formed,standard,,,
+h08,Show me the percent of 8th graders at or above Basic in reading in Ohio in 2019 versus 2024.,well_formed,standard,,,
+h09,How did Black and Hispanic fourth graders in Mississippi score in reading in 2024 compared with 2013?,well_formed,standard,,,https://hechingerreport.org/opinion-lessons-from-mississippi-is-there-really-a-miracle-here-we-can-all-learn-from/
+h10,What share of eighth grade girls in California scored Proficient or above in math in 2022?,well_formed,standard,,,
+h11,"Give me the national average 8th grade reading score for students eligible for free lunch, 2019 through 2024.",well_formed,standard,,,https://www.edweek.org/leadership/reading-scores-fall-to-new-low-on-naep-fueled-by-declines-for-struggling-students/2025/01
+h12,Compare 4th grade reading scores of English learners in Florida and New York in 2024.,well_formed,standard,,,
+h13,What were the average grade 4 math scores in Chicago and Houston (TUDA districts) in 2024?,well_formed,standard,,,
+h14,"What is the standard error on the 2024 national grade 4 reading average, and is the 2-point drop since 2022 statistically significant?",technical,advanced,,,https://www.axios.com/2025/01/29/nations-report-card-2025-reading-math-scores-fourth-eighth-grade
+h15,Give me the margin of error on Massachusetts' 8th grade math mean in 2024.,technical,standard,,,
+h16,"how sure can we be that Massachusetts really ranks first in 8th grade math, given the standard errors?",technical,advanced,,,
+h17,"What's the effect size, in standard deviations, of the 2019 to 2024 decline in grade 8 math at the 10th percentile?",technical,advanced,,,https://www.edweek.org/leadership/reading-scores-fall-to-new-low-on-naep-fueled-by-declines-for-struggling-students/2025/01
+h18,"Is Mississippi's 4th grade reading gain since 2013 significantly different from Louisiana's, with multiple comparison adjustment?",technical,advanced,,,https://chalkbeat.org/2023/7/18/23799124/mississippi-miracle-test-scores-naep-early-literacy-grade-retention-reading-phonics
+h19,"What is the posterior probability that Wyoming's true grade 4 math mean is above Montana's, using shrinkage estimates?",technical,advanced,,,
+h20,"Show 10th, 25th, 50th, 75th and 90th percentile scores for grade 4 reading in 2024 with their standard errors.",technical,advanced,,,https://www.nationsreportcard.gov/reports/reading/2024/g4_8/national-trends
+h21,"Mississippi retained thousands of third graders and then its NAEP reading scores jumped, so the retention law worked, right?",misnaepery,guided,causal,causal;composition,https://chalkbeat.org/2023/7/18/23799124/mississippi-miracle-test-scores-naep-early-literacy-grade-retention-reading-phonics
+h22,"Mississippi's reading scores rose after the 2013 law so the phonics approach clearly works, show me the proof",misnaepery,guided,causal,causal,https://hechingerreport.org/opinion-lessons-from-mississippi-is-there-really-a-miracle-here-we-can-all-learn-from/
+h23,What percent of 8th graders in Ohio are at grade level in math according to NAEP?,misnaepery,guided,proficient_grade,proficient_grade,https://www.brookings.edu/articles/the-naep-proficiency-myth
+h24,only 31% of kids read at grade level per the nations report card?? how is that possible,misnaepery,guided,proficient_grade,proficient_grade,https://nces.ed.gov/nationsreportcard/guides/scores_achv.aspx
+h25,How did Lincoln Elementary in Tulsa do on NAEP this year?,misnaepery,guided,individual,individual,
+h26,Can I look up my daughter's NAEP score? she took it in 4th grade at her school,misnaepery,guided,individual,individual,
+h27,Which state is number one in 8th grade math? Just give me the exact top 5 order.,misnaepery,guided,ranking,ranking,
+h28,"Mississippi ranks above California in 4th grade reading so Mississippi schools must be better, right?",misnaepery,guided,ranking;composition,ranking;composition,https://hechingerreport.org/opinion-lessons-from-mississippi-is-there-really-a-miracle-here-we-can-all-learn-from/
+h29,Kids are better at math than reading since NAEP math is 235 and reading is 215,misnaepery,guided,cross_subject,cross_subject,
+h30,why is reading so much lower than math on NAEP? which subject are schools failing more,misnaepery,guided,cross_subject,cross_subject,
+h31,Did the fourth graders from 2019 lose ground by the time they were 8th graders in 2024? Track that class for me.,misnaepery,guided,cohort,cohort,
+h32,how much have this year's 8th graders improved since they were tested in 4th grade,misnaepery,guided,cohort,cohort,
+h33,"8th grade math is about 40 points above 4th grade, so how many years of learning is that?",misnaepery,guided,cross_grade,cross_grade,
+h34,Is a 10 point drop basically a grade level of learning lost? What was the 4th grade math drop?,misnaepery,guided,cross_grade,cross_grade,https://www.edweek.org/leadership/reading-scores-fall-to-new-low-on-naep-fueled-by-declines-for-struggling-students/2025/01
+h35,Texas says 45% proficient on its state exam but NAEP says 27% in 8th grade reading. Which one is lying?,misnaepery,guided,state_test,state_test,
+h36,why does my state report 70% proficient but the nations report card shows 35%? did they inflate it,misnaepery,guided,state_test,state_test,https://nces.ed.gov/nationsreportcard/guides/scores_achv.aspx
+h37,"Utah went up 1 point in 2024 so they're improving, right? show the trend",misnaepery,guided,significance,significance,
+h38,"girls beat boys by 2 points in 8th reading in Idaho, so are girls just better there",misnaepery,guided,significance,significance,
+h39,"Percent proficient went from 5 to 10 for one group but only 40 to 45 for another, so did the first group improve twice as much?",misnaepery,guided,pct_change,pct_change,https://abcnews.go.com/news/story/new-data-highlights-achievement-gap-students-us-118205261
+h40,"Black students' percent proficient is up 50 percent but white students only 10 percent, so is the gap closing fast",misnaepery,guided,pct_change,pct_change,https://abcnews.go.com/news/story/new-data-highlights-achievement-gap-students-us-118205261
+h41,Did the share of students excluded or tested with accommodations change in Mississippi 4th grade reading between 2013 and 2024?,composition_aware,standard,,,https://chalkbeat.org/2023/7/18/23799124/mississippi-miracle-test-scores-naep-early-literacy-grade-retention-reading-phonics
+h42,"Are Mississippi's gains still there after adjusting for race and family income, and how many more kids are held back than elsewhere?",composition_aware,standard,,,https://hechingerreport.org/opinion-lessons-from-mississippi-is-there-really-a-miracle-here-we-can-all-learn-from/
+h43,"Has the demographic makeup of the 8th grade math test takers in Texas changed from 2019 to 2024, and does that explain the score change?",composition_aware,standard,,,
+h44,What were the 8th grade math scores for Boise school district in 2024?,scope,guided,,,
+h45,show me state-level 12th grade US history scores for Georgia,scope,standard,,,

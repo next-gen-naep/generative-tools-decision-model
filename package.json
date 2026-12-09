@@ -1,0 +1,47 @@
+{
+  "name": "generative-naep",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Generative NAEP: a learning environment for the dynamics in Nation's Report Card data. The app is Python; this package installs and starts it.",
+  "bin": {
+    "generative-naep": "bin/generative-naep.js"
+  },
+  "files": [
+    "bin/",
+    "server/*.py",
+    "server/*.json",
+    "server/frozen/",
+    "web/",
+    "eval/flag_classifier.py",
+    "eval/relevance_classifier.py",
+    "eval/run_literacy_eval.py",
+    "eval/questions.csv",
+    "eval/heldout*.csv",
+    "eval/pairs.csv",
+    "eval/train_new_types.csv",
+    "eval/vis_questions.csv",
+    "eval/naep_context_train.csv",
+    "eval/offtopic_train.csv",
+    "docs/architecture.html",
+    "docs/tool-gallery.html",
+    "docs/design-table.html",
+    "docs/how-it-works.html",
+    "docs/gallery/*.png",
+    "docs/reference.md",
+    "README.md",
+    "DEPLOY.md",
+    "EXPLAINER.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node bin/generative-naep.js",
+    "start:von-only": "node bin/generative-naep.js --no-d1",
+    "setup": "node bin/generative-naep.js --setup"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/next-gen-naep/generative-tools-decision-model.git"
+  }
+}

@@ -1,0 +1,151 @@
+id,question,expected_flags,variant,type
+t001,What percentage of 13-year-olds scored at Proficient on the long-term trend math assessment in 2023?,lt_vs_main,assumes,lt_vs_main
+t002,"The long-term trend said 9-year-olds dropped 5 points in reading, so 4th grade reading on the main NAEP fell 5 too, right?",lt_vs_main,assumes,lt_vs_main
+t003,how many 17 yr olds reached the Advanced level on the LTT in 2012,lt_vs_main,assumes,lt_vs_main
+t004,"Since age-13 math fell 9 points on the long-term trend, which states saw their 8th grade math drop the most?",lt_vs_main,assumes,lt_vs_main
+t005,Can you line up the age 9 long-term trend scores next to the 4th grade main NAEP averages so I can see one continuous trend from 1971 to 2024?,lt_vs_main,assumes,lt_vs_main
+t006,LTT age 17 reading was 287 in 2012 and 12th grade reading was 287 in 2015 - so 12th graders basically held steady from 2012 to 2015?,lt_vs_main,assumes,lt_vs_main
+t007,My daughter's teacher said the long-term trend shows a third of 9 year olds are below Basic. Where's that table?,lt_vs_main,assumes,lt_vs_main
+t008,"Pls give the % of 13 yr olds at or above Basic on the long term trend reading, 2008 vs 2022",lt_vs_main,assumes,lt_vs_main
+t009,The senator wants the long-term trend proficiency rate for 17-year-olds. Can you pull it?,lt_vs_main,assumes,lt_vs_main
+t010,"Eighth-grade math fell from 282 to 273 and the long-term trend for 13-year-olds fell 9 points too, so they're basically the same measurement.",lt_vs_main,assumes,lt_vs_main
+t011,What's the long-term trend achievement-level breakdown (Basic / Proficient / Advanced) for age 9 math in 2020?,lt_vs_main,assumes,lt_vs_main
+t012,I'll just treat the age 13 long-term trend numbers as the 8th grade series and splice them into my chart from 1973 on. What were they?,lt_vs_main,assumes,lt_vs_main
+t013,long term trend says 9 yr olds lowest since the 90s so 4th graders proficient rate must also be lowest since then yea?,lt_vs_main,assumes,lt_vs_main
+t014,"For our board memo: share of seventeen-year-olds scoring Proficient in math on the LTT, 1978 to 2012.",lt_vs_main,assumes,lt_vs_main
+t015,"Main NAEP 8th grade reading averaged 260 in 2022 while LTT 13-year-olds averaged 256, so 8th graders did 4 points better than 13 year olds?",lt_vs_main,assumes,lt_vs_main
+t016,"Can I compare the age 13 long-term trend math results with 8th grade main NAEP, or are those two separate tests?",,doubts,lt_vs_main
+t017,"Does the long-term trend even report achievement levels like Proficient, or just scale scores and performance levels?",,doubts,lt_vs_main
+t018,"Are 9-year-olds on the long-term trend the same group as 4th graders on main NAEP, or does the age-based sample include 3rd and 5th graders too?",,doubts,lt_vs_main
+t019,the LTT and main NAEP both say reading dropped - is it fair to put their numbers on the same chart?,,doubts,lt_vs_main
+t020,"Is a 9-point drop on the long-term trend scale comparable to a 9 point drop on the 8th grade main scale, or are the scales different?",,doubts,lt_vs_main
+t021,Someone tweeted 'only 30% of 13-year-olds are Proficient' citing the long-term trend. Is that actually something the LTT measures?,,doubts,lt_vs_main
+t022,"Why do the age 17 long-term trend results and 12th grade main NAEP tell different stories - different tests, different kids?",,doubts,lt_vs_main
+t023,can we really splice the long term trend onto the main NAEP line to get a 50 year trend? seems off,,doubts,lt_vs_main
+t024,"Do the long-term trend performance levels (150, 200, 250...) mean the same thing as main NAEP's Basic/Proficient/Advanced?",,doubts,lt_vs_main
+t025,"If the LTT says 13-year-olds fell by one amount and main NAEP 8th grade fell by another, which do I believe, or are they measuring different things?",,doubts,lt_vs_main
+t026,"Our aide wants to quote an LTT 'proficiency rate.' Is there evidence such a number exists, or should we use main NAEP for that?",,doubts,lt_vs_main
+t027,Is it fair to say 8th graders on main NAEP and 13-year-olds on the long-term trend are basically interchangeable?,,doubts,lt_vs_main
+t028,"Does the long-term trend use the same questions and framework as main NAEP, or an older fixed one?",,doubts,lt_vs_main
+t029,Before I compare age 9 LTT scores to 4th grade NAEP scores - are those even on the same scale?,,doubts,lt_vs_main
+t030,Is the long-term trend's age-based sampling the reason its numbers don't match the main NAEP grade results?,,doubts,lt_vs_main
+t031,"Writing scores fell from 2007 to 2017, didn't they?",trend_break,assumes,trend_break
+t032,How much did 8th grade writing improve between 2002 and 2011?,trend_break,assumes,trend_break
+t033,Graph 12th grade science from 2000 to 2019 for me as one line.,trend_break,assumes,trend_break
+t034,"Our 8th graders' science average was 147 in 2005 and 154 in 2019, so that's a 7-point gain.",trend_break,assumes,trend_break
+t035,what was the change in writing from 1998 to 2011 for 12th graders,trend_break,assumes,trend_break
+t036,Writing went computer-based in 2011 and kids did worse than in 2007 - how many points did they lose?,trend_break,assumes,trend_break
+t037,Show the 4th grade science trend 1996-2015 so I can see the long-run improvement.,trend_break,assumes,trend_break
+t038,Science in 2000 vs 2015 for Black and white 8th graders: how much did the gap shrink?,trend_break,assumes,trend_break
+t039,Twenty years of writing data (1998 to 2017) show basically no progress. Thoughts on why?,trend_break,assumes,trend_break
+t040,"So 12th grade science is lower in 2019 than it was back in 2005, right?",trend_break,assumes,trend_break
+t041,Our state's 8th grade writing percent proficient dropped from 2007 to 2011 - what should the legislature do about it?,trend_break,assumes,trend_break
+t042,I need the difference between the 2002 and 2017 writing averages for 8th grade.,trend_break,assumes,trend_break
+t043,science 8th grade 1996 vs 2019 change pls,trend_break,assumes,trend_break
+t044,Writing results were stronger in 2007 than in 2011; which subgroups slipped the most?,trend_break,assumes,trend_break
+t045,Can you chart 4th grade science from 2000 through 2024 as one continuous trend line?,trend_break,assumes,trend_break
+t046,"Can writing results from 2007 be compared with 2011, or did the assessment change?",,doubts,trend_break
+t047,Is there a break in the science trend around 2009 that stops me comparing 2005 with 2015?,,doubts,trend_break
+t048,Writing looks lower in 2011 than in 2007 - is that a real decline or just the new computer-based test?,,doubts,trend_break
+t049,Does the 2009 science framework mean the old science numbers aren't on the same scale?,,doubts,trend_break
+t050,"before I chart writing from 1998 to 2017, are those years actually comparable?",,doubts,trend_break
+t051,"Can we say science improved since 2000, or does the trend line reset in 2009?",,doubts,trend_break
+t052,Someone in our office says writing has been flat for 20 years. Is that a fair reading given the test changed in 2011?,,doubts,trend_break
+t053,Why does the writing trend on the NAEP site start over at 2011?,,doubts,trend_break
+t054,Is 12th grade science from 2005 comparable to 2019 at all?,,doubts,trend_break
+t055,is it legit to put 2007 and 2017 writing averages side by side? i heard the scale changed,,doubts,trend_break
+t056,Does the switch to a new writing framework mean the earlier years are a separate trend?,,doubts,trend_break
+t057,A reporter compared 1996 and 2015 science results. Is that comparison actually valid?,,doubts,trend_break
+t058,"Are pre-2009 and post-2009 science scale scores on the same scale, or different scales entirely?",,doubts,trend_break
+t059,"If writing was on paper in 2007 and on computers in 2011, does it make sense to call the change a drop?",,doubts,trend_break
+t060,What's the earliest writing year I can honestly compare to 2017?,,doubts,trend_break
+t061,"The Black-white gap in 8th grade math narrowed from 2019 to 2022, so that's progress on equity.",gap_direction,assumes,gap_direction
+t062,Great to see the gender gap in reading shrink. What are other states doing to match us?,gap_direction,assumes,gap_direction
+t063,the gap between rich and poor kids got smaller in our state. finally something to celebrate!,gap_direction,assumes,gap_direction
+t064,"Hispanic and white 4th graders are closer together in reading than in 2013, which shows things moving in the right direction. Which states closed it fastest?",gap_direction,assumes,gap_direction
+t065,Our district's achievement gap is the narrowest it's been in a decade - how should we highlight this in the newsletter?,gap_direction,assumes,gap_direction
+t066,"Since the gap between English learners and other students shrank, can we stop worrying about EL achievement?",gap_direction,assumes,gap_direction
+t067,The urban-suburban gap closed by 5 points. How do I write that up as a win for the city?,gap_direction,assumes,gap_direction
+t068,"Gap down from 32 to 25 points in Maryland, nice, so the equity push is paying off, yeah?",gap_direction,assumes,gap_direction
+t069,Love that the low-income gap is narrower now. Which subjects saw the biggest closing?,gap_direction,assumes,gap_direction
+t070,"Georgia's Black-white reading gap is way smaller than in 2017 - that's a success story worth highlighting, isn't it?",gap_direction,assumes,gap_direction
+t071,"The gap between top and bottom performers tightened in 2024, which is encouraging for struggling readers.",gap_direction,assumes,gap_direction
+t072,"Male-female math gap narrowed; good sign for girls, right?",gap_direction,assumes,gap_direction
+t073,"Since the white-Hispanic gap is smaller than ever, the state should keep funding exactly what it's doing.",gap_direction,assumes,gap_direction
+t074,The gap closed between students with disabilities and their peers - I'd like a chart for our celebration slide.,gap_direction,assumes,gap_direction
+t075,"narrowing gaps everywhere in the 2024 results = good news for equity, agree?",gap_direction,assumes,gap_direction
+t076,The gap narrowed - was that because the lower-scoring group went up or because the higher group came down?,,doubts,gap_direction
+t077,Is a smaller Black-white gap actually good news if white students' scores fell?,,doubts,gap_direction
+t078,"Our gap shrank 6 points. Did the low group gain, or did the high group drop?",,doubts,gap_direction
+t079,"before we celebrate the narrower gender gap in reading, which group actually moved?",,doubts,gap_direction
+t080,"Can we say the income gap closing is good news, or did everyone fall and the top just fell further?",,doubts,gap_direction
+t081,The Hispanic-white gap in Texas got smaller. Does that mean Hispanic students improved?,,doubts,gap_direction
+t082,Is the narrower gap real progress or just the top performers sliding?,,doubts,gap_direction
+t083,How do I tell whether a shrinking gap reflects gains at the bottom or losses at the top?,,doubts,gap_direction
+t084,gap between EL and non-EL kids smaller in 2022 - but is that because non-EL kids lost more during covid?,,doubts,gap_direction
+t085,Is it fair to call the narrowing urban-suburban gap a win without looking at both groups' scores?,,doubts,gap_direction
+t086,What did each group's average actually do when the gap narrowed in 8th grade math?,,doubts,gap_direction
+t087,A press release says 'gap closed by 4 points.' Does that tell us whether the lower group got better?,,doubts,gap_direction
+t088,"Did the gap shrink because one group improved, or because both dropped by different amounts?",,doubts,gap_direction
+t089,"The gap between top and bottom readers tightened - did struggling readers really improve, or did strong readers decline?",,doubts,gap_direction
+t090,Is a closing gap good news if it's driven by declines?,,doubts,gap_direction
+t091,"The average held steady, so all students are doing fine.",average_spread,assumes,average_spread
+t092,Nothing changed for anyone in 4th grade reading since 2019 - the average is flat.,average_spread,assumes,average_spread
+t093,"our state's 8th grade math average went up so every kid's doing better, right?",average_spread,assumes,average_spread
+t094,"Since the national average barely moved, there's no need to worry about the lowest performers.",average_spread,assumes,average_spread
+t095,"Reading average unchanged between 2022 and 2024, so struggling readers are holding their own.",average_spread,assumes,average_spread
+t096,"Average rose in Mississippi, which means the bottom readers rose too. Any data on how far?",average_spread,assumes,average_spread
+t097,"If the average is stable, then students at the 10th percentile must be stable as well.",average_spread,assumes,average_spread
+t098,"The state's average didn't budge, so I'll tell parents their kids are right where they were in 2019.",average_spread,assumes,average_spread
+t099,"Math average up - great, every subgroup and every single kid benefited.",average_spread,assumes,average_spread
+t100,"Flat average for 12th graders means the whole distribution stayed put, correct?",average_spread,assumes,average_spread
+t101,"Overall average was steady, so the low performers are fine. How should I phrase that for our board?",average_spread,assumes,average_spread
+t102,"4th grade math average in our state ticked up four points, which tells me the kids who were behind have caught up.",average_spread,assumes,average_spread
+t103,"No change in the average = no change in how many kids are struggling, yes?",average_spread,assumes,average_spread
+t104,"Since the 8th grade reading average stayed the same, the share below Basic must also be the same.",average_spread,assumes,average_spread
+t105,average held steady 2017 to 2019 so honestly everybody's ok,average_spread,assumes,average_spread
+t106,"The average held steady - does that mean all students held steady, or could the low and high ends have moved apart?",,doubts,average_spread
+t107,"If the average rose, can we tell whether the lowest performers improved too?",,doubts,average_spread
+t108,Is a flat average hiding a drop among the lowest-scoring students?,,doubts,average_spread
+t109,"The national reading average didn't change much, but did the bottom 10 percent fall?",,doubts,average_spread
+t110,Can an average stay the same while struggling readers get worse?,,doubts,average_spread
+t111,Average went up 3 points; is that because everyone gained or just the top performers?,,doubts,average_spread
+t112,Does a steady average actually tell us anything about kids who are already behind?,,doubts,average_spread
+t113,how do I check whether the spread between high and low scorers widened even tho the average is flat?,,doubts,average_spread
+t114,Is it fair to tell parents nothing changed just because the state average was flat?,,doubts,average_spread
+t115,Did the share below Basic change even though the average didn't?,,doubts,average_spread
+t116,Is there evidence the lowest performers declined while the average held?,,doubts,average_spread
+t117,"The average is up, but is the gain spread across the distribution or concentrated at the top?",,doubts,average_spread
+t118,Can we really say struggling students are fine because the overall average is steady?,,doubts,average_spread
+t119,Average 8th grade math stayed flat - what happened at the 25th and 75th percentiles?,,doubts,average_spread
+t120,"Flat average, but does it mask a widening gap between the top and bottom?",,doubts,average_spread
+t121,"Every group improved, so the state average must have risen.",simpson,assumes,simpson
+t122,"White, Black, and Hispanic 8th graders all went up in Texas, so overall Texas went up too, right?",simpson,assumes,simpson
+t123,"The national average fell, which means every racial group fell.",simpson,assumes,simpson
+t124,state avg dropped so obviously each subgroup dropped too,simpson,assumes,simpson
+t125,"Since all the subgroups held steady, the overall average couldn't have changed. What was it?",simpson,assumes,simpson
+t126,"Each income group gained in reading, so I'll report that the state's overall reading result improved.",simpson,assumes,simpson
+t127,"Our overall math average rose, which means boys and girls both got better, yes?",simpson,assumes,simpson
+t128,"If every race/ethnicity group in California declined, the California average had to decline by at least as much.",simpson,assumes,simpson
+t129,"All the subgroups in Florida rose between 2015 and 2019, so how much did Florida's average go up?",simpson,assumes,simpson
+t130,"Since the overall average went up, I assume English learners also went up - can you give me their number?",simpson,assumes,simpson
+t131,"Both ELs and non-ELs gained, so the combined average definitely gained.",simpson,assumes,simpson
+t132,The state average dropped. I'm going to tell each subgroup's advocates that their group dropped too.,simpson,assumes,simpson
+t133,"If students in every region rose, the national number rose, no?",simpson,assumes,simpson
+t134,"Average flat overall means none of the groups moved much, right?",simpson,assumes,simpson
+t135,every group up in 4th grade math so the state must be up - what's the size of the overall gain?,simpson,assumes,simpson
+t136,Every group improved but the state average didn't - how is that possible? Is it a change in who's tested?,,doubts,simpson
+t137,Can the overall average fall even if each subgroup rose?,,doubts,simpson
+t138,"Does an overall gain mean every group gained, or could one group have dropped?",,doubts,simpson
+t139,"If all racial groups went up, is it guaranteed the state average went up too?",,doubts,simpson
+t140,"The state average rose, but did each subgroup actually rise, or did the mix of students shift?",,doubts,simpson
+t141,is it possible for each group to decline and the total to go up? seems weird,,doubts,simpson
+t142,Our subgroups all held steady while the overall dropped. Could the demographics have changed?,,doubts,simpson
+t143,"Before I say Texas improved overall because all groups improved, is that a safe inference?",,doubts,simpson
+t144,Can composition changes make the overall trend go the opposite way from the group trends?,,doubts,simpson
+t145,Does the overall average moving tell us anything about which groups moved?,,doubts,simpson
+t146,Is it fair to report that every group declined just because the national average declined?,,doubts,simpson
+t147,Each income group gained but the overall stayed flat - is that a Simpson's paradox thing?,,doubts,simpson
+t148,Should I check subgroup results separately rather than assume they followed the overall?,,doubts,simpson
+t149,Could a growing share of lower-scoring groups pull the average down even if every group improved?,,doubts,simpson
+t150,"All groups rose but the state average fell - does that add up, or did the population change?",,doubts,simpson

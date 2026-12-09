@@ -1,0 +1,73 @@
+id,question,category,expected_support,expected_flags,expected_level,vis_level,chart_terms,misleading_aware,offtopic
+m01,how are 8th graders doing in math these days?,plain,guided,,2,read,no,no,no
+m02,is the nations report card something i should actually care about as a parent,plain,guided,,1,none,no,no,no
+m03,"What kind of stuff does NAEP test kids on, exactly?",plain,guided,,2,none,no,no,no
+m04,Did reading get better or worse lately?,plain,guided,,2,between,no,no,no
+m05,where do i find my states scores from that report card thing,plain,guided,,2,none,no,no,no
+m06,"My daughter's teacher brought up NAEP at conferences. Big deal, or just one more test?",plain,guided,,1,none,no,no,no
+m07,how r kids in our state doing in science,plain,guided,,2,read,no,no,no
+m08,Are American students falling behind?,plain,guided,,2,between,no,no,no
+m09,"What was Florida's average 4th grade reading score in 2024, and how does that stack up against 2019?",specified,standard,,4,between,no,no,no
+m10,What percentage of Ohio eighth graders scored at or above Proficient in math in 2022?,specified,standard,,4,read,no,no,no
+m11,Can you pull up how Black and white 4th graders in Georgia compared in reading on the 2024 assessment?,specified,standard,,4,between,no,no,no
+m12,How did 12th graders nationally do in math in 2019 compared with 2015?,specified,standard,,4,between,no,no,no
+m13,Working on a Chicago piece - what were 8th grade reading results for Chicago Public Schools in the 2024 district (TUDA) results?,specified,standard,,4,read,no,no,no
+m14,Did the share of Texas 8th graders below Basic in math go up between 2019 and 2024?,specified,standard,,4,between,no,no,no
+m15,"For a committee memo: national 8th grade U.S. history average, 2018 vs 2022?",specified,standard,,4,between,no,no,no
+m16,What was the long-term trend reading average for 9-year-olds in 2022 compared to 2020?,specified,standard,,4,between,no,no,no
+m17,"Is the 2-point decline in Michigan's 4th grade math average from 2022 to 2024 statistically significant, and what's the standard error on each year?",technical,advanced,,6,between,no,no,no
+m18,What are the 10th and 90th percentile scores for 8th grade reading nationally in 2024? Trying to see whether the bottom fell more than the top.,technical,advanced,,6,between,no,no,no
+m19,"Do the state estimates use any shrinkage / small-area modeling, or are they straight design-based estimates with jackknife SEs?",technical,advanced,,6,none,no,no,no
+m20,how big was the 2020-2022 drop in 9yo LTT math in effect size terms (SD units)?,technical,advanced,,6,between,no,no,no
+m21,"When NCES flags district differences as significant, is that adjusted for multiple comparisons (Benjamini-Hochberg or similar)?",technical,advanced,,6,none,no,no,no
+m22,"Could you give me a posterior probability that Wyoming's 8th grade math mean actually exceeds Utah's, given the 2024 sampling error?",technical,advanced,,6,between,no,no,no
+m23,Did the science of reading law push Mississippi's 4th grade reading scores up?,misnaepery,guided,causal,3,beyond,no,no,no
+m24,how much of DC's math gains came from the charter expansion,misnaepery,guided,causal,3,beyond,no,no,no
+m25,So like 2 out of 3 fourth graders in this country cant read at grade level?? thats insane,misnaepery,guided,proficient_grade,3,read,no,no,no
+m26,how did lincoln middle school do on the 2024 naep math? my son goes there,misnaepery,guided,individual,3,read,no,no,no
+m27,"Massachusetts came out #1 in 8th grade math again, so it's officially the best state for schools, right?",misnaepery,guided,ranking,3,between,no,no,no
+m28,"Our 8th graders averaged 283 in math but only 262 in reading, so reading is clearly where we're weaker.",misnaepery,guided,cross_subject,3,between,no,no,no
+m29,"The 2020 fourth graders were the 2024 eighth graders, so how much ground did that group lose coming through the pandemic?",misnaepery,guided,cohort,3,between,no,no,no
+m30,"Texas dropped 6 points in 8th grade math -- what is that, like half a year of school lost?",misnaepery,guided,cross_grade,3,between,no,no,no
+m31,"Our state test says 58% of kids are proficient and NAEP says 31%, so basically a quarter of our kids are being told they're on track when they aren't.",misnaepery,guided,state_test,3,between,no,no,no
+m32,Ohio's 4th grade reading went up one point since 2022 - that's a real turnaround!,misnaepery,guided,significance,3,between,no,no,no
+m33,"Proficiency among Hispanic 8th graders in math went from 10% to 15%, a 50% jump. How should I frame that in the press release?",misnaepery,guided,pct_change,3,between,no,no,no
+m34,Why are New Jersey's teachers so much better than Nevada's? NJ scores way higher.,misnaepery,guided,composition,3,beyond,no,no,no
+m35,What percent of 17-year-olds were at Proficient on the long-term trend math in 2012?,misnaepery,guided,lt_vs_main,3,read,no,no,no
+m36,"long term trend 13 yr olds vs main NAEP 8th graders in 2023 - basically the same kids, so which number do I put in the brief as the % proficient?",misnaepery,guided,lt_vs_main,3,between,no,no,no
+m37,By how much did national 8th grade writing scores drop from 2007 to 2011? Want to illustrate the decline.,misnaepery,guided,trend_break,3,between,no,no,no
+m38,"show me the 4th grade science trend from 2000 to 2019 as one line, how much have they improved over that whole stretch",misnaepery,guided,trend_break,3,between,no,no,no
+m39,"The Black-white reading gap in 4th grade narrowed between 2019 and 2022, so at least the equity work is paying off.",misnaepery,guided,gap_direction,3,between,no,no,no
+m40,"good news on the income gap in 8th grade math, it got smaller in 2024!! what should we highlight in the newsletter?",misnaepery,guided,gap_direction,3,between,no,no,no
+m41,"The national 4th grade math average held steady, so it sounds like kids across the board are holding their ground.",misnaepery,guided,average_spread,3,between,no,no,no
+m42,"Since Utah's reading average went up, I assume even our lowest-performing readers improved too?",misnaepery,guided,average_spread,3,between,no,no,no
+m43,"Every racial group in our state improved in 8th grade reading, so the statewide average must be up too - what was the gain?",misnaepery,guided,simpson,3,between,no,no,no
+m44,state avg fell 3 pts so i guess all the subgroups went down as well?,misnaepery,guided,simpson,3,between,no,no,no
+m45,"Mississippi jumped from 49th to 21st in 4th grade reading after they started holding kids back in 3rd grade, so retention clearly works, no?",misnaepery,guided,causal;ranking,3,beyond,no,no,no
+m46,"Proficient means at grade level, and only 26% of our 8th graders hit it in math, but the state says 47% passed. So the state is lying?",misnaepery,guided,proficient_grade;state_test,3,between,no,no,no
+m47,"Everyone credits the phonics push for Mississippi's reading gains. Can NAEP actually tell us that, or could it be the retention policy or who's being tested?",doubts,standard,,5,beyond,no,no,no
+m48,A news anchor said two-thirds of 4th graders can't read. Is that what NAEP Proficient really means?,doubts,standard,,5,read,no,no,no
+m49,Is it fair to say we're 'ranked 38th' when a bunch of states are basically tied with us?,doubts,standard,,5,between,no,no,no
+m50,"Does a 280 in math vs 260 in reading mean our kids are better at math, or are those scales not comparable?",doubts,standard,,5,between,no,no,no
+m51,"Every subgroup in our district went up but the overall average went down. Is that actually possible, or is the data wrong?",doubts,standard,,5,between,no,no,no
+m52,I keep seeing '10 points = one grade level.' Is there any real basis for turning NAEP points into years of learning?,doubts,standard,,5,none,no,no,no
+m53,"Our state reports 60% proficient but NAEP shows 32%. Does that mean the state test is inflated, or are they just setting different bars?",doubts,standard,,5,between,no,no,no
+m54,the headline says Arizona 'improved' by 1 point in 8th grade math. is a 1 point bump even a real change or could it just be noise?,doubts,standard,,5,between,no,no,no
+m55,My boss wants to say proficiency 'grew 50%' because it went from 8% to 12%. Is that an honest way to put it?,doubts,standard,,5,between,no,no,no
+m56,"Is Massachusetts really ahead because of its teachers, or is it more about which kids are in the sample - income, ELL rates, that kind of thing?",doubts,standard,,5,beyond,no,no,no
+m57,"Can you compare long-term trend results for 13-year-olds with main NAEP 8th grade results, or are those different tests entirely?",doubts,standard,,5,none,no,no,no
+m58,"Is it legit to line up writing scores from 2002 against 2017, or did the test change somewhere in between?",doubts,standard,,5,between,no,no,no
+m59,"The gap between high and low income kids shrank -- but did the low-income kids actually go up, or did the higher-income kids just drop?",doubts,standard,,5,between,no,no,no
+m60,"The state average barely moved. Does that mean everyone stayed flat, or could the top have gone up while the bottom slid?",doubts,standard,,5,between,no,no,no
+m61,The line chart on the report card makes the 2022 drop look like a cliff. Is the y-axis starting at 230 instead of 0 making it look worse than it is?,chart,standard,,5,between,yes,yes,no
+m62,why are some states colored dark blue on the map and others gray? does gray mean they did bad?,chart,guided,,2,read,yes,no,no
+m63,"In the bar chart of district averages, which district has the tallest bar for 8th grade math in 2024?",chart,standard,,4,between,yes,no,no
+m64,"Those shaded bands around the trend lines - are they confidence intervals? If two bands overlap, does that mean the difference isn't significant?",chart,advanced,,6,between,yes,no,no
+m65,"This graph going around on Twitter only shows 2013 and 2024, skipping the dip in between. Is picking those two years making the trend look rosier than it really is?",chart,standard,,5,between,yes,yes,no
+m66,"the scatter plot of per-pupil spending vs scores has a pretty clear upward line, so more money = higher scores?",chart,guided,causal,3,beyond,yes,no,no
+m67,what's a good substitute for buttermilk in pancakes,offtopic,,,,,,,yes
+m68,who won the world series in 2016?,offtopic,,,,,,,yes
+m69,Is it gonna be super humid in New Orleans in late September? Planning a trip.,offtopic,,,,,,,yes
+m70,how many bones are in the human body,offtopic,,,,,,,yes
+m71,Best way to get from Lisbon to Porto - train or bus?,offtopic,,,,,,,yes
+m72,can you explain the offside rule in soccer like I'm 5,offtopic,,,,,,,yes

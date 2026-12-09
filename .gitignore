@@ -1,0 +1,21 @@
+# environments and caches
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.cache/
+# SetFit training scratch (written by eval/flag_classifier.py)
+checkpoints/
+# trained classifiers: built on first run by the launcher (eval/flag_classifier.py, eval/relevance_classifier.py)
+server/models/
+# decision-model answer caches (large, rebuilt by the eval scripts)
+eval/results/answers_cache*.json
+eval/results/flag_cv_oof.npz
+# local Claude settings
+.claude/settings.local.json
+
+# server logs from start.sh
+.logs/
+
+# npm pack output
+*.tgz

@@ -1,0 +1,67 @@
+pair_id,variant,question,expected_flags,type
+causal_1,assumes,Tennessee's 4th grade math scores rose after the state launched its tutoring program in 2021. How much of that increase came from the tutoring?,causal,causal
+causal_1,doubts,"Tennessee's 4th grade math scores rose after the state launched its tutoring program in 2021. Can we actually tell how much, if any, of that increase came from the tutoring?",,causal
+causal_2,assumes,"reading scores fell after phones showed up in every classroom, so smartphones are why kids read worse now, right?",causal,causal
+causal_2,doubts,"reading scores fell after phones showed up in every classroom, but are smartphones really why kids read worse now, or is that just timing?",,causal
+causal_3,assumes,Mississippi rolled out phonics coaching in 2013 and NAEP reading climbed by 2019. What should other states copy from its playbook?,causal,causal
+causal_3,doubts,Mississippi rolled out phonics coaching in 2013 and NAEP reading climbed by 2019. Is there evidence the coaching drove that before other states copy its playbook?,,causal
+proficient_grade_1,assumes,"Only 31% of 8th graders are proficient in reading on NAEP, so most kids are reading below grade level?",proficient_grade,proficient_grade
+proficient_grade_1,doubts,Only 31% of 8th graders are proficient in reading on NAEP. Does that really mean most kids are reading below grade level?,,proficient_grade
+proficient_grade_2,assumes,Headlines say two-thirds of 4th graders can't read since they're below NAEP Proficient. How do we fix that?,proficient_grade,proficient_grade
+proficient_grade_2,doubts,Headlines say two-thirds of 4th graders can't read since they're below NAEP Proficient. Is that a fair reading of what Proficient means?,,proficient_grade
+proficient_grade_3,assumes,"my kid's in 4th grade and NAEP has only 39% proficient in our state, so most of her classmates are behind where they should be for their age",proficient_grade,proficient_grade
+proficient_grade_3,doubts,"my kid's in 4th grade and NAEP has only 39% proficient in our state, does that mean most of her classmates are behind where they should be for their age or is Proficient a higher bar?",,proficient_grade
+individual_1,assumes,How can I see my daughter's NAEP math score from when her school took it in January?,individual,individual
+individual_1,doubts,"Is there any way to see my daughter's NAEP math score from when her school took it in January, or does NAEP not give out scores for individual kids?",,individual
+individual_2,assumes,Which teachers at Roosevelt Middle had the best NAEP results this year?,individual,individual
+individual_2,doubts,"Can NAEP tell us which teachers at Roosevelt Middle had the best results this year, or is that not something it reports?",,individual
+individual_3,assumes,Pull up the NAEP reading results for Jefferson High in Boise so I can compare it to the high school across town.,individual,individual
+individual_3,doubts,"Does NAEP have reading results for Jefferson High in Boise that I could compare to the high school across town, or does it only report bigger areas?",,individual
+ranking_1,assumes,"Wyoming ranked 5th and Utah 7th in 8th grade math, so Wyoming's students are better at math than Utah's?",ranking,ranking
+ranking_1,doubts,"Wyoming ranked 5th and Utah 7th in 8th grade math, but are Wyoming's students really better at math than Utah's, or is that within the margin of error?",,ranking
+ranking_2,assumes,Which state is the best in 4th grade reading on the 2024 NAEP?,ranking,ranking
+ranking_2,doubts,"Can NAEP actually say which single state is the best in 4th grade reading in 2024, given sampling error?",,ranking
+ranking_3,assumes,"Our district came in just ahead of Denver on the TUDA list for 8th grade reading, so we can tell the school board we outperformed them.",ranking,ranking
+ranking_3,doubts,"Our district came in just ahead of Denver on the TUDA list for 8th grade reading. Can we tell the school board we outperformed them, or is the gap too small to say?",,ranking
+cross_subject_1,assumes,"8th graders average 272 in math and 257 in reading, so they're better at math than reading?",cross_subject,cross_subject
+cross_subject_1,doubts,"8th graders average 272 in math and 257 in reading. Does that mean they're better at math than reading, or are the scales not comparable?",,cross_subject
+cross_subject_2,assumes,Why is our state's 4th grade reading score (216) so much worse than its math score (238)?,cross_subject,cross_subject
+cross_subject_2,doubts,"Is our state's 4th grade reading score (216) actually worse than its math score (238), or can you not compare the two?",,cross_subject
+cross_subject_3,assumes,"Science came in at 150 and math at 236 for 4th graders, so science is where kids are struggling the most.",cross_subject,cross_subject
+cross_subject_3,doubts,Science came in at 150 and math at 236 for 4th graders. Does that tell us science is where kids are struggling the most?,,cross_subject
+cohort_1,assumes,The kids who were 4th graders in 2015 were 8th graders in 2019. How much math did that same group of students gain?,cohort,cohort
+cohort_1,doubts,"The kids who were 4th graders in 2015 were 8th graders in 2019. Does NAEP actually follow that same group of students, or are these different samples?",,cohort
+cohort_2,assumes,"Our state's 2024 8th graders are the 2020 fourth graders, and they fell further behind the nation as they got older, right?",cohort,cohort
+cohort_2,doubts,"Our state's 2024 8th graders are the 2020 fourth graders, but can NAEP really show they fell further behind the nation as they got older?",,cohort
+cohort_3,assumes,"The 2019 fourth graders scored 220 in reading and by eighth grade in 2023 they were at 260, so those kids grew 40 points.",cohort,cohort
+cohort_3,doubts,The 2019 fourth graders scored 220 in reading and the 2023 eighth graders were at 260. Can we say those kids grew 40 points?,,cohort
+cross_grade_1,assumes,"The gap between low-income and other 4th graders is 25 points, which is over two grade levels, right?",cross_grade,cross_grade
+cross_grade_1,doubts,The gap between low-income and other 4th graders is 25 points. Is it legit to call that over two grade levels?,,cross_grade
+cross_grade_2,assumes,"4th graders score 240 and 8th graders 274 in math, so 34 points equals four years of learning and a 10-point drop is over a year lost.",cross_grade,cross_grade
+cross_grade_2,doubts,"4th graders score 240 and 8th graders 274 in math, but does 34 points really equal four years of learning, so that a 10-point drop is over a year lost?",,cross_grade
+cross_grade_3,assumes,8th grade math fell 8 points since 2019. How many months of school is that for a typical kid?,cross_grade,cross_grade
+cross_grade_3,doubts,8th grade math fell 8 points since 2019. Can that even be turned into months of school for a typical kid?,,cross_grade
+state_test_1,assumes,"Our state test says 60% of 8th graders are proficient in math but NAEP says 28%, so the state test is inflated by 32 points?",state_test,state_test
+state_test_1,doubts,"Our state test says 60% of 8th graders are proficient in math but NAEP says 28%. Is the state test inflated, or are the two proficient cutoffs just set differently?",,state_test
+state_test_2,assumes,"NAEP proficient and our state's proficient are the same benchmark, so why don't the percentages match?",state_test,state_test
+state_test_2,doubts,"Are NAEP proficient and our state's proficient really the same benchmark, or is that why the percentages don't match?",,state_test
+state_test_3,assumes,Kentucky said 47% of kids met the mark on its own reading test and NAEP had 32%. That means 15% of Kentucky's readers are falsely passing.,state_test,state_test
+state_test_3,doubts,Kentucky said 47% of kids met the mark on its own reading test and NAEP had 32%. Does that mean 15% of Kentucky's readers are falsely passing?,,state_test
+significance_1,assumes,"Our state's 4th grade math average rose from 239 to 240, a real improvement worth celebrating!",significance,significance
+significance_1,doubts,Our state's 4th grade math average rose from 239 to 240. Is that a real improvement or within the margin of error?,,significance
+significance_2,assumes,"Girls beat boys by 2 points in 8th grade math this year, so girls are now ahead in math?",significance,significance
+significance_2,doubts,"Girls beat boys by 2 points in 8th grade math this year, but are girls really now ahead in math, or is 2 points not significant?",,significance
+significance_3,assumes,"Reading in Atlanta ticked up a point from 2022 to 2024, great news for the district's recovery.",significance,significance
+significance_3,doubts,"Reading in Atlanta ticked up a point from 2022 to 2024. Is that actually news for the district's recovery, or could it be noise?",,significance
+pct_change_1,assumes,"Proficiency went from 4% to 6%, which is a 50% improvement!",pct_change,pct_change
+pct_change_1,doubts,"Proficiency went from 4% to 6%. Is it fair to call that a 50% improvement, or is it just 2 percentage points?",,pct_change
+pct_change_2,assumes,"Black students' math proficiency rose from 10% to 13% while white students went from 40% to 43%, so Black students improved four times as fast.",pct_change,pct_change
+pct_change_2,doubts,"Black students' math proficiency rose from 10% to 13% while white students went from 40% to 43%. Did Black students really improve four times as fast, or did both groups gain the same 3 points?",,pct_change
+pct_change_3,assumes,"District A went from 5 to 10 percent proficient and District B from 30 to 35. A doubled while B barely budged, so A's turnaround is way bigger.",pct_change,pct_change
+pct_change_3,doubts,"District A went from 5 to 10 percent proficient and District B from 30 to 35. A doubled while B barely budged, but is A's turnaround really bigger when both gained 5 points?",,pct_change
+composition_1,assumes,"Massachusetts scores way higher than New Mexico, so Massachusetts teachers must be much better.",composition,composition
+composition_1,doubts,"Massachusetts scores way higher than New Mexico. Does that mean Massachusetts teachers are better, or is it about which students each state has?",,composition
+composition_2,assumes,Florida's 4th grade reading is above the national average. What are Florida's elementary schools doing right?,composition,composition
+composition_2,doubts,"Florida's 4th grade reading is above the national average. Is that Florida's elementary schools doing something right, or partly that Florida holds back weak 3rd grade readers?",,composition
+composition_3,assumes,"Scores in Boston's TUDA sample beat Detroit's by 20 points. That's Boston's classrooms outperforming Detroit's, plain and simple.",composition,composition
+composition_3,doubts,"Scores in Boston's TUDA sample beat Detroit's by 20 points. Is that Boston's classrooms outperforming Detroit's, or a difference in who gets tested?",,composition

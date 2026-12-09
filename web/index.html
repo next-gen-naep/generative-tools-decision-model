@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generative NAEP</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect x='2' y='2' width='13' height='13' rx='3' fill='%232a78d6'/><rect x='17' y='2' width='13' height='13' rx='3' fill='%2386b6ef'/><rect x='2' y='17' width='28' height='13' rx='3' fill='%23256abf'/></svg>">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#result">Skip to results</a>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Generative NAEP home">
+      <svg viewBox="0 0 32 32" width="22" height="22" aria-hidden="true"><rect x="2" y="2" width="13" height="13" rx="3" fill="var(--series-1)"/><rect x="17" y="2" width="13" height="13" rx="3" fill="var(--seq-250)"/><rect x="2" y="17" width="28" height="13" rx="3" fill="var(--seq-500)"/></svg>
+      <span>Generative NAEP</span>
+    </a>
+    <form class="prompt prompt--bar" id="bar-form" hidden>
+      <input id="bar-input" name="q" type="text" autocomplete="off" aria-label="Ask a question about NAEP results">
+      <button type="submit" class="btn-primary">Ask</button>
+    </form>
+    <div class="support-slot" id="support-slot" hidden></div>
+    <div class="seg engines" id="engines" role="group" aria-label="Decision model">
+      <button type="button" data-engine="d1" aria-pressed="true">d1-omni</button>
+      <button type="button" data-engine="von" aria-pressed="false">Von</button>
+      <button type="button" data-engine="compare" aria-pressed="false">Compare</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="hero">
+      <h1>Ask about the Nation's Report Card</h1>
+      <form class="prompt prompt--hero" id="hero-form">
+        <input id="hero-input" name="q" type="text" autocomplete="off" autofocus
+               placeholder="e.g. How did Texas 8th graders do in math compared to California since 2019?"
+               aria-label="Ask a question about NAEP results">
+        <button type="submit" class="btn-primary">Ask</button>
+      </form>
+      <div class="examples" id="examples" aria-label="Example questions"></div>
+    </section>
+
+    <section class="result" id="result" hidden tabindex="-1">
+      <h1 class="sr-only" id="result-title">Results</h1>
+      <div class="understood" id="understood" aria-live="polite"></div>
+      <div class="notice" id="notice" hidden></div>
+      <section class="compare" id="compare" hidden aria-label="Engine comparison"></section>
+      <div class="bento" id="bento"></div>
+      <details class="trace" id="trace">
+        <summary>How this bento was built</summary>
+        <div id="trace-body"></div>
+      </details>
+    </section>
+  </main>
+
+  <div class="tooltip" id="tooltip" aria-hidden="true" hidden></div>
+  <div class="sr-only" id="announcer" role="status" aria-live="polite"></div>
+  <div class="popover" id="popover" role="dialog" hidden></div>
+
+  <footer class="foot">
+    Proof of concept. Data: <a href="https://www.nationsreportcard.gov/api_documentation.aspx" target="_blank" rel="noopener">NAEP Data Service API</a>.
+    Decisions: <a href="https://github.com/wfzyx/von" target="_blank" rel="noopener">Von</a> (Apache-2.0) or
+    <a href="https://huggingface.co/LiquidAI/d1-omni-600M" target="_blank" rel="noopener">d1-omni-600M</a> (LFM Open License), open System One decision models.
+    <nav class="foot-links" aria-label="About this project">
+      <a href="docs/how-it-works.html" target="_blank" rel="noopener">How it works</a>
+      <a href="docs/architecture.html" target="_blank" rel="noopener">Architecture</a>
+      <a href="docs/design-table.html" target="_blank" rel="noopener">Design table</a>
+      <a href="docs/tool-gallery.html" target="_blank" rel="noopener">Tool gallery</a>
+      <a href="https://github.com/next-gen-naep/generative-tools-decision-model" target="_blank" rel="noopener">Code on GitHub</a>
+    </nav>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
