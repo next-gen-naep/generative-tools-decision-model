@@ -142,7 +142,7 @@ function probabilityView(body, t, items, ctx) {
 function ranksView(body, t, ctx) {
   const p = t.props;
   const pool = usable(p.pool);
-  if (pool.length < 3) { body.append(h('<p class="bar-note">Rank simulation needs results for all states or districts; add the All states or Urban districts tile.</p>')); return; }
+  if (pool.length < 3) { body.append(h('<p class="bar-note">Rank ranges need results for all states or districts; add the All states or Urban districts tile.</p>')); return; }
   const N = 2000, r = rng(20261124);
   const counts = pool.map(() => []);
   for (let s = 0; s < N; s++) {
@@ -167,9 +167,9 @@ function ranksView(body, t, ctx) {
       : `${top.map((s) => `<b style="font-size:15px">${esc(s.label)}</b>`).join(', ')} trade the top spot`} once you allow for which students were tested.</p>
       <div class="rk-axis"><span>#1</span><span>#${n}</span></div><div class="ranks">${rows}</div>
       <div class="bar-note">Showing the top 5 and the places in your question. Each bar is the range of ranks a place could plausibly have. A place spread over several ranks isn't firmly ranked; to tell whether two places differ, use NAEP's test.</div>`));
-  } else body.append(h(`<p class="gap-head">${top.map((s) => `<b style="font-size:15px">${esc(s.label)}</b> ranks first in ${pctStr(s.p1)}`).join(' · ')} of ${N.toLocaleString()} simulations.</p>
+  } else body.append(h(`<p class="gap-head">${top.map((s) => `<b style="font-size:15px">${esc(s.label)}</b> ranks first in ${pctStr(s.p1)}`).join(' · ')} of ${N.toLocaleString()} ${t.depth === 'expert' ? 'simulations' : 'plausible versions of the results'}.</p>
     <div class="rk-axis"><span>#1</span><span>#${n}</span></div><div class="ranks" style="max-height:${Math.min(360, n * rowH + 10)}px">${rows}</div>
-    <div class="bar-note">${p.latest}, ${p.pool_kind}. Bar: 90% interval of each rank across simulated draws from NAEP estimates and standard errors; tick: median rank.</div>`));
+    <div class="bar-note">${p.latest}, ${p.pool_kind}. Bar: 90% interval of each rank across ${t.depth === 'expert' ? 'simulated draws' : 'plausible versions of the results, drawn'} from NAEP estimates and standard errors; tick: median rank.</div>`));
   body.querySelectorAll('.rk-row').forEach((row) => {
     const s = stats.find((x) => x.key === row.dataset.k);
     row.addEventListener('pointermove', (e) => showTip(`<b>${esc(s.label)}</b><div class="tt-row"><span>Estimate</span><span>${s.est.toFixed(1)} ± ${(1.96 * s.se).toFixed(1)}</span></div>

@@ -2264,7 +2264,9 @@ def _explore(q, a1, fl, order, history, fups):
         size = (f"{abs(ch['diff']):.0f}-{unit} {'drop' if ch['diff'] < 0 else 'rise'}" if abs(ch["diff"]) >= 0.5
                 else "change of less than one point")
         deepen["noise"] = {"text": "Open the sampling simulator" if tile.startswith("simulate") else "Open the uncertainty tool",
-                           "why": (f"Watch {place}'s score bounce across simulated samples: could a {size} since {ch['from_year']} be chance?"
+                           "why": ((f"Watch {place}'s score bounce across simulated samples: could a {size} since {ch['from_year']} be chance?"
+                                    if tile.startswith("simulate") else
+                                    f"See where {place}'s true score could plausibly be: could a {size} since {ch['from_year']} be chance?")
                                    if ch["sig"] == "ns" else f"See how sure the {size} since {ch['from_year']} is."),
                            "action": "view", "tile": tile}
     tile = view("uncertainty", "ranks")

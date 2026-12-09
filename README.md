@@ -30,7 +30,7 @@ server or another machine, follow [DEPLOY.md](DEPLOY.md).
 | `bin/` | The startup script |
 | `server/` | The app: question reading, tool choice, NAEP data, and the model servers |
 | `web/` | The web page |
-| `docs/` | How it works, the architecture, the design table, the tool gallery, and the full reference |
+| `docs/` | How it works, the architecture, the design table, the tool gallery, a demo guide, and the full reference |
 | `eval/` | The labeled questions the two small classifiers are built from on the first run |
 
 ## Learn more
@@ -39,6 +39,7 @@ server or another machine, follow [DEPLOY.md](DEPLOY.md).
 - [How it works](docs/how-it-works.html), a plain introduction
 - [Architecture](docs/architecture.html)
 - [Tool gallery](docs/tool-gallery.html): every tool in each of its versions
+- [Demo guide](docs/demo-guide.html): questions that reliably show each support level, misreading card and tool
 - [Reference](docs/reference.md): the full write-up of how the app works and what we learned
 
 ## Models and licenses
