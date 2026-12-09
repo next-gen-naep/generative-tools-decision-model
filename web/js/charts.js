@@ -45,6 +45,25 @@ function niceDomain(vals, unit) {
  *         mode:'glance'|'explore'|'rigorous'|'compare', significance:bool, covid:bool,
  *         latest, hidden:Set }
  */
+// label placement: an estimated box for a line of 12px chart text, and how badly it collides
+function textBox(x, y, anchor, text, strong = false) {
+  const w = String(text).length * (strong ? 7 : 6.4) + 4;
+  const x0 = anchor === 'end' ? x - w : anchor === 'middle' ? x - w / 2 : x;
+  return { x0, x1: x0 + w, y0: y - 12, y1: y + 3 };
+}
+const overlap = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+function hits(b, lines) {   // how many short pieces of the drawn lines (and their markers) fall inside the box
+  let n = 0;
+  for (const pts of lines) {
+    for (const [px, py] of pts) if (px > b.x0 - 5 && px < b.x1 + 5 && py > b.y0 - 5 && py < b.y1 + 5) n += 3;
+    for (let i = 1; i < pts.length; i++) {
+      const [ax, ay] = pts[i - 1], [bx, by] = pts[i], k = Math.max(2, Math.ceil(Math.hypot(bx - ax, by - ay) / 3));
+      for (let j = 1; j < k; j++) { const px = ax + (bx - ax) * j / k, py = ay + (by - ay) * j / k; if (px > b.x0 && px < b.x1 && py > b.y0 - 2 && py < b.y1 + 2) n++; }
+    }
+  }
+  return n;
+}
+
 export function lineChart(host, opts) {
   host.innerHTML = '';
   const W = Math.max(260, host.clientWidth), H = Math.max(140, host.clientHeight || 240);
@@ -61,7 +80,9 @@ export function lineChart(host, opts) {
     .concat(base ? [base.value - base.margin, base.value + base.margin] : [])
     .concat((opts.hopsRange || []));
   const direct = (opts.direct ?? visible.length <= 4) && W > 380;
-  const M = { t: 14, r: direct ? 118 : 14, b: glance ? 22 : 26, l: glance && !opts.zero ? 8 : 38 };  // from zero, even the quick look needs its axis numbers
+  // too narrow for names: a single line still ends with its value, in a slim margin
+  const valueOnly = !direct && visible.length === 1 && !opts.labelChange;
+  const M = { t: 14, r: direct ? 118 : valueOnly ? 40 : 14, b: glance ? 22 : 26, l: glance && !opts.zero ? 8 : 38 };  // from zero, even the quick look needs its axis numbers
   const years = [...new Set(opts.series.flatMap((s) => s.points.map((p) => p.year)))].sort((a, b) => a - b);
   // opts.zero: the axis starts at zero, so a change is seen against the whole scale (axis controls)
   let [lo, hi, step] = niceDomain(opts.zero ? domainVals.concat([0]) : domainVals, opts.unit);
@@ -70,10 +91,12 @@ export function lineChart(host, opts) {
   const yS = (v) => M.t + (1 - (v - lo) / (hi - lo)) * (H - M.t - M.b);
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': opts.aria || 'Line chart' }, host);
 
+  const taken = [];   // boxes of labels already placed, so later labels keep clear of them
   if (opts.covid && years.includes(2019) && years.includes(2022)) {
     el('rect', { x: x(2019), y: M.t, width: x(2022) - x(2019), height: H - M.t - M.b, fill: 'var(--covid)' }, svg);
     const t = el('text', { x: (x(2019) + x(2022)) / 2, y: M.t + 11, 'text-anchor': 'middle' }, svg);
     t.textContent = 'COVID-19 disruption';
+    taken.push(textBox((x(2019) + x(2022)) / 2, M.t + 11, 'middle', t.textContent));
   }
   if (!glance || opts.zero) {
     for (let v = lo; v <= hi + 1e-9; v += glance ? Math.max(step, (hi - lo) / 2) : step) {
@@ -90,13 +113,14 @@ export function lineChart(host, opts) {
     const tb = el('text', { x: x(bandPts.at(-1).year) - 4, y: yS(bandPts.at(-1).value - 1.96 * bandPts.at(-1).se) + 12, 'text-anchor': 'end', 'font-size': 12 }, svg);
     tb.textContent = 'margin of error (95%)';
   }
+  let bandLabel = null;
   if (base && years.includes(base.from)) {
     const x0 = x(base.from), x1 = x(Math.max(...years.filter((y) => y >= base.from)));
     const y0 = yS(base.value + base.margin), y1 = yS(base.value - base.margin);
     el('rect', { x: x0, y: y0, width: Math.max(1, x1 - x0), height: Math.max(1, y1 - y0), fill: 'var(--ink)', 'fill-opacity': 0.06 }, svg);
     for (const yy of [y0, y1]) el('line', { x1: x0, x2: x1, y1: yy, y2: yy, stroke: 'var(--ink-2)', 'stroke-width': 1, 'stroke-dasharray': '3 3' }, svg);
-    const tb = el('text', { x: x0 + 4, y: y0 - 4, 'font-size': 12, fill: 'var(--ink-2)' }, svg);
-    tb.textContent = `within chance of ${base.from}`;
+    // its label is placed after the lines, where it crosses none of them
+    bandLabel = { x0, x1, y0, y1, text: `within chance of ${base.from}` };
   }
   const tickYears = glance ? [years[0], years.at(-1)] : years.filter((y, i) => years.length <= 7 || i % 2 === 0 || i === years.length - 1);
   for (const yr of tickYears) {
@@ -105,7 +129,7 @@ export function lineChart(host, opts) {
   }
 
   const showSig = opts.mode === 'rigorous' || opts.significance;
-  const labels = [];
+  const labels = [], lines = [];
   visible.forEach((s) => {
     const color = s.color;
     const isFocus = s.key === opts.focus;
@@ -116,6 +140,7 @@ export function lineChart(host, opts) {
     }
     if (cur.length) segs.push(cur);
     for (const seg of segs) {
+      lines.push(seg.map((p) => [x(p.year), yS(p.value)]));
       el('path', {
         d: seg.map((p, i) => `${i ? 'L' : 'M'}${x(p.year).toFixed(1)},${yS(p.value).toFixed(1)}`).join(''),
         fill: 'none', stroke: color, 'stroke-width': glance && isFocus ? 2.5 : 2,
@@ -148,19 +173,8 @@ export function lineChart(host, opts) {
     if (last) labels.push({ s, y: yS(last.value), x: x(last.year), v: last.value });
   });
 
-  // opts.diff: the change itself, drawn and labeled (readers who compare): a dashed line at the first year's value
-  // and a bracket from it to the latest value
-  if (opts.diff) {
-    const { y0, v0, y1, v1 } = opts.diff, xa = x(y0), xb = x(y1), ya = yS(v0), yb = yS(v1);
-    el('line', { x1: xa, x2: xb, y1: ya, y2: ya, stroke: 'var(--ink-2)', 'stroke-width': 1, 'stroke-dasharray': '3 3' }, svg);
-    el('line', { x1: xb - 6, x2: xb - 6, y1: ya, y2: yb, stroke: 'var(--ink)', 'stroke-width': 1.5 }, svg);
-    const flat = Math.abs(ya - yb) < 18, under = flat && opts.zero;
-    const d = v1 - v0, t = el('text', { x: under ? xa + 10 : xb - 10, y: flat ? (under ? Math.max(ya, yb) + 18 : Math.min(ya, yb) - 8) : (ya + yb) / 2 + 4, 'text-anchor': under ? 'start' : 'end', class: 'lbl-strong diff-lbl halo' }, svg);  // above a near-flat change
-    t.textContent = `${d >= 0 ? '+' : '−'}${fmt(Math.abs(d), opts.unit)} since ${y0}`;
-  }
-
-  // direct labels, nudged apart
-  if (direct || glance) {
+  // direct labels, nudged apart (on a narrow chart a single line keeps just its value)
+  if (direct || glance || valueOnly) {
     labels.sort((a, b) => a.y - b.y);
     for (let i = 1; i < labels.length; i++) if (labels[i].y - labels[i - 1].y < 14) labels[i].y = labels[i - 1].y + 14;
     for (const l of labels) {
@@ -168,8 +182,45 @@ export function lineChart(host, opts) {
       if (opts.labelChange) {   // "25th −6.2": the series and how much it moved since the first year
         const first = l.s.points.find((p) => p.value !== null), d = l.v - first.value;
         t.textContent = `${truncate(l.s.label, 13)} ${d >= 0 ? '+' : '−'}${fmt(Math.abs(d), opts.unit)}`;
-      } else t.textContent = `${fmt(l.v, opts.unit)} ${truncate(l.s.label, direct ? 13 : 18)}`;
+      } else if (valueOnly || (!direct && visible.length === 1)) t.textContent = fmt(l.v, opts.unit);
+      else t.textContent = `${fmt(l.v, opts.unit)} ${truncate(l.s.label, direct ? 13 : 18)}`;
+      taken.push(textBox(l.x + 8, l.y + 4, 'start', t.textContent, true));
     }
+  }
+
+  // opts.diff: the change itself, drawn and labeled (readers who compare): a dashed line at the first year's value
+  // and a bracket from it to the latest value; the label takes the first spot that crosses no line or label
+  const inPlot = (b) => b.x0 >= 0 && b.x1 <= W && b.y0 >= M.t - 2 && b.y1 <= H - M.b + 2;
+  const place = (cands, text, strong) => {
+    const scored = cands.map((c, i) => { const b = textBox(c.x, c.y, c.anchor, text, strong);
+      return { c, b, bad: (inPlot(b) ? 0 : 50) + hits(b, lines) + 5 * taken.filter((o) => overlap(b, o)).length + i * 0.01 }; });
+    const best = scored.sort((a, b) => a.bad - b.bad)[0];
+    taken.push(best.b);
+    return best.c;
+  };
+  if (opts.diff) {
+    const { y0, v0, y1, v1 } = opts.diff, xa = x(y0), xb = x(y1), ya = yS(v0), yb = yS(v1);
+    el('line', { x1: xa, x2: xb, y1: ya, y2: ya, stroke: 'var(--ink-2)', 'stroke-width': 1, 'stroke-dasharray': '3 3' }, svg);
+    el('line', { x1: xb - 6, x2: xb - 6, y1: ya, y2: yb, stroke: 'var(--ink)', 'stroke-width': 1.5 }, svg);
+    const d = v1 - v0, text = `${d >= 0 ? '+' : '−'}${fmt(Math.abs(d), opts.unit)} since ${y0}`;
+    const top = Math.min(ya, yb), bot = Math.max(ya, yb), mid = (ya + yb) / 2 + 4;
+    const c = place([
+      { x: xb - 10, y: mid, anchor: 'end' }, { x: xb - 10, y: top - 7, anchor: 'end' }, { x: xb - 10, y: bot + 15, anchor: 'end' },
+      { x: xa + 10, y: top - 7, anchor: 'start' }, { x: xa + 10, y: bot + 15, anchor: 'start' },
+      { x: (xa + xb) / 2, y: top - 7, anchor: 'middle' }, { x: (xa + xb) / 2, y: bot + 15, anchor: 'middle' },
+    ], text, true);
+    const t = el('text', { x: c.x, y: c.y, 'text-anchor': c.anchor, class: 'lbl-strong diff-lbl halo' }, svg);
+    t.textContent = text;
+  }
+  if (bandLabel) {
+    const { x0, x1, y0, y1, text } = bandLabel;
+    const c = place([
+      { x: x0 + 4, y: y0 - 4, anchor: 'start' }, { x: x0 + 4, y: y1 + 13, anchor: 'start' },
+      { x: (x0 + x1) / 2, y: y0 - 4, anchor: 'middle' }, { x: (x0 + x1) / 2, y: y1 + 13, anchor: 'middle' },
+      { x: x1 - 4, y: y0 - 4, anchor: 'end' }, { x: x1 - 4, y: y1 + 13, anchor: 'end' },
+    ], text, false);
+    const t = el('text', { x: c.x, y: c.y, 'text-anchor': c.anchor, 'font-size': 12, fill: 'var(--ink-2)', class: 'halo' }, svg);
+    t.textContent = text;
   }
 
   host._chart = { svg, x, yS, top: M.t, bottom: H - M.b };  // for overlays such as plausible lines
@@ -457,7 +508,8 @@ export function spreadChart(host, { places, year, colorOf, focus }) {
   if (!rows.length) { host.textContent = 'Percentiles are not available for this selection.'; return; }
   const rowH = 34, M = { t: 18, r: 18, b: 24, l: 120 };
   const H = M.t + rows.length * rowH + M.b;
-  host.style.minHeight = `${H}px`;
+  // a fixed-height chart: the box doesn't stretch to fill a tall tile, so no empty band opens under the axis
+  Object.assign(host.style, { minHeight: `${H}px`, flex: 'none' });
   const all = rows.flatMap((r) => [r.v.p10, r.v.p90]);
   let lo = Math.floor((Math.min(...all) - 5) / 10) * 10, hi = Math.ceil((Math.max(...all) + 5) / 10) * 10;
   const x = (v) => M.l + (v - lo) / (hi - lo) * (W - M.l - M.r);

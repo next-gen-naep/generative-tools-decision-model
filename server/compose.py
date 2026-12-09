@@ -1980,6 +1980,18 @@ def compose(prompt, force_tiles=(), engine=None, overrides=None, history=None, s
             by_view = {v: f for v, f in by_view.items() if f}
             if by_view:
                 t["checks"] = by_view
+            fired = any(f["id"] in ("rank_redraw", "map_redraw") for f in by_view.get(t["preset"], []))
+            # bars drawn from zero make near-tied places look identical and hide their margins; when the order
+            # doesn't survive a redraw, the comparison opens on dots with margins (a version the person chose stays)
+            if (fired and t["type"] == "compare" and t["preset"] in ("bars", "ranked") and "dots" in t.get("presets", {})
+                    and not q.get("force_preset", {}).get("compare")):
+                t["preset"] = "dots"
+            # the redraw note (or the margins themselves) already say the ranking is uncertain, with this chart's own
+            # numbers: the general ranking card stays folded instead of saying it a second time
+            if fired:
+                for c in t.get("supports", []):
+                    if c["id"] == "rank_uncertainty":
+                        c["lead"] = False
     if q.get("learner") and (q.get("unc") or {}).get("beyond") and not any(t.get("worry") == LR.LIMIT for t in tiles):
         # a "why" or "what will happen" question: the limit of what NAEP can say goes on its main chart (step 5)
         main = next((t for t in tiles if t["id"] in ("trend", "compare", "gap", "levels", "map") and not t.get("worry")), None)

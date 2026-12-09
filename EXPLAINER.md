@@ -82,6 +82,8 @@ six-step scale of statistical literacy drawn from education research. The scale 
 
 - A question about a change gets a band around the starting year.
 - A confident claim gets a few plausible versions of the trend, redrawn within NAEP's margins of error.
+- When compared places are too close to put in order, the comparison opens as dots with their margins of error
+  rather than as bars, which would make them look identical.
 - A claim the data can't confirm opens a short game: the real change is hidden among five drawn from a world where
   nothing changed, and you try to pick it out.
 - For advanced readers there are probability views (how likely one place is above another, or a state's likely
@@ -95,6 +97,8 @@ six-step scale of statistical literacy drawn from education research. The scale 
 - **Change a tool's view.** The menu on each tile switches between its versions, such as a trend with or without
   significance markers, or a comparison as bars, a ranking or differences.
 - **Add or remove tools.** "Add a view" brings in a tool that was left out, and removed tools come back the same way.
+- **Try a move.** The buttons under each tool change it (a margin of error, the nation added) or, when they start
+  with a plus sign, open another tool for a related idea. The new tool scrolls into view.
 - **Click a state on the map** to add it to the comparison.
 - **Download the data** behind any tile as a CSV file.
 - **Compare the models.** The Compare button runs two decision models on the same question and shows where they

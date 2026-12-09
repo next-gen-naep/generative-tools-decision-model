@@ -262,7 +262,9 @@ Based on the project's research synthesis (`docs/research/synthesis.md`, not inc
   that dynamic's tool counts too. With enough evidence this session, that dynamic's tools go one level deeper for
   this person while the others stay put. `eval/session_sim.py` checks this on simulated sessions.
 - **Moves inside each tool** ("Try"): chance band, simulate samples, who's tied, spread, over time, split by
-  group, add the nation, switch measure. There are 2 for newcomers, 3 for standard and 5 for experts.
+  group, add the nation, switch measure. There are 2 for newcomers, 3 for standard and 5 for experts. A move
+  that opens another tool starts with a plus sign, like "Add a view"; the page stays as it is, the new tool
+  scrolls into view and takes focus, and the move disappears once its tool is on screen.
 - **Tools to try:** open a tool for another dynamic (ordered by how strongly the question features call for it,
   among the tools the data can draw), or transform every tool along a dimension not yet explored.
   Von also decides when a question is a follow-up that keeps the previous place, grade and subject.

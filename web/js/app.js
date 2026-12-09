@@ -170,7 +170,7 @@ if (solo) {
 if (params.get('q')) ask(params.get('q'), (params.get('force') || '').split(',').filter(Boolean), { keep: !!solo });
 
 // ------------------------------------------------------------------ ask
-async function ask(prompt, force = [], { keep = false } = {}) {
+async function ask(prompt, force = [], { keep = false, reveal = null } = {}) {
   prompt = (prompt || '').trim();
   if (!prompt) return;
   if (prompt !== lastPrompt && !keep) { forced = []; overrides = {}; }
@@ -183,7 +183,9 @@ async function ask(prompt, force = [], { keep = false } = {}) {
   if (armParam) qs.set('supports', armParam);
   history.replaceState(null, '', `?${qs}`);
   closePopover(); hideTip();
-  showLoading();
+  // opening one more tool keeps the page in place (no skeletons) and brings the new tool into view when it arrives
+  if (reveal && current) { $('bento').setAttribute('aria-busy', 'true'); announce('Opening the tool…'); }
+  else showLoading();
   document.querySelectorAll('.btn-primary').forEach((b) => { b.disabled = true; });
   try {
     if (engine === 'compare') {
@@ -204,11 +206,25 @@ async function ask(prompt, force = [], { keep = false } = {}) {
       if (!spec.offtopic) remember(spec);
     }
     render(current);
+    if (reveal) revealTile(reveal);
   } catch (err) {
     $('bento').innerHTML = `<div class="tile tile--W"><p>Something went wrong: ${esc(err.message)}</p></div>`;
   } finally {
+    $('bento').removeAttribute('aria-busy');
     document.querySelectorAll('.btn-primary').forEach((b) => { b.disabled = false; });
   }
+}
+
+// a tool opened from a move or "Add a view": scroll it into view, move focus to it and mark it briefly
+const tileType = (id) => String(id).split(':')[0];
+function revealTile(id) {
+  const el = $('bento').querySelector(`.tile[data-type="${tileType(id)}"]`);
+  if (!el) return;
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ block: el.offsetHeight > innerHeight * 0.8 ? 'start' : 'nearest', behavior: reduce ? 'auto' : 'smooth' });
+  el.tabIndex = -1; el.focus({ preventScroll: true });
+  el.classList.add('tile--new');
+  setTimeout(() => el.classList.remove('tile--new'), 2400);
 }
 
 function refine(change) {
@@ -378,7 +394,7 @@ function renderUnderstood(spec) {
       current._removed = current._removed.filter((x) => x !== id);
       current.tiles.splice(Math.min(current._removedIndex[id], current.tiles.length), 0, current._removedTiles[id]);
       renderUnderstood(current); renderBento(current);
-    } else ask(lastPrompt, [id], { keep: true });
+    } else ask(lastPrompt, [id], { keep: true, reveal: id });
   }));
   $('understood').querySelectorAll('[data-set]').forEach((b) => b.addEventListener('click', (e) => openSetting(e.currentTarget, b.dataset.set, spec)));
   $('reset-ov')?.addEventListener('click', () => { overrides = {}; ask(lastPrompt, [], { keep: true }); });
@@ -555,7 +571,7 @@ function renderBento(spec, measured = false) {
       tile.style.gridRow = `${r + 1} / span ${h}`;
     }
     const ctx = { color, ask, addPlace, spec, log: logEvent, noteGuess, noteExplored, noteDid,
-      addView: (tile) => ask(lastPrompt, [tile], { keep: true }), refine, rerenderAll: () => keepFocus(bento, () => renderBento(spec)), rerender: () => keepFocus(tile, () => drawTile(tile, t, ctx)) };
+      addView: (tile) => ask(lastPrompt, [tile], { keep: true, reveal: tile }), refine, rerenderAll: () => keepFocus(bento, () => renderBento(spec)), rerender: () => keepFocus(tile, () => drawTile(tile, t, ctx)) };
     drawTile(tile, t, ctx);
     bento.append(tile);
   }
@@ -704,13 +720,14 @@ function drawTile(tile, t, ctx) {
         const on = (o.action === 'toggle' && t.toggles?.[o.toggle]) || (o.action === 'zero' && t._ui?.zero) || (o.action === 'preset' && t.preset === o.preset);
         const b = Object.assign(document.createElement('button'), { type: 'button', className: `chip chip--move${on ? ' is-on' : ''}`, title: o.why || '' });
         b.textContent = o.label; offered.add(o.label);
-        b.setAttribute('aria-pressed', String(!!on));
+        if (o.action === 'view') b.classList.add('chip--opens');
+        else if (o.action !== 'refine') b.setAttribute('aria-pressed', String(!!on));
         b.addEventListener('click', () => {
           logEvent('followup_click', { followup: `check:${f.id}:${o.action}:${o.toggle || o.preset || o.tile || ''}`, tile: t.type });
           if (o.action === 'toggle') { t.toggles[o.toggle] = !t.toggles[o.toggle]; if (BAND_TOGGLES.includes(o.toggle)) noteDid('band', t.type); }
           else if (o.action === 'zero') { (t._ui ||= {}).zero = !t._ui.zero; }
           else if (o.action === 'preset') { t._prev = t.preset === o.preset ? t._prev : t.preset; t.preset = t.preset === o.preset ? (t._prev || o.preset) : o.preset; }
-          else if (o.action === 'view') { ask(lastPrompt, [o.tile], { keep: true }); return; }
+          else if (o.action === 'view') { ask(lastPrompt, [o.tile], { keep: true, reveal: o.tile }); return; }
           ctx.rerender();
         });
         row.append(b);
@@ -721,8 +738,10 @@ function drawTile(tile, t, ctx) {
   }
   // a move to another tool's version: switch it in place when that tool is on screen, open it otherwise; never offer a
   // version the tool on screen doesn't have (its data was missing) or is already showing
-  const target = (mv) => ctx.spec?.tiles?.find((x) => x.type === mv.tile);
-  const moves = (t.moves || []).filter((mv) => !offered.has(mv.label) && (mv.action !== 'preset' || !target(mv) || (target(mv).presets[mv.preset] && target(mv).preset !== mv.preset)));   // a suggestion already offered above isn't repeated
+  const target = (mv) => ctx.spec?.tiles?.find((x) => !x.offered && x.type === tileType(mv.tile));
+  const moves = (t.moves || []).filter((mv) => !offered.has(mv.label)
+    && (mv.action !== 'preset' || !target(mv) || (target(mv).presets[mv.preset] && target(mv).preset !== mv.preset))
+    && (mv.action !== 'view' || !target(mv)));   // a tool already on screen isn't offered again   // a suggestion already offered above isn't repeated
   if (moves.length) {
     // data moves inside the tool: one tap transforms it or opens the tool for a related dynamic
     const row = document.createElement('div');
@@ -732,16 +751,18 @@ function drawTile(tile, t, ctx) {
       const on = mv.action === 'toggle' && t.toggles?.[mv.toggle];
       const b = Object.assign(document.createElement('button'), { type: 'button', className: `chip chip--move${on ? ' is-on' : ''}`, title: mv.why || '' });
       b.textContent = mv.label;
-      b.setAttribute('aria-pressed', String(!!on));
+      // a toggle shows whether it is on; a move that opens another tool carries the same "+" as "Add a view"
+      if (mv.action === 'toggle') b.setAttribute('aria-pressed', String(!!on));
+      else if (mv.action === 'view' || (mv.action === 'preset' && !target(mv))) b.classList.add('chip--opens');
       b.addEventListener('click', () => {
         logEvent('followup_click', { followup: `move:${mv.action}:${mv.toggle || mv.tile || Object.keys(mv.change || {}).join(',')}`, tile: t.type });
         if (mv.action === 'toggle') { t.toggles[mv.toggle] = !t.toggles[mv.toggle]; if (BAND_TOGGLES.includes(mv.toggle)) noteDid('band', t.type); ctx.rerender(); }
-        else if (mv.action === 'view') ask(lastPrompt, [mv.tile], { keep: true });
+        else if (mv.action === 'view') ask(lastPrompt, [mv.tile], { keep: true, reveal: mv.tile });
         else if (mv.action === 'refine') refine(mv.change);
         else if (mv.action === 'preset') {
           const x = target(mv);
-          if (x) { x._prev = x.preset; x.preset = mv.preset; ctx.rerenderAll(); document.querySelector(`.tile[data-type="${x.type}"]`)?.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
-          else ask(lastPrompt, [`${mv.tile}:${mv.preset}`], { keep: true });
+          if (x) { x._prev = x.preset; x.preset = mv.preset; ctx.rerenderAll(); revealTile(x.type); }
+          else ask(lastPrompt, [`${mv.tile}:${mv.preset}`], { keep: true, reveal: mv.tile });
         }
       });
       row.append(b);

@@ -136,7 +136,7 @@ export const RENDERERS = {
       body.append(ctr);
     }
     const host = document.createElement('div');
-    host.className = 'chart';
+    host.className = 'chart chart--trend';
     if (mode === 'glance' && state.zero) host.style.height = '200px';   // the whole scale needs room to show how small the change is
     body.append(host);
     const series = p.series.map((s) => ({ ...s, color: ctx.color(s.key), national: s.key === 'NP' || s.key === 'NT',
@@ -275,8 +275,9 @@ export const RENDERERS = {
         return { pl, d: p.percentiles.map((k) => (a?.[k] != null && b?.[k] != null ? b[k] - a[k] : null)) };
       }).filter((r) => r.d.some((v) => v != null));
       const span = Math.max(6, ...rows.flatMap((r) => r.d.filter((v) => v != null).map(Math.abs))) * 1.05;
+      Object.assign(host.style, { minHeight: '0', flex: 'none' });   // sized by its rows, not stretched to the tile
       requestAnimationFrame(() => {
-      const W = Math.max(280, Math.min(560, host.clientWidth || 420)), lab = 58, val = 42, rowH = 20, gapH = 26;
+      const W = Math.max(280, Math.min(760, host.clientWidth || 420)), lab = 58, val = 42, rowH = 20, gapH = 26;
       const x = (v) => lab + val + (v + span) / (2 * span) * (W - lab - 2 * val);
       const H = rows.length * (p.percentiles.length * rowH + gapH) + 18;
       const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': `Change at each percentile from ${y0} to ${p.latest}` }, host);
@@ -383,11 +384,14 @@ export const RENDERERS = {
     const pct = (v) => (v === null || v === undefined ? '‡' : `${Math.round(v)}%`);
     // a fixed 0-100% track, so 18% looks like 18% rather than filling the bar
     const bar = (v) => `<span class="who-bar" title="0 to 100%"><i style="width:${v == null ? 0 : Math.min(100, v)}%"></i></span>`;
-    const rows = p.places.map((x) => `<tr><th scope="row">${esc(x.label)}</th>
-      <td>${bar(x.swd)} ${pct(x.swd)}</td><td>${bar(x.ell)} ${pct(x.ell)}</td>
-      <td class="who-race">${x.race.filter((r) => r.value >= 5).map((r) => `${esc(r.label)} ${pct(r.value)}`).join(' · ')}</td></tr>`).join('');
-    body.append(h(`<div class="table-wrap"><table class="data who"><thead><tr><th></th><th>Students with disabilities</th><th>English learners</th><th>Race/ethnicity (5%+)</th></tr></thead><tbody>${rows}</tbody></table></div>
-      <div class="bar-note">Share of tested students, ${p.year}; each bar runs from 0 to 100%. Places that test different students can differ for that reason alone. Exclusion and accommodation rates: <a href="${esc(p.inclusion_url)}" target="_blank" rel="noopener">NAEP inclusion</a>.</div>`));
+    // the race/ethnicity mix sits under each place's name, so on a phone it isn't pushed off the right edge
+    const rows = p.places.map((x) => {
+      const mix = x.race.filter((r) => r.value >= 5).map((r) => `${esc(r.label)} ${pct(r.value)}`).join(' · ');
+      return `<tr><th scope="row">${esc(x.label)}${mix ? `<span class="who-race">${mix}</span>` : ''}</th>
+      <td>${bar(x.swd)} ${pct(x.swd)}</td><td>${bar(x.ell)} ${pct(x.ell)}</td></tr>`;
+    }).join('');
+    body.append(h(`<div class="table-wrap"><table class="data who"><thead><tr><th></th><th>Students with disabilities</th><th>English learners</th></tr></thead><tbody>${rows}</tbody></table></div>
+      <div class="bar-note">Share of tested students, ${p.year}; each bar runs from 0 to 100%. Under each name: its tested students by race/ethnicity (groups of 5% or more). Places that test different students can differ for that reason alone. Exclusion and accommodation rates: <a href="${esc(p.inclusion_url)}" target="_blank" rel="noopener">NAEP inclusion</a>.</div>`));
   },
 
   supports(body, t, ctx) {
