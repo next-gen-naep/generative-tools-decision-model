@@ -153,7 +153,7 @@ export function lineChart(host, opts) {
   if (opts.diff) {
     const { y0, v0, y1, v1 } = opts.diff, xa = x(y0), xb = x(y1), ya = yS(v0), yb = yS(v1);
     el('line', { x1: xa, x2: xb, y1: ya, y2: ya, stroke: 'var(--ink-2)', 'stroke-width': 1, 'stroke-dasharray': '3 3' }, svg);
-    el('line', { x1: xb - 6, x2: xb - 6, y1: ya, y2: yb, stroke: 'var(--ink-1, currentColor)', 'stroke-width': 1.5 }, svg);
+    el('line', { x1: xb - 6, x2: xb - 6, y1: ya, y2: yb, stroke: 'var(--ink)', 'stroke-width': 1.5 }, svg);
     const flat = Math.abs(ya - yb) < 18, under = flat && opts.zero;
     const d = v1 - v0, t = el('text', { x: under ? xa + 10 : xb - 10, y: flat ? (under ? Math.max(ya, yb) + 18 : Math.min(ya, yb) - 8) : (ya + yb) / 2 + 4, 'text-anchor': under ? 'start' : 'end', class: 'lbl-strong diff-lbl halo' }, svg);  // above a near-flat change
     t.textContent = `${d >= 0 ? '+' : '−'}${fmt(Math.abs(d), opts.unit)} since ${y0}`;
@@ -210,14 +210,15 @@ const SEQ = ['--seq-100', '--seq-200', '--seq-300', '--seq-400', '--seq-500', '-
 const DIV = ['--div-neg', '--div-neg-2', '--div-mid', '--div-pos-2', '--div-pos'];
 const SIG_WORD = { higher: 'significantly higher than', lower: 'significantly lower than', ns: 'not significantly different from' };
 
-// dark or light text, whichever reads better on this background (the shades swap lightness in dark mode)
-function inkOn(bg, fallback) {
+// near-black or white text, whichever has more contrast on this background (the shades swap lightness in dark mode)
+export function inkOn(bg, fallback) {
   const m = /var\((--[\w-]+)\)/.exec(bg);
   const hex = (m ? getComputedStyle(document.documentElement).getPropertyValue(m[1]) : bg).trim();
   const rgb = /^#([0-9a-f]{6})$/i.exec(hex);
   if (!rgb) return fallback;
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(rgb[1].slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.3 ? '#0b0b0b' : '#ffffff';
+  const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return (L + 0.05) / 0.0534 >= 1.05 / (L + 0.05) ? '#0b0b0b' : '#ffffff';   // 0.0534 = near-black's luminance + 0.05
 }
 
 export function stateMap(host, { states, national, unit, mode, highlight, ref_year, onPick, focus_state, focus_label }) {

@@ -1,7 +1,7 @@
 // One renderer per tile type. Each gets (body, tile, ctx) and draws from tile.props
 // using tile.preset and tile.toggles. Presets switch client-side: all the data each
 // preset needs is already in the spec.
-import { lineChart, stateMap, slopeChart, gapChart, spreadChart, fmt, showTip, hideTip, el } from './charts.js';
+import { lineChart, stateMap, slopeChart, gapChart, spreadChart, fmt, showTip, hideTip, el, inkOn } from './charts.js';
 import { uncertainty, simulate, districts } from './advanced.js';
 import { contextView, stepsView, cutsView, withinView, versionRows } from './versions.js';
 
@@ -347,9 +347,9 @@ export const RENDERERS = {
       ['advanced', 'Advanced', 'var(--seq-700)', '#fff'],
     ];
     for (const r of p.rows) {
-      const stack = segs.map(([k, label, bg, ink]) => `<span style="flex:${Math.max(0.5, r[k])};background:${bg};color:${ink}" data-k="${label}" data-v="${r[k]}">${r[k] >= 7 ? `${Math.round(r[k])}%` : r[k] >= 3 ? Math.round(r[k]) : ''}</span>`).join('');
+      const stack = segs.map(([k, label, bg, ink]) => `<span style="flex:${Math.max(0.5, r[k])};background:${bg};color:${inkOn(bg, ink)}" data-k="${label}" data-v="${r[k]}">${r[k] >= 7 ? `${Math.round(r[k])}%` : r[k] >= 3 ? Math.round(r[k]) : ''}</span>`).join('');
       const tot = r.at_or_above_proficient ?? ((r.proficient ?? 0) + (r.advanced ?? 0));
-      const row = h(`<div class="stack-row"><span class="name">${esc(r.label)}${focus ? `<br><b style="font-size:18px">${Math.round(tot)}%</b> <span class="tile-sub" style="display:inline">at or above Proficient</span>`
+      const row = h(`<div class="stack-row"><span class="name">${esc(r.label)}${focus ? `<br><b style="font-size:17px">${Math.round(tot)}%</b> <span class="tile-sub" style="display:inline">at or above Proficient</span>`
         : `<br><span class="tile-sub" style="display:inline">${Math.round(tot)}% at or above Proficient</span>`}</span><div class="stack">${stack}</div></div>`).firstChild;
       row.querySelectorAll('.stack span').forEach((s) => {
         s.addEventListener('pointermove', (e) => showTip(`<b>${esc(r.label)}</b><div class="tt-row"><span>${s.dataset.k}</span><span>${Math.round(+s.dataset.v)}%</span></div>`, e.clientX, e.clientY));
