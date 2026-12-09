@@ -1132,6 +1132,9 @@ def _literacy_rules(tid, p, q, notes):
 
 
 def _eligible(tid, q):
+    # the Simulations tool is advanced only: never shown, offered or opened from a move below the advanced level
+    if tid == "simulate" and q.get("support") != "advanced":
+        return False, "simulations are an advanced tool"
     if tid == "who" and not q["state_level"]:
         return False, "who was tested is shown for state and district results"
     if tid == "trend" and len(q["years"]) < 2:
@@ -1902,13 +1905,6 @@ def compose(prompt, force_tiles=(), engine=None, overrides=None, history=None, s
     q["guard"] = guard
     design["evidence"] = DS.evidence(fl)
     q["unc"] = design if arm == "new" else {}
-    # a claimed change the data can't confirm opens the simulator, where the lineup lives (problematize: Reiser 2004)
-    if arm == "new" and design.get("lineup") and design["evidence"] in ("not", "borderline") and "simulate" in scores \
-            and _eligible("simulate", q)[0]:
-        scores["simulate"]["p"] = max(scores["simulate"]["p"], 0.88)
-        scores["simulate"]["rules"].append(f"a claimed change the data calls {design['evidence']}: the lineup")
-        q.setdefault("force_preset", {})["simulate"] = "sampling"
-        q["band_on"] = True
     data_force, data_text = _data_supports(q, fl, shown) if arm == "new" else ({}, {})
     for sid, reason in data_force.items():
         sup[sid] = {"p": 1.0, "rules": [reason] + [r for r in sup.get(sid, {}).get("rules", []) if r != reason], "data": True}
@@ -2196,7 +2192,7 @@ def _mastery(q, dyn):
     """How much evidence this session gives that the person reasons about this dynamic: questions that use or
     question it count 1 each, using its tool counts 0.5."""
     hist = q.get("history") or []
-    if q.get("learner"):  # literal evidence: wording, cards opened, lineup picks and tool use (learner.profile)
+    if q.get("learner"):  # literal evidence: wording, cards opened and tool use (learner.profile)
         return q["learner"]["evidence"].get(dyn, 0.0)
     uses = sum(dyn in (h.get("uses") or []) for h in hist) + (dyn in ((q.get("lit") or {}).get("uses") or []))
     explored = sum(dyn in (h.get("explored") or []) for h in hist)
@@ -2404,8 +2400,6 @@ def _why(tid, scores, a1):
     return w
 
 
-_REAL_Q = re.compile(r"\b(really|real (change|drop|decline|gain|rise|difference|improvement)|(a|is it|is that|was it|was that) real|"
-                     r"just (noise|chance|luck)|by chance|a fluke|meaningful|statistically significant)\b", re.I)
 _BEHIND = re.compile(r"\b(fall(ing)?|fell|left|slipp(ed|ing)|drop(ped)?|los(t|ing)) (further |farther )?behind\b|"
                      r"\b(widen|narrow|grow|grew|spread)\w*\b.{0,40}\b(gap|spread|low|high|bottom|top)|"
                      r"\b(low|lowest|bottom|struggling|weak)[- ](performing |scoring )?(students|readers|performers|scorers|kids)\b.{0,80}\b(since|changed?|declin|drop|fell|gain|improv)", re.I)
@@ -2635,8 +2629,6 @@ def _tile(tid, q, d, facts, a1, scores, sids, sup, links, a2, fups):
         # a question about change over time simulates the place then vs now, not against another place
         base["props"]["compare_years"] = bool(q.get("band_on") or q["intent"] == "trend")
         u = q.get("unc") or {}
-        # "is it real or just noise?" below the advanced level opens on spotting the real result among chance ones
-        base["props"]["lineup"] = bool(u.get("lineup")) or (q["support"] != "advanced" and bool(_REAL_Q.search(q.get("prompt", ""))))
         base["props"]["evidence"] = u.get("evidence")
     elif tid == "who":
         rows = d.get("who", [])

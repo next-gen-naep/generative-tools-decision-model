@@ -86,10 +86,9 @@ six-step scale of statistical literacy drawn from education research. The scale 
 - A confident claim gets a few plausible versions of the trend, redrawn within NAEP's margins of error.
 - When compared places are too close to put in order, the comparison opens as dots with their margins of error
   rather than as bars, which would make them look identical.
-- A claim the data can't confirm opens a short game: the real change is hidden among five drawn from a world where
-  nothing changed, and you try to pick it out.
 - For advanced readers there are probability views (how likely one place is above another, or a state's likely
-  range of ranks) and simulations, all computed in the browser from NAEP's standard errors.
+  range of ranks) and simulations, all computed in the browser from NAEP's standard errors. Simulations appear
+  only at the advanced level.
 
 ## Things you can do on the page
 

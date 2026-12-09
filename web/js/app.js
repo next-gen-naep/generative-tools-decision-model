@@ -74,8 +74,8 @@ function noteExplored(what) {
   last.explored = [...new Set([...(last.explored || []), what])];
   try { sessionStorage.setItem('gn-history', JSON.stringify(qHistory)); } catch { /* storage unavailable */ }
 }
-// what the person did inside a tool ("lineup_right:simulate", "hops:trend"): the learner profile reads it as evidence
-// that they reason about that tool's dynamic (server/learner.py); a lineup pick is the strongest
+// what the person did inside a tool ("samples:simulate", "hops:trend"): the learner profile reads it as evidence
+// that they reason about that tool's dynamic (server/learner.py)
 function noteDid(kind, tool) {
   const last = qHistory.at(-1);
   if (!last) return;

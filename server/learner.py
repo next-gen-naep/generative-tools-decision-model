@@ -13,7 +13,7 @@ parts table (step 2) to set where each tool starts:
   evidence  per dynamic (noise, ties, spread, gap, levels, who): wording that shows the person reasons about it,
             cards they opened about it, minus misreadings of it they took for granted. Replaces the uses:* model
             questions, which fire on 29-66% of questions showing no such reasoning (eval/results/uses_fire_rate.txt).
-            Lineup picks and tool use join in step 4.
+            Tool use joins in step 4.
 
 Wording is a weak sign of what someone knows (docs/research/papers/literacy-adaptive-tools.md), so these readings
 only set defaults that are easy to undo; performance drives fading once it is recorded.
@@ -79,9 +79,9 @@ CARD_DYN = {"significance": "noise", "rank_uncertainty": "ties", "state_comparis
             "pct_change": "levels", "composition": "who", "causation": "who", "suppression": "who"}
 
 W_WORDING, W_CARD, W_FLAG = 1.0, 0.5, -0.5
-# what the person did inside a tool (the page records "kind:tool" in the session history; step 4). A lineup pick is
-# performance, the strongest evidence; playing plausible lines, drawing samples and switching the band are use.
-W_DID = {"lineup_right": 1.0, "lineup_wrong": -0.5, "hops": 0.5, "samples": 0.5, "band": 0.5}
+# what the person did inside a tool (the page records "kind:tool" in the session history; step 4): playing plausible
+# lines, drawing samples and switching the band are use.
+W_DID = {"hops": 0.5, "samples": 0.5, "band": 0.5}
 TOOL_DYN = {"trend": "noise", "simulate": "noise", "keystat": "noise", "uncertainty": "ties", "districts": "ties", "map": "ties",
             "compare": "ties", "gap": "gap", "distribution": "spread", "levels": "levels", "who": "who"}
 
@@ -304,8 +304,7 @@ GUIDE_VIS = ("none", "read")   # readers who ask for a single value get the how-
 
 def folded(evidence, seen):
     """A guide folds (one tap to reopen) once the person shows they reason about the tool's dynamic (evidence >= 1.5)
-    or has met the tool twice, and comes back when evidence turns against them (a misreading taken for granted, a
-    wrong lineup pick). Fading on what people do beat fixed schedules (Salden et al. 2008)."""
+    or has met the tool twice, and comes back when evidence turns against them (a misreading taken for granted). Fading on what people do beat fixed schedules (Salden et al. 2008)."""
     return evidence >= MASTERY_DEEPENS or (seen >= GUIDE_FADES_AFTER and evidence >= 0)
 
 

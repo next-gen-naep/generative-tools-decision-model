@@ -34,7 +34,7 @@ HOST = os.environ.get("HOST", "127.0.0.1")  # 0.0.0.0 lets other computers reach
 LOG = pathlib.Path(os.environ.get("NAEP_LOG_DIR") or pathlib.Path(__file__).resolve().parent.parent / ".logs") / "sessions.jsonl"
 LOGGING = os.environ.get("NAEP_LOG", "1") != "0"
 _log_lock = threading.Lock()
-EVENTS = {"card_open", "guess", "followup_click", "support_change", "view_added", "pin", "lineup_pick", "near_offer"}
+EVENTS = {"card_open", "guess", "followup_click", "support_change", "view_added", "pin", "near_offer"}
 
 
 def log_event(rec):

@@ -234,8 +234,6 @@ Based on the project's research synthesis (`docs/research/synthesis.md`, not inc
 - **Uncertainty is shown the way the question needs** (`docs/research/uncertainty-by-question.md`):
   - a change question gets a band around the base year;
   - a claim gets plausible lines that redraw the trend within NAEP's standard errors;
-  - a claim the data can't confirm opens the simulator on a lineup, with the real change hidden among five drawn from
-    a world with no change;
   - a question about one student gets the spread of students beside the average's range.
 - **Worry questions** (Gal 2002):
   - What a question takes for granted, as Von reads it, brings up a "worth asking" prompt on the tool that can
@@ -254,8 +252,7 @@ Based on the project's research synthesis (`docs/research/synthesis.md`, not inc
     blocks.
   - On 935 labeled questions the guard blocks 3, all of them battery questions about uncovered data.
 - **Depth follows the learner's literacy read**, a 6-level scale, or the level they choose. Newcomers get a
-  one-line "how to read this" inside each tool (it fades after two encounters), the chance band on, a simpler
-  simulator (one button, a plain verdict) and a rank tool showing only the top 5 and the places asked about.
+  one-line "how to read this" inside each tool (it fades after two encounters), the chance band on, and a rank tool showing only the top 5 and the places asked about.
   Experts get significance markers, more draws, standard errors and the full rank list. Each tool draws its own
   advanced layer: the gap gets each year's margin, the map and district ranking print every margin of error and how
   far apart two places must be before the difference is likely real, the score distribution gets a table of
@@ -476,6 +473,9 @@ pairs, a labeling guide, a blank rater sheet and a scoring script (with Wilson
 intervals and rater agreement) are in the project's evaluation notes (`eval/README.md`).
 
 ## Bayesian views and simulations (advanced)
+
+The Simulations tool exists only at the advanced level: below it, the tool is never shown or offered, and no move or
+note opens it.
 
 Standard errors come from the NAEP Data Service (`QCData=true` adds `stdError` and
 `cellN` to every data row). With a flat prior and NAEP's normal approximation, each

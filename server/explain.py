@@ -34,8 +34,6 @@ SETTINGS = {
                       "the question is about change", "docs/research/uncertainty-by-question.md"),
     "hops": ("Plays animated plausible outcomes", "the question asks whether a result is real, or claims a change",
              "Hullman et al. 2015; Kale et al. 2019"),
-    "lineup": ("Hides the real result among no-change worlds for the reader to pick out", "the question claims a change",
-               "Buja et al. 2009; Wickham et al. 2010"),
     "rank_preset": ("Opens the uncertainty tool on the range of ranks each place could hold",
                     "the question asks for a ranking or names a place as best", "NCES's caution on rankings"),
     "split": ("Suggests splitting the result by student group", "the question says every student or group moved alike",

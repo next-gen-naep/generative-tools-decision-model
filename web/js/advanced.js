@@ -196,13 +196,7 @@ function samplingView(body, t, ctx) {
   if (!B && A.ref_est != null && A.ref_se) B = { key: `${A.key}-ref`, label: `${A.label} ${p.ref}`, est: A.ref_est, se: A.ref_se, ref: true };
   if (!B) { body.append(h('<p class="bar-note">Simulating needs two results to compare.</p>')); return; }
   const aLabel = B.ref ? `${A.label} ${p.latest}` : A.label;
-  const st = (t._sim ||= { draws: [], seed: 7, mode: p.lineup ? 'lineup' : 'samples' });
-  const tabs = h(`<div class="controls seg" role="group" aria-label="Simulator mode">
-    <button type="button" class="chip ${st.mode === 'lineup' ? 'on' : 'chip--ghost'}" data-mode="lineup" aria-pressed="${st.mode === 'lineup'}">Spot the real one</button>
-    <button type="button" class="chip ${st.mode === 'samples' ? 'on' : 'chip--ghost'}" data-mode="samples" aria-pressed="${st.mode === 'samples'}">Simulate samples</button></div>`);
-  tabs.querySelectorAll('[data-mode]').forEach((b) => b.addEventListener('click', () => { st.mode = b.dataset.mode; ctx.rerender(); }));
-  body.append(tabs);
-  if (st.mode === 'lineup') return lineupView(body, t, ctx, A, B, aLabel);
+  const st = (t._sim ||= { draws: [], seed: 7 });
   const r = rng(st.seed + st.draws.length * 101);
   // draws are kept as pairs of standard normal deviates, so a what-if true difference can redraw the same samples
   const add = (n) => { for (let i = 0; i < n; i++) st.draws.push([normal(r), normal(r)]); };
@@ -285,66 +279,6 @@ function samplingView(body, t, ctx) {
   body.append(h(intro
     ? `<div class="bar-note">Each dot is one possible result had NAEP tested a different group of students. The black line is the actual result. Count how often the order flips: the rarer the flips, the more likely the difference is real.</div>`
     : `<div class="bar-note">Each dot is one simulated NAEP sample, assuming ${whatIf ? `a true difference of ${mag.toFixed(1)}` : "the true values equal today's estimates"}. Black line: ${whatIf ? 'the true value assumed' : 'estimate'}; colored bar: ${expert ? '±1.96 SE' : 'margin of error (95%)'}. Two clouds can overlap and the order still rarely flip; how often it flips is what NAEP's test measures.</div>`));
-}
-
-// The lineup (graphical inference: Buja et al. 2009; Wickham et al. 2010): the real result hidden among results drawn
-// from a world with no change. If the learner can't pick it out, chance alone makes changes like it.
-function lineupView(body, t, ctx, A, B, aLabel) {
-  const p = t.props, st = t._sim, K = 6;
-  if (!st.lineup) {
-    const r = rng(st.seed * 31 + 5), real = Math.floor(r() * K), m = (A.est + B.est) / 2;
-    st.lineup = { real, picked: null, panels: Array.from({ length: K }, (_, i) => (i === real ? [B.est, A.est] : [m + B.se * normal(r), m + A.se * normal(r)])) };
-  }
-  const L = st.lineup, what = B.ref ? 'change' : 'difference';
-  const z = (A.est - B.est) / Math.sqrt(A.se ** 2 + B.se ** 2), measurable = Math.abs(z) > 1.96;
-  const left = B.ref ? String(p.ref) : B.label, right = B.ref ? String(p.latest) : A.label;
-  let msg;
-  if (L.picked === null) msg = `One of these six is the real ${what} (${esc(left)} → ${esc(right)}). The other five come from a world with no ${what}, drawn with NAEP's own sampling error. Which one is real?`;
-  else if (L.picked === L.real) msg = measurable ? `You found it. The real ${what} stands out from chance, which is what a measurable ${what} looks like.`
-    : `You found it, but chance ${what}s look much like it. NAEP does not call this a measurable ${what}; try a new lineup and see if you find it again.`;
-  else msg = measurable ? `That one was chance. The real ${what} (outlined) is larger than most chance ones; look again.`
-    : `That one was chance. The real ${what} (outlined) is hard to tell apart from chance, which is why NAEP does not call it a measurable ${what}.`;
-  body.append(h(`<p class="gap-head">${msg}</p>`));
-  if (L.picked !== null && !L.announced) { L.announced = true; announce(msg.replace(/<[^>]+>/g, '')); }
-  // self-explanation after the pick (Chi et al. 1994): one tap on what made it hard, then the idea it points to
-  if (L.picked !== null && t.depth !== 'expert') {
-    if (!L.why) {
-      const ask = h(`<div class="predict"><p class="bar-note">What made it ${L.picked === L.real ? 'easy or hard' : 'hard'} to spot?</p><div class="controls" role="group" aria-label="What made it hard">
-        <button type="button" class="chip" data-w="alike">The chance ones looked just as big</button><button type="button" class="chip" data-w="small">The real ${what} was small</button>
-        <button type="button" class="chip" data-w="stood">The real one stood out</button><button type="button" class="chip chip--ghost" data-w="guess">I guessed</button></div></div>`);
-      ask.querySelectorAll('[data-w]').forEach((x) => x.addEventListener('click', () => { L.why = x.dataset.w; ctx.log?.('lineup_why', { why: L.why, correct: L.picked === L.real }); ctx.rerender(); }));
-      body.append(ask);
-    } else {
-      const fb = { alike: `That is the key idea: when chance ${what}s are as big as the real one, a single sample can't tell them apart.`,
-        small: `Size alone isn't the test: a small ${what} can be measurable if the samples are large, and a big one may not be if they are small.`,
-        stood: measurable ? `Right: a ${what} that stands out from chance is what NAEP calls measurable.` : `It may have stood out this time, but in new lineups it often won't; NAEP doesn't call it measurable.`,
-        guess: `Guessing finds the real one 1 time in 6. Try a new lineup and see if you can do better than that.` }[L.why];
-      body.append(h(`<p class="bar-note">${fb}</p>`));
-    }
-  }
-  const all = L.panels.flat(), lo = Math.min(...all) - 1, hi = Math.max(...all) + 1;
-  const grid = document.createElement('div');
-  grid.className = 'lineup';
-  L.panels.forEach(([b, a], i) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = 'lineup-cell' + (L.picked !== null && i === L.real ? ' real' : '') + (L.picked === i ? ' picked' : '');
-    btn.setAttribute('aria-label', `Option ${i + 1}: ${b.toFixed(1)} to ${a.toFixed(1)}`);
-    const W = 120, H = 80, y = (v) => 8 + (1 - (v - lo) / (hi - lo)) * (H - 16);
-    const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, 'aria-hidden': 'true' }, btn);
-    el('line', { x1: 30, x2: 90, y1: y(b), y2: y(a), stroke: 'var(--ink-2)', 'stroke-width': 2 }, svg);
-    el('circle', { cx: 30, cy: y(b), r: 4.5, fill: B.ref ? 'var(--seq-300)' : ctx.color(B.key) }, svg);
-    el('circle', { cx: 90, cy: y(a), r: 4.5, fill: ctx.color(A.key) }, svg);
-    if (L.picked === null) btn.addEventListener('click', () => { L.picked = i; ctx.log?.('lineup_pick', { correct: i === L.real }); ctx.noteDid?.(i === L.real ? 'lineup_right' : 'lineup_wrong', t.type); ctx.rerender(); });
-    else btn.disabled = true;
-    grid.append(btn);
-  });
-  body.append(grid);
-  const ctr = h(`<div class="controls"><button type="button" class="chip chip--ghost" data-new>New lineup</button>
-    <span class="muted">Left dot: ${esc(left)} · right dot: ${esc(right)} · same scale in every panel</span></div>`);
-  ctr.querySelector('[data-new]').addEventListener('click', () => { st.lineup = null; st.seed += 1; ctx.rerender(); });
-  body.append(ctr);
-  if (t.depth === 'expert') body.append(h(`<div class="bar-note">${what[0].toUpperCase() + what.slice(1)} ${(A.est - B.est).toFixed(1)}, SE ${Math.sqrt(A.se ** 2 + B.se ** 2).toFixed(2)}, z = ${z.toFixed(2)}. With six panels, picking the real one by luck happens 1 time in 6.</div>`));
 }
 
 function recoveryView(body, t, ctx) {

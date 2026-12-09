@@ -184,7 +184,7 @@ td.why { font-size: 0.85rem; color: var(--muted); min-width: 200px; }
       <text class="t-s" x="766" y="370">split by group · carryover</text>
       <text class="t-s" x="766" y="390">+ uncertainty view</text>
       <text class="t-s" x="766" y="408">base-year band · plausible lines</text>
-      <text class="t-s" x="766" y="424">lineup · spread of students</text>
+      <text class="t-s" x="766" y="424">spread of students</text>
       <text class="t-s" x="766" y="444">+ worry question · civic facets</text>
       <text class="t-s" x="766" y="462">+ versions picked by rule</text>
       <text class="t-s" x="766" y="482">weights: literature, then logs</text>
@@ -310,7 +310,7 @@ td.why { font-size: 0.85rem; color: var(--muted); min-width: 200px; }
       <li><b>Map shading.</b>
         <p>The state map's views that compare states with the nation, with an earlier year or with one state now shade each state by NAEP's own significance test, as NAEP's state maps and State Comparisons tool do: a neutral tile means NAEP finds no significant difference. The earlier shading binned the raw difference and disagreed with NAEP's verdict on 72 of 612 tiles across six subject, grade and statistic sets, most often by tinting states as rising or falling when NAEP found no significant change. A view against one state appears when the question names a state. The results view keeps its shading, and its note now offers the tested views. On the 210 blind-set questions, 41 of 57 maps open in a tested view; the other 16 open in the results view, where the map check still fires. A value-suppressing uncertainty palette<sup><a href="#r37">37</a></sup> was tried for the results view and left out, because NAEP's state standard errors are similar enough that it coarsened every state alike without reducing the differently shaded pairs whose difference is not significant.</p></li>
       <li><b>Learner model.</b>
-        <p>The learner model estimates statistical literacy (six levels<sup><a href="#r16">16</a></sup>), graph comprehension<sup><a href="#r17">17</a></sup>, and treatment of uncertainty from the user's questions, updated with in-tool behavior such as lineup responses. It sets each tool's initial view, explanatory notes, and level of detail. The estimates are visible to and editable by the user, do not affect tool selection, and can be disabled (<code>--no-learner</code>).</p></li>
+        <p>The learner model estimates statistical literacy (six levels<sup><a href="#r16">16</a></sup>), graph comprehension<sup><a href="#r17">17</a></sup>, and treatment of uncertainty from the user's questions, updated with in-tool behavior such as playing plausible outcomes or showing the chance band. It sets each tool's initial view, explanatory notes, and level of detail. The estimates are visible to and editable by the user, do not affect tool selection, and can be disabled (<code>--no-learner</code>).</p></li>
       <li><b>Exploration.</b>
         <p>Tools provide one-step actions (showing the chance band, simulating samples, disaggregating by group) modeled on common data moves<sup><a href="#r18">18</a></sup>. An action that opens another tool keeps the page in place and brings the new tool into view. Follow-up questions inherit the preceding jurisdiction, grade, subject and tools<sup><a href="#r19">19</a></sup>.</p></li>
     </ol>
@@ -408,7 +408,6 @@ td.why { font-size: 0.85rem; color: var(--muted); min-width: 200px; }
       <tbody>
         <tr><td>Change over time</td><td>A band around the base-year estimate; later estimates inside it do not differ measurably</td><td class="why">The relevant uncertainty is that of the change; judging differences by interval overlap misleads even researchers<sup><a href="#r21">21</a>,<a href="#r23">23</a></sup>.</td></tr>
         <tr><td>A claimed or presupposed change</td><td>Hypothetical outcome plots: the trend redrawn under resampling</td><td class="why">Animated outcomes support more accurate trend judgments than static error bars<sup><a href="#r20">20</a>,<a href="#r24">24</a></sup>.</td></tr>
-        <tr><td>A claimed change that is borderline or not significant</td><td>Lineup: the observed change among five simulated under no change</td><td class="why">If the observed result cannot be identified, chance alone plausibly explains it<sup><a href="#r25">25</a>,<a href="#r26">26</a></sup>.</td></tr>
         <tr><td>One student, or uniform change across students</td><td>Distribution of student scores beside the uncertainty of the mean, with the probability of superiority</td><td class="why">Displaying only inferential uncertainty inflates perceived effect sizes, even among experts<sup><a href="#r27">27</a>,<a href="#r28">28</a></sup>.</td></tr>
         <tr><td>A ranking</td><td>Plausible rank ranges; overlapping ranges indicate ties</td><td class="why">Rankings conceal ties<sup><a href="#r3">3</a></sup>.</td></tr>
       </tbody>
@@ -433,9 +432,10 @@ td.why { font-size: 0.85rem; color: var(--muted); min-width: 200px; }
     </div>
     <ul class="plain">
       <li>Charts adapt to graph comprehension: values are labeled for users who request a single value, the change is annotated for users who compare, and a zero-baseline control is offered to users who question a chart's scale.</li>
-      <li>Explanatory notes collapse once the user demonstrates understanding or has seen a tool twice, and reappear after an incorrect lineup response or a repeated misreading<sup><a href="#r32">32</a></sup>.</li>
+      <li>Explanatory notes collapse once the user demonstrates understanding or has seen a tool twice, and reappear after a repeated misreading<sup><a href="#r32">32</a></sup>.</li>
       <li>Invariant across users: NAEP's significance result is stated in words, and non-significant changes are never described as "no change."</li>
       <li>A control at the top of the page displays the model's estimates and lets the user choose another uncertainty view or support level.</li>
+      <li>The Simulations tool is available only at the advanced level; below it, no tool, move or note opens it.</li>
       <li>Each tool has its own advanced layer. Margins of error are drawn or printed on the gap, map and district ranking; the score distribution adds a percentile table with an estimated standard deviation; the achievement levels show where each cut score falls among students. When the user chooses a level, that choice alone decides whether the how-to-read line appears.</li>
     </ul>
   </section>

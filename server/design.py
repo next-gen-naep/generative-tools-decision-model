@@ -441,8 +441,6 @@ def settings(f, facts_by_id):
     s["baseline_band"] = change_q
     # "is it real?" and claims get animated plausible outcomes (HOPs: Hullman 2015; Kale et al. 2019)
     s["hops"] = claim or "real_change" in act["f:assumes"]
-    # a claimed change gets the lineup: the real result hidden among no-change worlds (Buja 2009; Wickham 2010)
-    s["lineup"] = claim and (change_q or "real_change" in act["f:assumes"])
     # about individual students, or everyone: show the spread of students beside the average's range
     s["outcome"] = "individual" in act["f:unit"] or "yes" in act["f:everyone"]
     return s

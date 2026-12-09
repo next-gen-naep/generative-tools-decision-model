@@ -488,16 +488,6 @@ table.who tbody th { white-space: normal; min-width: 9em; }
 .chip--cov.is-seen { background: var(--surface-2); }
 .chip--cov:disabled:not(.is-seen) { color: var(--muted); border-style: dashed; cursor: default; }
 
-/* simulator lineup: the real result among chance results (graphical inference) */
-.controls.seg { gap: 6px; }
-.chip.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
-.lineup { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 6px 0; }
-.lineup-cell { background: var(--surface); border: 1.5px solid var(--grid); border-radius: 8px; padding: 4px; cursor: pointer; min-width: 0; }
-.lineup-cell svg { display: block; width: 100%; height: auto; }
-.lineup-cell:hover:not(:disabled) { border-color: var(--ink-2); }
-.lineup-cell:disabled { cursor: default; }
-.lineup-cell.picked { border-color: var(--ink-2); border-style: dashed; }
-.lineup-cell.real { border-color: var(--ink); border-width: 2.5px; }
 .hops-ctl .muted { flex: 1 1 220px; min-width: 0; }
 .outcome-note { margin-top: 6px; }
 .worry { margin: 0 0 8px; padding: 6px 10px; border-left: 3px solid var(--ink-2); background: var(--surface-2); font-size: 13px; color: var(--ink); }
