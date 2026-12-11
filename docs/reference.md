@@ -461,14 +461,18 @@ decision model scores highest for that need, unless a tool already open meets it
 places and a ranking). A second view of the same numbers is offered instead (Ainsworth 2006). The data table opens
 when the question asks for a table or each year's numbers, and a tool whose subject the question names outright ("is
 that a fair comparison?", "how much does sample size matter?") opens when the model also scores it high. A question
-that needs nothing in particular gets the model's strongest tool, a chart before the table. Everything else the model
-found relevant is offered under "Add a view", and a tool the person opens or pins is always shown. A caution card
-whose tool isn't shown goes on the answer.
+that calls for no row of the design table and no other need gets the model's single strongest tool, a chart before
+the table; the design table no longer hands every such question the trend and the achievement levels as default
+views, which opened both on questions neither fit ("What does NAEP test?"). Everything else the model found relevant
+is offered under "Add a view", and a tool the person opens or pins is always shown. A caution card whose tool isn't
+shown goes on the answer.
 
-On the 362 labeled questions (the eval sets plus the battery), this opens 1.6 tools per question, against 2.75 when
-every tool the model scored above 0.5 opened. It shows the tool for an invited misreading on 109 of 114 questions,
-as before; a fixed limit of one, two and three tools by level showed it on 76. Questions raters say invite no
-misreading get an uninvited misreading tool 0.30 times per question, against 0.49 before.
+On the 362 labeled questions (the eval sets plus the battery), this opens 1.4 tools per question, against 2.75 when
+every tool the model scored above 0.5 opened (1.6 with the default views). It shows the tool for an invited
+misreading on 109 of 114 questions, as before; a fixed limit of one, two and three tools by level showed it on 76.
+Questions raters say invite no misreading get 1.2 tools, and an uninvited misreading tool 0.32 times per question,
+against 0.49 before. Most remaining openings of the trend and the achievement levels come from questions about change
+(the trend is their chart) and general questions about how students are doing (achievement levels).
 
 Each detected misconception always adds its card ("NAEP reports groups, not
 schools", "Rankings are uncertain", "Different students each time", "NAEP isn't your

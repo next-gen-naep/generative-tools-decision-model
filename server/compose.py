@@ -2420,7 +2420,7 @@ def _order(q, enabled, scores):
         lead = [hero] if hero in enabled and hero != "supports" else []
     head = ["answer", "keystat"]
     tail = [t for t in ("grow", "methods", "followups") if t in enabled]
-    fixed = head + tail + ["supports"]
+    fixed = head + ["grow", "methods", "followups", "supports"]  # never stand in for a tool, enabled or not
     # every chart folds its own numbers under "Show the numbers", so the data table opens only when the question asks
     # for a table or each year's numbers
     asked = ["table"] if "table" in enabled and _ASKS_TABLE.search(q.get("prompt", "")) else []

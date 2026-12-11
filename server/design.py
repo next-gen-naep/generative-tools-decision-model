@@ -403,9 +403,10 @@ def dynamics(f, rel=None, facts=None):
             why.append("names 2+ places")
         if why:
             out[dyn] = why
-    # a question that calls for no dynamic still gets a score report's standard views: the trend and what the
-    # score means against the achievement levels (Hambleton & Zenisky 2013)
-    return out or {"noise": ["default report view"], "levels": ["default report view"]}
+    # a question that calls for no dynamic gets none: the decision model's strongest tool opens instead
+    # (compose._order). Handing every such question the trend and the achievement levels opened both on questions
+    # neither fit ("What does NAEP test?").
+    return out
 
 
 def strength(f, dyn):
