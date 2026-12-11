@@ -46,6 +46,8 @@ svg rect { stroke-width: 1.5; }
 svg .edge { stroke: var(--muted); stroke-width: 1.4; fill: none; }
 svg .edge-later { stroke: var(--muted); stroke-width: 1.4; fill: none; stroke-dasharray: 5 4; }
 svg .arrowhead { fill: var(--muted); }
+svg .badge { fill: var(--panel); stroke: var(--fg); stroke-width: 1.3; }
+svg .badge-n { font-size: 11px; font-weight: 600; fill: var(--fg); }
 table { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
 th { font-weight: 600; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
@@ -92,110 +94,128 @@ td.why { font-size: 0.85rem; color: var(--muted); min-width: 200px; }
 
   <figure>
     <div class="scroll">
-    <svg viewBox="0 0 1220 446" role="img" aria-label="The eleven steps the app takes with a question, in order. A question in plain words is checked for being about NAEP (if not, the reply ends), its specifics are read, and the data is checked (if missing, the reply ends with the nearest data). The models read what it asks and any wrong assumption; code rates the person&#x27;s know-how from the wording and this session. The design table picks the tools, NAEP&#x27;s tests supply what is real or tied, code sets how each tool opens, the models pick source links and next steps, and code checks each chart before the page is drawn.">
+    <svg viewBox="0 0 1040 644" role="img" aria-label="How the app answers a question. Code parses the question and a guard stops data the app doesn&#x27;t fetch. Two decision models then answer all their questions at once. From their answers, side by side, come whether the question is about NAEP, what it asks and any wrong assumption; code rates the person&#x27;s know-how from the wording and this session. A coverage check compares the request with NAEP&#x27;s catalog. The design table picks the tools, NAEP&#x27;s data and tests supply the numbers, and the page is built: how each tool opens, cards and next steps, and chart checks. Numbered badges show which of the eleven steps each part does.">
       <defs>
         <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 z" class="arrowhead"/>
         </marker>
       </defs>
-      <rect x="16" y="115" width="104" height="60" rx="8" class="b-in"/><text x="68" y="141" text-anchor="middle" class="t-h">Question</text><text x="68" y="159" text-anchor="middle" class="t-s">plain words</text>
-      <rect x="16" y="309" width="104" height="92" rx="8" class="b-out"/><text x="68" y="333" text-anchor="middle" class="t-h">Page</text><text x="68" y="353" text-anchor="middle" class="t-s">answer, key figure</text><text x="68" y="369" text-anchor="middle" class="t-s">the tools</text><text x="68" y="385" text-anchor="middle" class="t-s">Add a view</text>
-      <rect x="138" y="70" width="172" height="150" rx="8" class="b-model"/>
-      <text x="150" y="92" class="t-h">1  Is it about NAEP?</text>
-      <text x="150" y="113" font-size="12">yes: go on</text>
-      <text x="150" y="129" font-size="12">no: says so and</text>
-      <text x="150" y="145" font-size="12">suggests three questions</text>
-      <text x="150" y="210" class="t-s">by code, then the models</text>
-      <rect x="318" y="70" width="172" height="150" rx="8" class="b-code"/>
-      <text x="330" y="92" class="t-h">2  Specifics</text>
-      <text x="330" y="113" font-size="12">place · grade · subject</text>
-      <text x="330" y="129" font-size="12">year · student group</text>
-      <text x="330" y="145" font-size="12">missing: math, grade 8</text>
-      <text x="330" y="161" font-size="12">follow-up keeps context</text>
-      <text x="330" y="210" class="t-s">by code</text>
-      <rect x="498" y="70" width="172" height="150" rx="8" class="b-code"/>
-      <text x="510" y="92" class="t-h">3  Data exists?</text>
-      <text x="510" y="113" font-size="12">checked against</text>
-      <text x="510" y="129" font-size="12">NAEP&#x27;s catalog</text>
-      <text x="510" y="145" font-size="12">missing: says what,</text>
-      <text x="510" y="161" font-size="12">offers nearest data</text>
-      <text x="510" y="210" class="t-s">by code</text>
-      <rect x="678" y="70" width="172" height="150" rx="8" class="b-model"/>
-      <text x="690" y="92" class="t-h">4  What it asks</text>
-      <text x="690" y="113" font-size="12">7 kinds of question</text>
-      <text x="690" y="129" font-size="12">4 measures</text>
-      <text x="690" y="145" font-size="12">6 comparisons</text>
-      <text x="690" y="161" font-size="12">open · checks · assumes</text>
-      <text x="690" y="210" class="t-s">by d1-2B and d1-omni-600M</text>
-      <rect x="858" y="70" width="172" height="150" rx="8" class="b-model"/>
-      <text x="870" y="92" class="t-h">5  Wrong assumptions</text>
-      <text x="870" y="113" font-size="12">change is real</text>
-      <text x="870" y="129" font-size="12">one place is best</text>
-      <text x="870" y="145" font-size="12">everyone like the average</text>
-      <text x="870" y="161" font-size="12">Proficient = grade level</text>
-      <text x="870" y="177" font-size="12">gap moved · schools caused</text>
-      <text x="870" y="210" class="t-s">by models + wording flags</text>
-      <rect x="1038" y="70" width="172" height="150" rx="8" class="b-code"/>
-      <text x="1050" y="92" class="t-h">6  Your know-how</text>
-      <text x="1050" y="113" font-size="12">statistics: 6 levels</text>
-      <text x="1050" y="129" font-size="12">charts: 4 levels</text>
-      <text x="1050" y="145" font-size="12">uncertainty: 4 levels</text>
-      <text x="1050" y="161" font-size="12">sets how, never which</text>
-      <text x="1050" y="210" class="t-s">by code</text>
-      <rect x="1038" y="280" width="172" height="150" rx="8" class="b-table"/>
-      <text x="1050" y="302" class="t-h">7  Tools</text>
-      <text x="1050" y="323" font-size="12">one per wrong assumption</text>
-      <text x="1050" y="339" font-size="12">one per thing asked</text>
-      <text x="1050" y="355" font-size="12">else the model&#x27;s best</text>
-      <text x="1050" y="371" font-size="12">rest under Add a view</text>
-      <text x="1050" y="420" class="t-s">by design table + model</text>
-      <rect x="858" y="280" width="172" height="150" rx="8" class="b-code"/>
-      <text x="870" y="302" class="t-h">8  NAEP&#x27;s tests</text>
-      <text x="870" y="323" font-size="12">significant change</text>
-      <text x="870" y="339" font-size="12">tied ranks</text>
-      <text x="870" y="355" font-size="12">gap changed</text>
-      <text x="870" y="371" font-size="12">numbers only from NAEP</text>
-      <text x="870" y="420" class="t-s">by NAEP&#x27;s data service</text>
-      <rect x="678" y="280" width="172" height="150" rx="8" class="b-code"/>
-      <text x="690" y="302" class="t-h">9  How each tool opens</text>
-      <text x="690" y="323" font-size="12">help: guided, standard</text>
-      <text x="690" y="339" font-size="12">or advanced</text>
-      <text x="690" y="355" font-size="12">uncertainty: counts, band,</text>
-      <text x="690" y="371" font-size="12">marks, standard errors</text>
-      <text x="690" y="420" class="t-s">by code</text>
-      <rect x="498" y="280" width="172" height="150" rx="8" class="b-model"/>
-      <text x="510" y="302" class="t-h">10  Civic facets</text>
-      <text x="510" y="323" font-size="12">11 facets pick</text>
-      <text x="510" y="339" font-size="12">source links and</text>
-      <text x="510" y="355" font-size="12">next-step questions</text>
-      <text x="510" y="420" class="t-s">by models</text>
-      <rect x="318" y="280" width="172" height="150" rx="8" class="b-code"/>
-      <text x="330" y="302" class="t-h">11  Chart checks</text>
-      <text x="330" y="323" font-size="12">trend axis · ranking · map</text>
-      <text x="330" y="339" font-size="12">redrawn within error</text>
-      <text x="330" y="355" font-size="12">adds a note if it fires</text>
-      <text x="330" y="420" class="t-s">by code</text>
-      <path d="M120,145.0 L136,145.0" class="edge" marker-end="url(#ah)"/>
-      <path d="M310,145.0 L316,145.0" class="edge" marker-end="url(#ah)"/>
-      <path d="M490,145.0 L496,145.0" class="edge" marker-end="url(#ah)"/>
-      <path d="M670,145.0 L676,145.0" class="edge" marker-end="url(#ah)"/>
-      <path d="M850,145.0 L856,145.0" class="edge" marker-end="url(#ah)"/>
-      <path d="M1030,145.0 L1036,145.0" class="edge" marker-end="url(#ah)"/>
-      <path d="M1124.0,220 L1124.0,278" class="edge" marker-end="url(#ah)"/>
-      <path d="M1038,355.0 L1032,355.0" class="edge" marker-end="url(#ah)"/>
-      <path d="M858,355.0 L852,355.0" class="edge" marker-end="url(#ah)"/>
-      <path d="M678,355.0 L672,355.0" class="edge" marker-end="url(#ah)"/>
-      <path d="M498,355.0 L492,355.0" class="edge" marker-end="url(#ah)"/>
-      <path d="M318,355.0 L122,355.0" class="edge" marker-end="url(#ah)"/>
-      <rect x="138" y="14" width="172" height="28" rx="14" class="b-out"/><text x="224.0" y="32" text-anchor="middle" class="t-s">not about NAEP: reply ends</text>
-      <path d="M224.0,70 L224.0,44" class="edge" marker-end="url(#ah)"/>
-      <rect x="498" y="14" width="172" height="28" rx="14" class="b-out"/><text x="584.0" y="32" text-anchor="middle" class="t-s">missing: reply ends</text>
-      <path d="M584.0,70 L584.0,44" class="edge" marker-end="url(#ah)"/>
-      <rect x="1038" y="14" width="172" height="28" rx="14" class="b-in"/><text x="1124.0" y="32" text-anchor="middle" class="t-s">this session so far</text>
-      <path d="M1124.0,42 L1124.0,68" class="edge" marker-end="url(#ah)"/>
+      <rect x="16" y="200" width="104" height="100" rx="8" class="b-in"/>
+      <text x="28" y="227" class="t-h">Question</text>
+      <text x="28" y="246" font-size="12">plain words</text>
+      <rect x="150" y="72" width="180" height="100" rx="8" class="b-code"/>
+      <text x="162" y="99" class="t-h">Coverage guard</text>
+      <text x="162" y="118" font-size="12">spots NAEP data this</text>
+      <text x="162" y="134" font-size="12">app doesn&#x27;t fetch:</text>
+      <text x="162" y="150" font-size="12">writing, TEL, Puerto Rico</text>
+      <circle cx="316" cy="72" r="10.5" class="badge"/><text x="316" y="76" text-anchor="middle" class="badge-n">1</text>
+      <rect x="150" y="200" width="180" height="100" rx="8" class="b-code"/>
+      <text x="162" y="227" class="t-h">Parse</text>
+      <text x="162" y="246" font-size="12">places · grades · years</text>
+      <text x="162" y="262" font-size="12">subject · student group</text>
+      <text x="162" y="278" font-size="12">follow-ups keep context</text>
+      <circle cx="316" cy="200" r="10.5" class="badge"/><text x="316" y="204" text-anchor="middle" class="badge-n">2</text>
+      <rect x="360" y="72" width="200" height="228" rx="8" class="b-model"/>
+      <text x="372" y="99" class="t-h">Decision models</text>
+      <text x="372" y="118" font-size="12">d1-2B: 16 yes/no questions</text>
+      <text x="372" y="134" font-size="12">on the wording</text>
+      <text x="372" y="150" font-size="12">d1-omni-600M: the rest</text>
+      <text x="372" y="166" font-size="12">(result type, cards,</text>
+      <text x="372" y="182" font-size="12">links, next steps)</text>
+      <text x="372" y="198" font-size="12">both at once, about 1.3 s;</text>
+      <text x="372" y="214" font-size="12">NAEP data is fetched</text>
+      <text x="372" y="230" font-size="12">meanwhile</text>
+      <circle cx="546" cy="72" r="10.5" class="badge"/><text x="546" y="76" text-anchor="middle" class="badge-n">10</text>
+      <circle cx="522" cy="72" r="10.5" class="badge"/><text x="522" y="76" text-anchor="middle" class="badge-n">7</text>
+      <circle cx="498" cy="72" r="10.5" class="badge"/><text x="498" y="76" text-anchor="middle" class="badge-n">5</text>
+      <circle cx="474" cy="72" r="10.5" class="badge"/><text x="474" y="76" text-anchor="middle" class="badge-n">4</text>
+      <circle cx="450" cy="72" r="10.5" class="badge"/><text x="450" y="76" text-anchor="middle" class="badge-n">1</text>
+      <rect x="590" y="72" width="220" height="68" rx="8" class="b-model"/>
+      <text x="602" y="99" class="t-h">Is it about NAEP?</text>
+      <text x="602" y="118" font-size="12">classifier + the models&#x27; answers</text>
+      <circle cx="796" cy="72" r="10.5" class="badge"/><text x="796" y="76" text-anchor="middle" class="badge-n">1</text>
+      <rect x="590" y="152" width="220" height="68" rx="8" class="b-model"/>
+      <text x="602" y="179" class="t-h">Question features</text>
+      <text x="602" y="198" font-size="12">what it asks · wrong assumptions</text>
+      <text x="602" y="214" font-size="12">models + wording flags</text>
+      <circle cx="796" cy="152" r="10.5" class="badge"/><text x="796" y="156" text-anchor="middle" class="badge-n">5</text>
+      <circle cx="772" cy="152" r="10.5" class="badge"/><text x="772" y="156" text-anchor="middle" class="badge-n">4</text>
+      <rect x="590" y="232" width="220" height="68" rx="8" class="b-code"/>
+      <text x="602" y="259" class="t-h">Your know-how</text>
+      <text x="602" y="278" font-size="12">statistics · charts · uncertainty</text>
+      <text x="602" y="294" font-size="12">from wording and this session</text>
+      <circle cx="796" cy="232" r="10.5" class="badge"/><text x="796" y="236" text-anchor="middle" class="badge-n">6</text>
+      <rect x="840" y="72" width="184" height="228" rx="8" class="b-code"/>
+      <text x="852" y="99" class="t-h">Coverage check</text>
+      <text x="852" y="118" font-size="12">the request against</text>
+      <text x="852" y="134" font-size="12">NAEP&#x27;s catalog: year,</text>
+      <text x="852" y="150" font-size="12">grade, place, group,</text>
+      <text x="852" y="166" font-size="12">subject, long-term trend</text>
+      <circle cx="1010" cy="72" r="10.5" class="badge"/><text x="1010" y="76" text-anchor="middle" class="badge-n">3</text>
+      <path d="M120,250 L148,250" class="edge" marker-end="url(#ah)"/>
+      <path d="M240.0,200 L240.0,174" class="edge" marker-end="url(#ah)"/>
+      <path d="M330,122 L358,122" class="edge" marker-end="url(#ah)"/>
+      <path d="M560,106 L588,106" class="edge" marker-end="url(#ah)"/>
+      <path d="M810,106 L838,106" class="edge" marker-end="url(#ah)"/>
+      <path d="M560,186 L588,186" class="edge" marker-end="url(#ah)"/>
+      <path d="M810,186 L838,186" class="edge" marker-end="url(#ah)"/>
+      <path d="M560,266 L588,266" class="edge" marker-end="url(#ah)"/>
+      <path d="M810,266 L838,266" class="edge" marker-end="url(#ah)"/>
+      <rect x="150" y="18" width="180" height="28" rx="14" class="b-out"/><text x="240.0" y="36" text-anchor="middle" class="t-s">not covered: reply ends</text>
+      <path d="M240.0,72 L240.0,48" class="edge" marker-end="url(#ah)"/>
+      <rect x="590" y="18" width="220" height="28" rx="14" class="b-out"/><text x="700.0" y="36" text-anchor="middle" class="t-s">not about NAEP: reply ends</text>
+      <path d="M650.0,72 L650.0,48" class="edge" marker-end="url(#ah)"/>
+      <rect x="840" y="18" width="184" height="28" rx="14" class="b-out"/><text x="932.0" y="36" text-anchor="middle" class="t-s">missing: nearest data</text>
+      <path d="M932.0,72 L932.0,48" class="edge" marker-end="url(#ah)"/>
+      <rect x="590" y="314" width="220" height="28" rx="14" class="b-in"/><text x="700.0" y="332" text-anchor="middle" class="t-s">this session so far</text>
+      <path d="M700.0,314 L700.0,302" class="edge" marker-end="url(#ah)"/>
+      <rect x="840" y="364" width="184" height="228" rx="8" class="b-table"/>
+      <text x="852" y="391" class="t-h">Design table</text>
+      <text x="852" y="410" font-size="12">one tool per wrong</text>
+      <text x="852" y="426" font-size="12">assumption, then the</text>
+      <text x="852" y="442" font-size="12">model&#x27;s best tool for</text>
+      <text x="852" y="458" font-size="12">each thing asked;</text>
+      <text x="852" y="474" font-size="12">the rest under</text>
+      <text x="852" y="490" font-size="12">Add a view</text>
+      <circle cx="1010" cy="364" r="10.5" class="badge"/><text x="1010" y="368" text-anchor="middle" class="badge-n">7</text>
+      <rect x="590" y="364" width="220" height="228" rx="8" class="b-code"/>
+      <text x="602" y="391" class="t-h">NAEP data and tests</text>
+      <text x="602" y="410" font-size="12">estimates, standard errors</text>
+      <text x="602" y="426" font-size="12">significant change</text>
+      <text x="602" y="442" font-size="12">tied ranks</text>
+      <text x="602" y="458" font-size="12">gap changed</text>
+      <text x="602" y="474" font-size="12">numbers only from NAEP</text>
+      <circle cx="796" cy="364" r="10.5" class="badge"/><text x="796" y="368" text-anchor="middle" class="badge-n">8</text>
+      <rect x="360" y="364" width="200" height="68" rx="8" class="b-code"/>
+      <text x="372" y="391" class="t-h">How each tool opens</text>
+      <text x="372" y="410" font-size="12">from your know-how</text>
+      <circle cx="546" cy="364" r="10.5" class="badge"/><text x="546" y="368" text-anchor="middle" class="badge-n">9</text>
+      <rect x="360" y="444" width="200" height="68" rx="8" class="b-model"/>
+      <text x="372" y="471" class="t-h">Cards and next steps</text>
+      <text x="372" y="490" font-size="12">model answers + the facts</text>
+      <circle cx="546" cy="444" r="10.5" class="badge"/><text x="546" y="448" text-anchor="middle" class="badge-n">10</text>
+      <rect x="360" y="524" width="200" height="68" rx="8" class="b-code"/>
+      <text x="372" y="551" class="t-h">Chart checks</text>
+      <text x="372" y="570" font-size="12">redrawn within error</text>
+      <circle cx="546" cy="524" r="10.5" class="badge"/><text x="546" y="528" text-anchor="middle" class="badge-n">11</text>
+      <rect x="16" y="408" width="174" height="140" rx="8" class="b-out"/>
+      <text x="28" y="435" class="t-h">Page</text>
+      <text x="28" y="454" font-size="12">answer · key figure</text>
+      <text x="28" y="470" font-size="12">the tools</text>
+      <text x="28" y="486" font-size="12">Add a view</text>
+      <path d="M932.0,300 L932.0,362" class="edge" marker-end="url(#ah)"/>
+      <path d="M840,478.0 L812,478.0" class="edge" marker-end="url(#ah)"/>
+      <path d="M590,398 L562,398" class="edge" marker-end="url(#ah)"/>
+      <path d="M590,478 L562,478" class="edge" marker-end="url(#ah)"/>
+      <path d="M590,558 L562,558" class="edge" marker-end="url(#ah)"/>
+      <path d="M360,478 L192,478" class="edge" marker-end="url(#ah)"/>
+      <path d="M360,398 L192,438" class="edge" marker-end="url(#ah)"/>
+      <path d="M360,558 L192,518" class="edge" marker-end="url(#ah)"/>
+      <rect x="590" y="606" width="220" height="28" rx="14" class="b-in"/><text x="700.0" y="624" text-anchor="middle" class="t-s">NAEP&#x27;s data service</text>
+      <path d="M700.0,606 L700.0,594" class="edge" marker-end="url(#ah)"/>
     </svg>
     </div>
-    <figcaption>Colors show what does each step: the decision models, code, or the design table. Two steps can end the reply early, and only steps 4, 5 and 7 decide which tools open; steps 6 and 9 decide only how they open. Every option at each step is listed under Step by step.</figcaption>
+    <figcaption>Parts drawn side by side run at the same time. The numbered badges show which of the eleven steps each part does, so the reading steps that happen at once share the models' answers. Three places can end the reply early. Only steps 4, 5 and 7 decide which tools open; steps 6 and 9 decide only how they open. Every option at each step is listed under Step by step.</figcaption>
   </figure>
 
   <section>
