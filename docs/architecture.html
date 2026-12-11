@@ -18,6 +18,7 @@
 body { background: var(--bg); color: var(--fg); font: 15px/1.55 var(--sans); }
 .wrap { max-width: 1060px; margin: 0 auto; padding-block: 32px 56px;
   padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 28px; }
+.wrap > * { min-width: 0; }
 h1 { font-size: 1.9rem; font-weight: 600; margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
 h2 { font-size: 1.15rem; font-weight: 600; margin: 0 0 10px; }
 p { margin: 0; max-width: 68ch; }
@@ -65,6 +66,7 @@ a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-
 .steps li { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 4px 12px; counter-increment: s; }
 .steps li::before { content: counter(s); grid-row: span 2; width: 26px; height: 26px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); font-weight: 600; font-size: 0.85rem; display: grid; place-items: center; }
 .steps b { font-weight: 600; }
+.steps li > :not(:first-child) { grid-column: 2; }
 .steps p { color: var(--fg); }
 .prose { display: grid; gap: 10px; }
 ul.plain { margin: 0; padding-left: 20px; display: grid; gap: 6px; max-width: 76ch; }
@@ -90,172 +92,150 @@ td.why { font-size: 0.85rem; color: var(--muted); min-width: 200px; }
 
   <figure>
     <div class="scroll">
-    <svg viewBox="0 0 1220 662" role="img" aria-label="Flow: a question first passes the coverage guard, which replies Not covered for assessments this app does not fetch. Otherwise two small models read the wording, the parser reads places, grades and years, and the facts engine runs NAEP's tests on the data. The coverage check compares the request with the catalog and offers the closest data when something is missing. The design table turns the readings and facts into tools, the learner profile sets how each tool opens, and everything lands in the bento.">
+    <svg viewBox="0 0 1220 446" role="img" aria-label="The eleven steps the app takes with a question, in order. A question in plain words is checked for being about NAEP (if not, the reply ends), its specifics are read, and the data is checked (if missing, the reply ends with the nearest data). The models read what it asks and any wrong assumption; code rates the person&#x27;s know-how from the wording and this session. The design table picks the tools, NAEP&#x27;s tests supply what is real or tied, code sets how each tool opens, the models pick source links and next steps, and code checks each chart before the page is drawn.">
       <defs>
         <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
           <path d="M0,0 L10,5 L0,10 z" class="arrowhead"/>
         </marker>
       </defs>
-
-      <!-- inputs -->
-      <rect class="b-in" x="16" y="80" width="136" height="64" rx="8"/>
-      <text class="t-h" x="30" y="107">Question</text>
-      <text class="t-s" x="30" y="126">typed in plain words</text>
-
-      <rect class="b-in" x="16" y="300" width="136" height="72" rx="8"/>
-      <text class="t-h" x="30" y="326">Session</text>
-      <text class="t-s" x="30" y="345">earlier questions,</text>
-      <text class="t-s" x="30" y="360">tools used</text>
-
-      <rect class="b-in" x="16" y="520" width="136" height="72" rx="8"/>
-      <text class="t-h" x="30" y="546">NAEP data</text>
-      <text class="t-s" x="30" y="565">estimates and</text>
-      <text class="t-s" x="30" y="580">standard errors</text>
-
-      <!-- guard -->
-      <rect class="b-code" x="190" y="56" width="200" height="150" rx="8"/>
-      <text class="t-h" x="206" y="82">Coverage guard</text>
-      <text class="t-s" x="206" y="102">runs before the model</text>
-      <text class="t-s" x="206" y="122">spots NAEP data this app</text>
-      <text class="t-s" x="206" y="138">doesn't fetch: TEL, writing,</text>
-      <text class="t-s" x="206" y="154">Puerto Rico, DoDEA</text>
-      <text class="t-s" x="206" y="176">skipped if the question</text>
-      <text class="t-s" x="206" y="192">isn't about NAEP</text>
-
-      <rect class="b-out" x="1030" y="6" width="176" height="52" rx="8"/>
-      <text class="t-h" x="1046" y="28">Not covered</text>
-      <text class="t-s" x="1046" y="46">related questions, NDE link</text>
-
-      <rect class="b-out" x="1030" y="66" width="176" height="62" rx="8"/>
-      <text class="t-h" x="1046" y="87">Closest data</text>
-      <text class="t-s" x="1046" y="105">what's missing; nearest data</text>
-      <text class="t-s" x="1046" y="121">as questions to tap</text>
-
-
-      <!-- coverage check -->
-      <rect class="b-code" x="750" y="44" width="220" height="86" rx="8"/>
-      <text class="t-h" x="766" y="66">Coverage check</text>
-      <text class="t-s" x="766" y="85">year, grade, state results, place,</text>
-      <text class="t-s" x="766" y="101">school, student, two groups at once,</text>
-      <text class="t-s" x="766" y="117">survey topic, subscale, LTT by age</text>
-
-      <!-- readers -->
-      <rect class="b-model" x="430" y="60" width="250" height="180" rx="8"/>
-      <text class="t-h" x="446" y="86">Reads the question</text>
-      <text class="t-s" x="446" y="106">d1-2B: 16 yes/no rows</text>
-      <text class="t-s" x="446" y="126">change · rank · groups · places</text>
-      <text class="t-s" x="446" y="142">levels · spread · claims · cause</text>
-      <text class="t-s" x="446" y="158">states a conclusion, or asks?</text>
-      <text class="t-s" x="446" y="178">d1-omni-600M: everything else</text>
-      <text class="t-s" x="446" y="194">result type, tiles, links</text>
-      <text class="t-s" x="446" y="210" font-style="italic">both at once, about 1.3 s</text>
-      <text class="t-s" x="446" y="228">Mac: 8-bit build; elsewhere: PyTorch</text>
-
-      <rect class="b-model" x="430" y="290" width="250" height="106" rx="8"/>
-      <text class="t-h" x="446" y="316">Learner profile</text>
-      <text class="t-s" x="446" y="336">statistics, charts, uncertainty</text>
-      <text class="t-s" x="446" y="352">evidence: wording, actions in tools</text>
-      <text class="t-s" x="446" y="368">choices the person makes</text>
-      <text class="t-s" x="446" y="386" font-style="italic">sets how each tool opens</text>
-
-      <rect class="b-code" x="430" y="430" width="250" height="190" rx="8"/>
-      <text class="t-h" x="446" y="456">Parse and facts engine</text>
-      <text class="t-s" x="446" y="476">places, grades, years, subject</text>
-      <text class="t-s" x="446" y="492">NAEP significance tests</text>
-      <text class="t-s" x="446" y="508">tied ranks, gap moved, missing</text>
-      <text class="t-s" x="446" y="524">who was tested, by place</text>
-      <text class="t-s" x="446" y="540">a change: real · not · borderline</text>
-      <text class="t-s" x="446" y="556">groups NAEP doesn't report (‡)</text>
-      <text class="t-s" x="446" y="572">spread of students · step tests</text>
-      <text class="t-s" x="446" y="600">numbers come only from NAEP</text>
-
-      <!-- design table -->
-      <rect class="b-table" x="750" y="150" width="220" height="340" rx="8"/>
-      <text class="t-h" x="766" y="176">Design table</text>
-      <text class="t-s" x="766" y="196">features + facts → dynamics</text>
-      <text class="t-l" x="766" y="220">noise   → trend</text>
-      <text class="t-l" x="766" y="238">ties    → rank tool</text>
-      <text class="t-l" x="766" y="256">gap     → gap over time</text>
-      <text class="t-l" x="766" y="274">spread  → distribution</text>
-      <text class="t-l" x="766" y="292">levels  → achievement levels</text>
-      <text class="t-l" x="766" y="310">who     → who was tested</text>
-      <text class="t-s" x="766" y="336">+ settings</text>
-      <text class="t-s" x="766" y="354">chance band · rank view</text>
-      <text class="t-s" x="766" y="370">split by group · carryover</text>
-      <text class="t-s" x="766" y="390">+ uncertainty view</text>
-      <text class="t-s" x="766" y="408">base-year band · plausible lines</text>
-      <text class="t-s" x="766" y="424">spread of students</text>
-      <text class="t-s" x="766" y="444">+ worry question · civic facets</text>
-      <text class="t-s" x="766" y="462">+ versions picked by rule</text>
-      <text class="t-s" x="766" y="482">weights: literature, then logs</text>
-
-      <!-- bento -->
-      <rect class="b-out" x="1030" y="204" width="176" height="448" rx="8"/>
-      <g transform="translate(0,100)">
-      <text class="t-h" x="1046" y="126">Bento</text>
-      <text class="t-s" x="1046" y="150">answer, from NAEP's tests</text>
-      <text class="t-s" x="1046" y="166">no subject? a bar offers five</text>
-      <text class="t-s" x="1046" y="188">main tool: strongest</text>
-      <text class="t-s" x="1046" y="203">dynamic</text>
-      <text class="t-s" x="1046" y="225">a tool for each thing asked;</text>
-      <text class="t-s" x="1046" y="240">model picks; rest offered</text>
-      <text class="t-s" x="1046" y="262">uncertainty view set by</text>
-      <text class="t-s" x="1046" y="277">the question and reader</text>
-      <text class="t-s" x="1046" y="299">"worth asking" on the</text>
-      <text class="t-s" x="1046" y="314">tool that can answer it</text>
-      <text class="t-s" x="1046" y="336">moves inside each tool</text>
-      <text class="t-s" x="1046" y="358">Tools to try</text>
-      <text class="t-s" x="1046" y="380">caution cards with</text>
-      <text class="t-s" x="1046" y="395">this result's numbers</text>
-      <text class="t-s" x="1046" y="417">depth per tool:</text>
-      <text class="t-s" x="1046" y="432">intro · standard · expert</text>
-      <text class="t-s" x="1046" y="454">chart checks: does each</text>
-      <text class="t-s" x="1046" y="469">chart's message survive</text>
-      <text class="t-s" x="1046" y="484">a redraw? cue + other views;</text>
-      <text class="t-s" x="1046" y="499">tied places open as dots</text>
-      <text class="t-s" x="1046" y="521">map shades by NAEP's tests:</text>
-      <text class="t-s" x="1046" y="536">nation · change · one state</text>
-      </g>
-
-      <!-- edges -->
-      <path class="edge" d="M152 112 H190" marker-end="url(#ah)"/>
-      <path class="edge" d="M290 56 V46 Q290 36 300 36 H1030" marker-end="url(#ah)"/>
-      <text class="t-l" x="440" y="29">names an assessment this tool doesn't fetch</text>
-      <path class="edge" d="M390 130 H430" marker-end="url(#ah)"/>
-
-      <path class="edge" d="M152 134 H160 Q170 134 170 144 V530 Q170 540 180 540 H430" marker-end="url(#ah)"/>
-      <text class="t-l" x="200" y="532">words</text>
-      <path class="edge" d="M152 336 H164 A6 6 0 0 1 176 336 H430" marker-end="url(#ah)"/>
-      <text class="t-l" x="200" y="328">history</text>
-      <path class="edge" d="M152 566 H430" marker-end="url(#ah)"/>
-
-      <path class="edge" d="M555 240 V290" marker-end="url(#ah)"/>
-      <text class="t-l" x="562" y="270">wording</text>
-
-      <path class="edge" d="M680 87 H750" marker-end="url(#ah)"/>
-      <text class="t-l" x="686" y="79">subject</text>
-      <path class="edge" d="M680 170 H710 Q720 170 720 180 V200 Q720 210 730 210 H750" marker-end="url(#ah)"/>
-      <text class="t-l" x="686" y="162">answers</text>
-      <path class="edge" d="M860 130 V150" marker-end="url(#ah)"/>
-      <text class="t-l" x="868" y="145">has it</text>
-      <path class="edge" d="M970 97 H1030" marker-end="url(#ah)"/>
-      <text class="t-l" x="976" y="89">lacks it</text>
-
-      <path class="edge" d="M680 336 H750" marker-end="url(#ah)"/>
-      <text class="t-l" x="690" y="328">opening</text>
-      <path class="edge" d="M680 520 H710 Q720 520 720 510 V440 Q720 430 730 430 H750" marker-end="url(#ah)"/>
-      <text class="t-l" x="686" y="512">facts</text>
-
-      <path class="edge" d="M970 330 H1030" marker-end="url(#ah)"/>
-      <text class="t-l" x="976" y="322">tools</text>
-
-      <path class="edge" d="M680 600 H990 Q1000 600 1000 590 V530 Q1000 520 1010 520 H1030" marker-end="url(#ah)"/>
-      <text class="t-l" x="760" y="592">numbers, caution cards, notes on missing data</text>
-
+      <rect x="16" y="115" width="104" height="60" rx="8" class="b-in"/><text x="68" y="141" text-anchor="middle" class="t-h">Question</text><text x="68" y="159" text-anchor="middle" class="t-s">plain words</text>
+      <rect x="16" y="309" width="104" height="92" rx="8" class="b-out"/><text x="68" y="333" text-anchor="middle" class="t-h">Page</text><text x="68" y="353" text-anchor="middle" class="t-s">answer, key figure</text><text x="68" y="369" text-anchor="middle" class="t-s">the tools</text><text x="68" y="385" text-anchor="middle" class="t-s">Add a view</text>
+      <rect x="138" y="70" width="172" height="150" rx="8" class="b-model"/>
+      <text x="150" y="92" class="t-h">1  Is it about NAEP?</text>
+      <text x="150" y="113" font-size="12">yes: go on</text>
+      <text x="150" y="129" font-size="12">no: says so and</text>
+      <text x="150" y="145" font-size="12">suggests three questions</text>
+      <text x="150" y="210" class="t-s">by code, then the models</text>
+      <rect x="318" y="70" width="172" height="150" rx="8" class="b-code"/>
+      <text x="330" y="92" class="t-h">2  Specifics</text>
+      <text x="330" y="113" font-size="12">place · grade · subject</text>
+      <text x="330" y="129" font-size="12">year · student group</text>
+      <text x="330" y="145" font-size="12">missing: math, grade 8</text>
+      <text x="330" y="161" font-size="12">follow-up keeps context</text>
+      <text x="330" y="210" class="t-s">by code</text>
+      <rect x="498" y="70" width="172" height="150" rx="8" class="b-code"/>
+      <text x="510" y="92" class="t-h">3  Data exists?</text>
+      <text x="510" y="113" font-size="12">checked against</text>
+      <text x="510" y="129" font-size="12">NAEP&#x27;s catalog</text>
+      <text x="510" y="145" font-size="12">missing: says what,</text>
+      <text x="510" y="161" font-size="12">offers nearest data</text>
+      <text x="510" y="210" class="t-s">by code</text>
+      <rect x="678" y="70" width="172" height="150" rx="8" class="b-model"/>
+      <text x="690" y="92" class="t-h">4  What it asks</text>
+      <text x="690" y="113" font-size="12">7 kinds of question</text>
+      <text x="690" y="129" font-size="12">4 measures</text>
+      <text x="690" y="145" font-size="12">6 comparisons</text>
+      <text x="690" y="161" font-size="12">open · checks · assumes</text>
+      <text x="690" y="210" class="t-s">by d1-2B and d1-omni-600M</text>
+      <rect x="858" y="70" width="172" height="150" rx="8" class="b-model"/>
+      <text x="870" y="92" class="t-h">5  Wrong assumptions</text>
+      <text x="870" y="113" font-size="12">change is real</text>
+      <text x="870" y="129" font-size="12">one place is best</text>
+      <text x="870" y="145" font-size="12">everyone like the average</text>
+      <text x="870" y="161" font-size="12">Proficient = grade level</text>
+      <text x="870" y="177" font-size="12">gap moved · schools caused</text>
+      <text x="870" y="210" class="t-s">by models + wording flags</text>
+      <rect x="1038" y="70" width="172" height="150" rx="8" class="b-code"/>
+      <text x="1050" y="92" class="t-h">6  Your know-how</text>
+      <text x="1050" y="113" font-size="12">statistics: 6 levels</text>
+      <text x="1050" y="129" font-size="12">charts: 4 levels</text>
+      <text x="1050" y="145" font-size="12">uncertainty: 4 levels</text>
+      <text x="1050" y="161" font-size="12">sets how, never which</text>
+      <text x="1050" y="210" class="t-s">by code</text>
+      <rect x="1038" y="280" width="172" height="150" rx="8" class="b-table"/>
+      <text x="1050" y="302" class="t-h">7  Tools</text>
+      <text x="1050" y="323" font-size="12">one per wrong assumption</text>
+      <text x="1050" y="339" font-size="12">one per thing asked</text>
+      <text x="1050" y="355" font-size="12">else the model&#x27;s best</text>
+      <text x="1050" y="371" font-size="12">rest under Add a view</text>
+      <text x="1050" y="420" class="t-s">by design table + model</text>
+      <rect x="858" y="280" width="172" height="150" rx="8" class="b-code"/>
+      <text x="870" y="302" class="t-h">8  NAEP&#x27;s tests</text>
+      <text x="870" y="323" font-size="12">significant change</text>
+      <text x="870" y="339" font-size="12">tied ranks</text>
+      <text x="870" y="355" font-size="12">gap changed</text>
+      <text x="870" y="371" font-size="12">numbers only from NAEP</text>
+      <text x="870" y="420" class="t-s">by NAEP&#x27;s data service</text>
+      <rect x="678" y="280" width="172" height="150" rx="8" class="b-code"/>
+      <text x="690" y="302" class="t-h">9  How each tool opens</text>
+      <text x="690" y="323" font-size="12">help: guided, standard</text>
+      <text x="690" y="339" font-size="12">or advanced</text>
+      <text x="690" y="355" font-size="12">uncertainty: counts, band,</text>
+      <text x="690" y="371" font-size="12">marks, standard errors</text>
+      <text x="690" y="420" class="t-s">by code</text>
+      <rect x="498" y="280" width="172" height="150" rx="8" class="b-model"/>
+      <text x="510" y="302" class="t-h">10  Civic facets</text>
+      <text x="510" y="323" font-size="12">11 facets pick</text>
+      <text x="510" y="339" font-size="12">source links and</text>
+      <text x="510" y="355" font-size="12">next-step questions</text>
+      <text x="510" y="420" class="t-s">by models</text>
+      <rect x="318" y="280" width="172" height="150" rx="8" class="b-code"/>
+      <text x="330" y="302" class="t-h">11  Chart checks</text>
+      <text x="330" y="323" font-size="12">trend axis · ranking · map</text>
+      <text x="330" y="339" font-size="12">redrawn within error</text>
+      <text x="330" y="355" font-size="12">adds a note if it fires</text>
+      <text x="330" y="420" class="t-s">by code</text>
+      <path d="M120,145.0 L136,145.0" class="edge" marker-end="url(#ah)"/>
+      <path d="M310,145.0 L316,145.0" class="edge" marker-end="url(#ah)"/>
+      <path d="M490,145.0 L496,145.0" class="edge" marker-end="url(#ah)"/>
+      <path d="M670,145.0 L676,145.0" class="edge" marker-end="url(#ah)"/>
+      <path d="M850,145.0 L856,145.0" class="edge" marker-end="url(#ah)"/>
+      <path d="M1030,145.0 L1036,145.0" class="edge" marker-end="url(#ah)"/>
+      <path d="M1124.0,220 L1124.0,278" class="edge" marker-end="url(#ah)"/>
+      <path d="M1038,355.0 L1032,355.0" class="edge" marker-end="url(#ah)"/>
+      <path d="M858,355.0 L852,355.0" class="edge" marker-end="url(#ah)"/>
+      <path d="M678,355.0 L672,355.0" class="edge" marker-end="url(#ah)"/>
+      <path d="M498,355.0 L492,355.0" class="edge" marker-end="url(#ah)"/>
+      <path d="M318,355.0 L122,355.0" class="edge" marker-end="url(#ah)"/>
+      <rect x="138" y="14" width="172" height="28" rx="14" class="b-out"/><text x="224.0" y="32" text-anchor="middle" class="t-s">not about NAEP: reply ends</text>
+      <path d="M224.0,70 L224.0,44" class="edge" marker-end="url(#ah)"/>
+      <rect x="498" y="14" width="172" height="28" rx="14" class="b-out"/><text x="584.0" y="32" text-anchor="middle" class="t-s">missing: reply ends</text>
+      <path d="M584.0,70 L584.0,44" class="edge" marker-end="url(#ah)"/>
+      <rect x="1038" y="14" width="172" height="28" rx="14" class="b-in"/><text x="1124.0" y="32" text-anchor="middle" class="t-s">this session so far</text>
+      <path d="M1124.0,42 L1124.0,68" class="edge" marker-end="url(#ah)"/>
     </svg>
     </div>
-    <figcaption>Two checks prevent responses based on data that were not requested. A coverage guard rejects assessments outside the system's scope before any model is queried. After parsing, a coverage check compares the request with the data catalog and, where data are missing, offers the nearest available data as alternative queries. Otherwise the design table selects the tools; the models describe the question but never select tools.</figcaption>
+    <figcaption>Colors show what does each step: the decision models, code, or the design table. Two steps can end the reply early, and only steps 4, 5 and 7 decide which tools open; steps 6 and 9 decide only how they open. Every option at each step is listed under Step by step.</figcaption>
   </figure>
+
+  <section>
+    <h2>Step by step</h2>
+    <p>The eleven steps the app takes with every question, with every option each step can choose. Tagged steps decide which tools open, or only how they open.</p>
+    <figure class="stepfig">
+<style>
+.flow { --s-card: var(--card, var(--panel, #fff)); --s-ink: var(--ink, var(--fg, #111)); --s-muted: var(--muted, #666);
+  --s-rule: var(--rule, var(--line, #ddd)); --s-soft: var(--soft, var(--bg, #f4f4f4)); --s-acc: var(--accent, #2a78d6);
+  --s-acc-soft: var(--accent-soft, #e8f0fb); --s-warm: var(--warn, var(--model, #9a6a00)); --s-warm-soft: var(--warn-soft, var(--model-soft, #fdf4dc));
+  list-style: none; margin: 0; padding: 0; counter-reset: st; display: grid; gap: 0; color: var(--s-ink); }
+.flow > li { counter-increment: st; display: grid; grid-template-columns: 2.25rem minmax(0, 1fr); gap: 0 .9rem; position: relative; padding-bottom: 1.1rem; }
+.flow > li::before { content: counter(st); grid-row: 1 / span 9; width: 2.25rem; height: 2.25rem; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 650; font-size: .95rem; background: var(--s-card); border: 1.5px solid var(--s-rule); z-index: 1; }
+.flow > li:not(:last-child)::after { content: ""; position: absolute; left: calc(1.125rem - 1px); top: 2.25rem; bottom: 0; width: 2px; background: var(--s-rule); }
+.flow .st-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .35rem .6rem; padding-top: .35rem; }
+.flow h3 { margin: 0; font-size: 1.02rem; font-weight: 650; text-wrap: balance; }
+.flow .st-tag { font-size: .72rem; letter-spacing: .03em; padding: .1rem .5rem; border-radius: 999px; white-space: nowrap; }
+.flow .st-tag.which { background: var(--s-acc-soft); color: var(--s-acc); }
+.flow .st-tag.how { background: var(--s-warm-soft); color: var(--s-warm); }
+.flow .st-note { margin: .3rem 0 0; color: var(--s-muted); font-size: .88rem; line-height: 1.45; max-width: 68ch; }
+.flow .st-groups { display: grid; gap: .55rem; margin-top: .55rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); }
+.flow .st-group.wide { grid-column: 1 / -1; }
+.flow .st-group { background: var(--s-card); border: 1px solid var(--s-rule); border-radius: 10px; padding: .55rem .75rem; min-width: 0; }
+.flow .st-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; color: var(--s-muted); margin: 0 0 .3rem; }
+.flow ul.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .35rem; }
+.flow ul.chips li { background: var(--s-soft); border: 1px solid var(--s-rule); border-radius: 6px; padding: .12rem .5rem; font-size: .88rem; }
+.flow dl { margin: 0; padding: 0; border: 0; border-radius: 0; background: none; display: grid; grid-template-columns: minmax(9rem, max-content) minmax(0, 1fr); gap: .28rem .9rem; font-size: .88rem; line-height: 1.4; }
+.flow dt { font-weight: 600; }
+.flow dt.solo { grid-column: 1 / -1; }
+.flow dd { margin: 0; color: var(--s-muted); }
+.flow dt, .flow dd { overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .flow dl { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .flow dd, .flow dt.solo { margin-bottom: .35rem; }
+}
+</style>
+<ol class="flow" aria-label="The eleven steps the app takes with a question, and the options at each step"><li><div class="st-head"><h3>Is it about NAEP?</h3></div><div class="st-groups"><div class="st-group wide"><dl><dt class="solo">yes</dt><dt>no</dt><dd>says it only answers NAEP questions and suggests three</dd></dl></div></div></li><li><div class="st-head"><h3>Specifics</h3></div><p class="st-note">Anything missing gets a default (math, grade 8) and the answer says so. A follow-up like “what about reading?” keeps the place and grade from the question before.</p><div class="st-groups"><div class="st-group wide"><dl><dt>place</dt><dd>a state, an urban district or the nation</dd><dt>grade</dt><dd>4, 8 or 12</dd><dt>subject</dt><dd>math, reading, science and others</dd><dt>year</dt><dd>one year, or a span such as since 2019</dd><dt>student group</dt><dd>such as race, gender, income or disability</dd></dl></div></div></li><li><div class="st-head"><h3>Data exists?</h3></div><div class="st-groups"><div class="st-group wide"><dl><dt class="solo">yes</dt><dt>no</dt><dd>says what is missing and offers the nearest data, never a substitute</dd></dl></div></div></li><li><div class="st-head"><h3>What the question asks</h3><span class="st-tag which">decides which tools open</span></div><div class="st-groups"><div class="st-group wide"><p class="st-label">Asks</p><ul class="chips"><li>describe one place</li><li>compare places</li><li>compare groups</li><li>change over time</li><li>rank</li><li>about individuals</li><li>about the test itself</li></ul></div><div class="st-group wide"><p class="st-label">Compared with</p><ul class="chips"><li>the past</li><li>another place</li><li>the nation</li><li>another group</li><li>a cut score</li><li>nothing</li></ul></div><div class="st-group"><p class="st-label">Measures</p><dl><dt class="solo">average</dt><dt>spread</dt><dd>low and high scorers, not just the middle</dd><dt>share at a level</dt><dd>such as percent Proficient</dd><dt class="solo">who was tested</dt></dl></div><div class="st-group"><p class="st-label">Stance</p><dl><dt>open</dt><dd>just asks</dd><dt>checks a claim</dt><dd>“did scores really drop?”</dd><dt>assumes a conclusion</dt><dd>“why did scores drop?”</dd></dl></div></div></li><li><div class="st-head"><h3>Wrong assumptions</h3><span class="st-tag which">decides which tools open</span></div><p class="st-note">Counted only when the question takes it for granted, not when it asks whether it is true.</p><div class="st-groups"><div class="st-group wide"><dl><dt>the change is real</dt><dd>a small rise or fall may be chance</dd><dt>one place is best</dt><dd>places near the top are often tied</dd><dt>everyone moved like the average</dt><dd>low and high scorers can move differently</dd><dt>Proficient means grade level</dt><dd>Proficient is a high bar, not grade level</dd><dt>the gap moved</dt><dd>check which group actually moved</dd><dt>schools caused it</dt><dd>places differ in who is tested, income and more</dd></dl></div></div></li><li><div class="st-head"><h3>Your know-how</h3><span class="st-tag how">decides how tools open</span></div><p class="st-note">Read from your wording and your earlier questions this session. A plain follow-up doesn’t drop you back down. You can change it. It changes how tools look, never which tools open.</p><div class="st-groups"><div class="st-group wide"><p class="st-label">Statistics</p><dl><dt>Idiosyncratic</dt><dd>vague or personal, no data words</dd><dt>Informal</dt><dd>everyday data words, not yet specific</dd><dt>Inconsistent</dt><dd>partly right, but takes a wrong assumption for granted</dd><dt>Consistent non-critical</dt><dd>specific and right, takes the numbers as exact</dd><dt>Critical</dt><dd>questions the claim or its uncertainty in everyday words</dd><dt>Critical mathematical</dt><dd>questions it with technical ideas: significance, error, effect size</dd></dl></div><div class="st-group"><p class="st-label">Charts</p><dl><dt>asks for no data</dt><dd>what NAEP is, how it works</dd><dt>reads one value</dt><dd>one place, one year</dd><dt>compares</dt><dd>a change, a gap, a ranking</dd><dt>predicts or explains</dt><dd>why it happened, what comes next</dd></dl></div><div class="st-group"><p class="st-label">Uncertainty</p><dl><dt class="solo">takes numbers as exact</dt><dt>asks if it’s real</dt><dd>in everyday words</dd><dt>names margin of error</dt><dd>chance, confidence</dd><dt>uses technical terms</dt><dd>significance, standard error, intervals</dd></dl></div></div></li><li><div class="st-head"><h3>Tools</h3><span class="st-tag which">decides which tools open</span></div><p class="st-note">One for each wrong assumption, then one for each thing asked unless a tool already open covers it. If nothing applies, the single most useful tool. The rest wait under “Add a view.”</p><div class="st-groups"><div class="st-group wide"><dl><dt>Trend over time</dt><dd>scores across years, with how much they move by chance</dd><dt>Comparison</dt><dd>places or groups side by side</dd><dt>Gap over time</dt><dd>two groups across years, showing which one moved</dd><dt>Score distribution</dt><dd>low, middle and high scorers</dd><dt>All states</dt><dd>a map of every state</dd><dt>Urban districts</dt><dd>large-city districts against each other</dd><dt>Uncertainty</dt><dd>the range of ranks a place could hold, or where its true score could be</dd><dt>Simulations</dt><dd>new samples drawn to watch results bounce (advanced only)</dd><dt>Who was tested</dt><dd>who takes NAEP in each place</dd><dt>Achievement levels</dt><dd>shares at Basic, Proficient and Advanced, and the cut scores</dd><dt>Data table</dt><dd>the numbers, only when asked for</dd></dl></div></div></li><li><div class="st-head"><h3>NAEP’s tests</h3></div><p class="st-note">Every “real” and “tied” comes from NAEP’s own tests, not the app.</p><div class="st-groups"><div class="st-group wide"><dl><dt>significant change</dt><dd>is a change from an earlier year bigger than chance?</dd><dt>tied ranks</dt><dd>which places can’t be told apart</dd><dt>gap changed</dt><dd>did the gap between two groups really move?</dd></dl></div></div></li><li><div class="st-head"><h3>How each tool opens</h3><span class="st-tag how">decides how tools open</span></div><p class="st-note">Statistics levels 1–3 start at guided, 4–5 at standard, 6 at advanced.</p><div class="st-groups"><div class="st-group"><p class="st-label">Help level</p><dl><dt>guided</dt><dd>plain answers, more explanation cards, simpler views</dd><dt>standard</dt><dd>the default balance</dd><dt>advanced</dt><dd>technical answers, significance views, simulations</dd></dl></div><div class="st-group"><p class="st-label">Uncertainty view</p><dl><dt>counts</dt><dd>“in 20 new samples…”</dd><dt>chance band</dt><dd>how far scores move by chance</dd><dt>significance marks</dt><dd>NAEP’s marks on the band</dd><dt>standard errors</dt><dd>band, marks and the numbers behind them</dd></dl></div></div></li><li><div class="st-head"><h3>Civic statistics facets</h3></div><p class="st-note">The sides of the question that pick the source links and next-step questions.</p><div class="st-groups"><div class="st-group wide"><dl><dt>meaning for society and policy</dt><dd>laws, decisions, what to do</dd><dt>critical evaluation</dt><dd>questions a claim, rival explanations</dd><dt>dispositions</dt><dd>trust or distrust of sources, fact-checking</dd><dt>statistics and risk</dt><dd>uncertainty, variation, chance, averages</dd><dt>representations</dt><dd>charts, trends, gaps, distributions</dd><dt>methodology</dt><dd>how the data were collected: sampling, exclusions, test design</dd><dt>official statistics</dt><dd>achievement levels, NAEP vs state tests, comparability</dd><dt>civic context</dt><dd>poverty, race, the pandemic, funding</dd><dt>search tools</dt><dd>finding or getting data online</dd><dt>quantitative core</dt><dd>numbers, percentages, points</dd><dt>communication</dt><dd>headlines, media, claims people make</dd></dl></div></div></li><li><div class="st-head"><h3>Chart checks</h3></div><p class="st-note">A note is added when a check fires.</p><div class="st-groups"><div class="st-group wide"><dl><dt>trend axis</dt><dd>a zoomed axis makes a non-significant change look big</dd><dt>ranking</dt><dd>the order changes when redrawn within the margins of error</dd><dt>map</dt><dd>states change shade when redrawn within the margins of error</dd></dl></div></div></li></ol>
+    </figure>
+  </section>
 
   <section class="prose">
     <h2>Decision models</h2>
