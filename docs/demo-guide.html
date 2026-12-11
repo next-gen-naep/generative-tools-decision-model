@@ -73,10 +73,10 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--grid);paddin
   <div class="tbl"><table>
     <thead><tr><th>Ask</th><th>Level</th><th>What to point at</th></tr></thead>
     <tbody>
-      <tr><td class="q" data-q="how is texas doing in math"></td><td><span class="lv g">Guided</span></td><td>Vague wording gets the beginner level. Achievement levels, the trend and the map each carry a one-line "how to read this." Two cards explain what a scale score is and what Basic, Proficient and Advanced mean. "Next steps" suggests a sharper way to ask.</td></tr>
-      <tr><td class="q" data-q="How has Texas 8th grade math changed since 2003?"></td><td><span class="lv s">Standard</span></td><td>A specific question: the how-to-read lines go away and the trend opens on "Explore years," where you pick a starting year. A card explains the 2022 assessment.</td></tr>
-      <tr><td class="q" data-q="Is the drop in Texas 8th grade math since 2019 statistically significant given the standard errors?"></td><td><span class="lv a">Advanced</span></td><td>Technical words: the answer turns technical, the trend opens on "Real change?" with NAEP's significance marks, the uncertainty tool is added and the tools offer more Try buttons.</td></tr>
-      <tr><td class="q" data-q="What about reading?"></td><td><span class="lv s">Standard</span></td><td>On its own this short question would read as guided. After the three before it, the app holds a middle level, and the how-to-read lines for the trend and achievement levels are folded because you have already seen them.</td></tr>
+      <tr><td class="q" data-q="how is texas doing in math"></td><td><span class="lv g">Guided</span></td><td>Vague wording gets the beginner level. The question calls for nothing in particular, so one tool opens, achievement levels, with a one-line "how to read this." The trend, the map and the rest wait under "Add a view." Two cards explain what a scale score is and what Basic, Proficient and Advanced mean. "Next steps" suggests a sharper way to ask.</td></tr>
+      <tr><td class="q" data-q="How has Texas 8th grade math changed since 2003?"></td><td><span class="lv s">Standard</span></td><td>A question about change opens one tool, the trend, without a how-to-read line and on "Explore years," where you pick a starting year. A card explains the 2022 assessment.</td></tr>
+      <tr><td class="q" data-q="Is the drop in Texas 8th grade math since 2019 statistically significant given the standard errors?"></td><td><span class="lv a">Advanced</span></td><td>Technical words get a technical answer, and the trend opens on "Real change?" with NAEP's significance marks. Because the question names standard errors, the Simulations tool opens too, on "Sample size." The tools offer more Try buttons.</td></tr>
+      <tr><td class="q" data-q="What about reading?"></td><td><span class="lv s">Standard</span></td><td>On its own this short question would read as guided. After the three before it, the app holds a middle level and opens the trend beside achievement levels. The trend's how-to-read line is folded because you have seen the trend twice.</td></tr>
     </tbody>
   </table></div>
   <p class="note">The app blends a question with the two before it, so the fourth question needs all three earlier ones. With only one earlier question, a short follow-up takes the level of its own wording.</p>
@@ -84,39 +84,39 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--grid);paddin
 
 <section>
   <h2><span class="num">2</span>Misreadings get a card</h2>
-  <p>Each question carries a common misreading of NAEP results. The app catches it, sets the guided level, and puts a short card beside the tool that shows the issue.</p>
+  <p>Each question carries a common misreading of NAEP results. The app catches it, sets the guided level, opens the tool that shows the issue (one for each thing the question takes for granted), and adds a short card.</p>
   <div class="tbl"><table>
     <thead><tr><th>Ask</th><th>The misreading</th><th>Card</th><th>Tool to point at</th></tr></thead>
     <tbody>
-      <tr><td class="q" data-q="Why does Massachusetts score higher than Mississippi in 4th grade reading?"></td><td>Three at once: assumes a cause, treats the ranking as exact, ignores who was tested</td><td>What NAEP can't tell you · Rankings are uncertain · Who is tested shapes the average</td><td>Comparison <span class="ver">(Difference)</span>, Uncertainty <span class="ver">(Rank ranges)</span>, Who was tested <span class="ver">(Within groups)</span>. The best single opener.</td></tr>
+      <tr><td class="q" data-q="Why does Massachusetts score higher than Mississippi in 4th grade reading?"></td><td>Three at once: assumes a cause, treats the ranking as exact, ignores who was tested</td><td>What NAEP can't tell you · Rankings are uncertain · Who is tested shapes the average</td><td>Uncertainty <span class="ver">(Rank ranges)</span> and Who was tested <span class="ver">(Within groups)</span>, one tool for each idea, with all three cards on the answer. The best single opener.</td></tr>
       <tr><td class="q" data-q="Only 30% of 8th graders are proficient in reading, so 70% are below grade level, right?"></td><td>Treats Proficient as grade level</td><td>Basic, Proficient, Advanced</td><td>Achievement levels <span class="ver">(Where the bars sit)</span></td></tr>
       <tr><td class="q" data-q="Did the pandemic cause reading scores to drop?"></td><td>Assumes a cause</td><td>What NAEP can't tell you · The 2022 assessment</td><td>Who was tested</td></tr>
       <tr><td class="q" data-q="Which states score highest in 4th grade reading?"></td><td>Treats rankings as exact</td><td>Rankings are uncertain</td><td>Uncertainty <span class="ver">(Rank ranges)</span>, opened first</td></tr>
-      <tr><td class="q" data-q="Florida's 4th grade reading went up 1 point, so Florida is improving."></td><td>Treats a small difference as real</td><td>Statistically significant?</td><td>Trend <span class="ver">(Side by side)</span>, All states <span class="ver">(Change)</span></td></tr>
-      <tr><td class="q" data-q="Proficiency went from 20% to 25%, so is that a 5 percent increase?"></td><td>Confuses percent with percentage points</td><td>Percent above a cut point</td><td>Trend, All states <span class="ver">(Change)</span></td></tr>
+      <tr><td class="q" data-q="Florida's 4th grade reading went up 1 point, so Florida is improving."></td><td>Treats a small difference as real</td><td>Statistically significant?</td><td>Trend <span class="ver">(Side by side)</span></td></tr>
+      <tr><td class="q" data-q="Proficiency went from 20% to 25%, so is that a 5 percent increase?"></td><td>Confuses percent with percentage points</td><td>Percent above a cut point</td><td>Trend</td></tr>
       <tr><td class="q" data-q="The Black-White gap in Georgia narrowed, so Black students must be doing better."></td><td>Celebrates a narrower gap without asking which group moved</td><td>Which group moved?</td><td>Gap over time</td></tr>
-      <tr><td class="q" data-q="Massachusetts is number one in reading, so it's the best state for schools."></td><td>Credits a place without asking who is tested</td><td>Who is tested shapes the average</td><td>Who was tested <span class="ver">(Within groups)</span></td></tr>
+      <tr><td class="q" data-q="Massachusetts is number one in reading, so it's the best state for schools."></td><td>Credits a place without asking who is tested</td><td>Rankings are uncertain · Who is tested shapes the average</td><td>Uncertainty <span class="ver">(Rank ranges)</span>, Who was tested</td></tr>
       <tr><td class="q" data-q="Are Texas students better at math than reading?"></td><td>Compares across subjects</td><td>Don't compare across subjects</td><td>Achievement levels</td></tr>
       <tr><td class="q" data-q="Did the 4th graders tested in 2019 improve by the time they were in 8th grade in 2023?"></td><td>Assumes the same students are followed</td><td>Different students each time</td><td>Trend</td></tr>
       <tr><td class="q" data-q="8th graders score about 40 points higher than 4th graders, so is that four years of learning?"></td><td>Reads grade differences as years of learning</td><td>Grade results aren't years of learning</td><td>Trend</td></tr>
-      <tr><td class="q" data-q="Texas says most students passed STAAR, so why are NAEP results lower?"></td><td>Equates NAEP with a state test</td><td>NAEP isn't your state test</td><td>Achievement levels, Who was tested</td></tr>
+      <tr><td class="q" data-q="Texas says most students passed STAAR, so why are NAEP results lower?"></td><td>Equates NAEP with a state test</td><td>NAEP isn't your state test</td><td>Who was tested, beside achievement levels</td></tr>
     </tbody>
   </table></div>
 </section>
 
 <section>
   <h2><span class="num">3</span>A question for every tool</h2>
-  <p>Each question opens the tool on its own, at the level shown. Every answer also starts with the answer in words and a key figure, and ends with "Tools to try" and "Next steps."</p>
+  <p>Each question opens the tool on its own, at the level shown. Every answer also starts with the answer in words and a key figure, and ends with "Tools to try" and "Next steps." How many tools open depends on the question, not the level: one for each thing it asks about or takes for granted, with the model choosing the best tool for each.</p>
   <div class="tbl"><table>
     <thead><tr><th>Tool</th><th>Ask</th><th>Opens at</th><th>Version</th></tr></thead>
     <tbody>
       <tr><td>Trend over time</td><td class="q" data-q="How has Texas 8th grade math changed since 2003?"></td><td><span class="lv s">Standard</span></td><td>Explore years</td></tr>
-      <tr><td>Comparison</td><td class="q" data-q="Ohio's 4th grade reading average fell 3 points in 2024. Is that a real change or just noise?"></td><td><span class="lv s">Standard</span></td><td>Tested differences, with the trend on "Real change?" and a map of changes</td></tr>
+      <tr><td>Comparison</td><td class="q" data-q="Is Ohio's 4th grade reading score higher than Indiana's?"></td><td><span class="lv s">Standard</span></td><td>Tested differences</td></tr>
       <tr><td>Gap over time</td><td class="q" data-q="How big is the gap between boys and girls in 8th grade reading nationally?"></td><td><span class="lv s">Standard</span></td><td>Gap over time, with the key figure on "How big is it?"</td></tr>
       <tr><td>Score distribution</td><td class="q" data-q="Did low-performing 4th grade readers fall further behind than high performers since 2019?"></td><td><span class="lv s">Standard</span></td><td>Change by level</td></tr>
       <tr><td>Score distribution</td><td class="q" data-q="How did students at the 10th and 90th percentiles change in 8th grade math since 2013?"></td><td><span class="lv a">Advanced</span></td><td>Spread, with the percentile table</td></tr>
       <tr><td>All states (map)</td><td class="q" data-q="How do Texas, California and Florida compare in 8th grade math?"></td><td><span class="lv s">Standard</span></td><td>Against the nation</td></tr>
-      <tr><td>Urban districts</td><td class="q" data-q="How does Los Angeles compare with the large-city average in 8th grade reading?"></td><td><span class="lv s">Standard</span></td><td>Against large cities</td></tr>
+      <tr><td>Urban districts</td><td class="q" data-q="How does Los Angeles compare with the large-city average in 8th grade reading?"></td><td><span class="lv s">Standard</span></td><td>Against large cities, beside the trend and achievement levels</td></tr>
       <tr><td>Uncertainty</td><td class="q" data-q="Is Massachusetts really the top state in 4th grade reading, or could others be tied?"></td><td><span class="lv s">Standard</span></td><td>Rank ranges</td></tr>
       <tr><td>Who was tested</td><td class="q" data-q="Why does Massachusetts score higher than Mississippi in 4th grade reading?"></td><td><span class="lv g">Guided</span></td><td>Within groups</td></tr>
       <tr><td>Achievement levels</td><td class="q" data-q="What share of 8th graders are proficient in reading?"></td><td><span class="lv s">Standard</span></td><td>At or above Proficient</td></tr>
@@ -136,8 +136,8 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--grid);paddin
     <thead><tr><th>Ask</th><th><span class="lv g">Guided</span></th><th><span class="lv s">Standard</span></th><th><span class="lv a">Advanced</span></th></tr></thead>
     <tbody>
       <tr><td class="q" data-q="Has the Black-White gap in 8th grade math in Georgia narrowed since 2003?"></td><td>Gap over time with a how-to-read line and the verdict in plain words</td><td>A headline with NAEP's verdict on the change</td><td>A shaded margin of error around each year's gap, the gap ± its margin in the headline, and a note on how the margins combine</td></tr>
-      <tr><td class="q" data-q="What share of 8th graders are proficient in reading?"></td><td>"About 3 in 10…" in plain words, with a how-to-read line</td><td>Bars with the Proficient share large</td><td>A table of where the Basic and Proficient cut scores fall among students; the Simulations tool joins the page</td></tr>
-      <tr><td class="q" data-q="How do Texas, California and Florida compare in 8th grade math?"></td><td>The map with a how-to-read line</td><td>States shaded by NAEP's test against the nation</td><td>The range of margins, how far apart two states must be before a difference is likely real, and ± on hover; the uncertainty and Simulations tools join the page</td></tr>
+      <tr><td class="q" data-q="What share of 8th graders are proficient in reading?"></td><td>"About 3 in 10…" in plain words, with a how-to-read line</td><td>Bars with the Proficient share large</td><td>A table of where the Basic and Proficient cut scores fall among students</td></tr>
+      <tr><td class="q" data-q="How do Texas, California and Florida compare in 8th grade math?"></td><td>The map with a how-to-read line</td><td>States shaded by NAEP's test against the nation</td><td>The range of margins, how far apart two states must be before a difference is likely real, and ± on hover</td></tr>
     </tbody>
   </table></div>
   <p class="note">Across every question, the answer turns technical at Advanced, and the trend, comparison and key figure offer more Try buttons (2, then 3, then 5). Avoid the trend, comparison, key figure, data table, urban districts against large cities, rank ranges, the score distribution over time, and who was tested for this part: at Standard and Advanced their charts look the same.</p>
@@ -164,7 +164,7 @@ footer{font-size:13px;color:var(--muted);border-top:1px solid var(--grid);paddin
   </div>
 </section>
 
-<footer>Checked on 9 December 2026 with the standard setup (./start.sh on a Mac with Apple silicon). On other computers the app runs a different build of the same model, so a few results may differ.</footer>
+<footer>Checked on 10 December 2026 with the standard setup (./start.sh on a Mac with Apple silicon). On other computers the app runs a different build of the same model, so a few results may differ.</footer>
 </div>
 
 <script>

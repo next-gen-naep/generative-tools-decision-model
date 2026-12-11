@@ -28,7 +28,7 @@ import decide  # noqa: E402
 WEB = pathlib.Path(__file__).resolve().parent.parent / "web"
 # the explainer pages linked from the footer, served read-only at /docs/ (with the gallery's screenshots)
 DOCS = pathlib.Path(__file__).resolve().parent.parent / "docs"
-DOC_PAGES = {"architecture.html", "tool-gallery.html", "design-table.html", "how-it-works.html"}
+DOC_PAGES = {"architecture.html", "tool-gallery.html", "design-table.html", "how-it-works.html", "demo-guide.html"}
 PORT = int(os.environ.get("PORT", "8765"))
 HOST = os.environ.get("HOST", "127.0.0.1")  # 0.0.0.0 lets other computers reach the app; the models stay on 127.0.0.1
 LOG = pathlib.Path(os.environ.get("NAEP_LOG_DIR") or pathlib.Path(__file__).resolve().parent.parent / ".logs") / "sessions.jsonl"

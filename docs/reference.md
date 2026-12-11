@@ -452,6 +452,24 @@ The level sets the **support level**:
 | Standard (levels 4–5) | plain | model's choice | threshold 0.6, up to 4 | offered as chips |
 | Advanced (level 6) | technical | rigorous, significance | fewer (0.75, up to 3) | shown |
 
+The support level never sets how many tools open; the question does (`_order` and `NEEDS` in server/compose.py).
+Beside the answer, the key figure, Next steps, Methods and Tools to try, the design table's tools open first: each
+row the question invites or asks for (a misreading it takes for granted among them), and the trend or achievement
+levels when their row is called. Then each other need Von reads in the question (change over time, comparing places,
+a ranking, comparing groups, achievement levels, low and high scorers, who was tested) gets one tool, the one the
+decision model scores highest for that need, unless a tool already open meets it (rank ranges meet both comparing
+places and a ranking). A second view of the same numbers is offered instead (Ainsworth 2006). The data table opens
+when the question asks for a table or each year's numbers, and a tool whose subject the question names outright ("is
+that a fair comparison?", "how much does sample size matter?") opens when the model also scores it high. A question
+that needs nothing in particular gets the model's strongest tool, a chart before the table. Everything else the model
+found relevant is offered under "Add a view", and a tool the person opens or pins is always shown. A caution card
+whose tool isn't shown goes on the answer.
+
+On the 362 labeled questions (the eval sets plus the battery), this opens 1.6 tools per question, against 2.75 when
+every tool the model scored above 0.5 opened. It shows the tool for an invited misreading on 109 of 114 questions,
+as before; a fixed limit of one, two and three tools by level showed it on 76. Questions raters say invite no
+misreading get an uninvited misreading tool 0.30 times per question, against 0.49 before.
+
 Each detected misconception always adds its card ("NAEP reports groups, not
 schools", "Rankings are uncertain", "Different students each time", "NAEP isn't your
 state test", "Who is tested shapes the average"…). A question that treats rankings as

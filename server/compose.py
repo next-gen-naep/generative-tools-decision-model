@@ -1790,15 +1790,15 @@ def compose(prompt, force_tiles=(), engine=None, overrides=None, history=None, s
                 scores[tool]["p"] = max(min(scores[tool]["p"], ENABLE - 0.05), OFFER + 0.15)
                 scores[tool]["rules"].append(f"offered, not shown ({kind}): {', '.join(why)}")
         # the question names a version's subject outright ("is that a fair comparison?", "how many students are
-        # tested?"): its tool is offered (an "Add a view" chip) and opens on that version. Offered, not shown: on the
-        # blind sets, showing it added uninvited tools to plain questions about NAEP's methods
+        # tested?"): its tool opens on that version if the model also scores it high enough, else it is offered (an
+        # "Add a view" chip). Words alone don't open it: on the blind sets, that added uninvited tools to plain
+        # questions about NAEP's methods
         for tool, pat, why in (("who", _FAIR, "asks whether the places test comparable students"),
                                ("simulate", _SAMPLE, "asks about samples or the margin of error")):
             if tool in scores and _eligible(tool, q)[0] and pat.search(q.get("prompt", "")) and not q.get("typo_heavy") \
                     and _rule_preset(tool, q):
-                if scores[tool]["p"] < OFFER + 0.15:
-                    scores[tool]["p"] = OFFER + 0.15
-                    scores[tool]["rules"].append(f"offered, not shown (question words): {why}")
+                scores[tool]["p"] = max(scores[tool]["p"], OFFER + 0.15)
+                scores[tool]["rules"].append(f"question words: {why}")
         if design.get("band_on"):
             q["band_on"] = True
         if design.get("rank_preset") and "uncertainty" in scores:
@@ -1937,7 +1937,10 @@ def compose(prompt, force_tiles=(), engine=None, overrides=None, history=None, s
     attach = {}
     for sid in chosen_supports:
         prefs = data_attach.get(sid, []) if sup[sid].get("data") else []
-        target = next((t for t in prefs + C.SUPPORTS[sid]["attach"] if t in order and t != "supports"), "supports")
+        # a card whose tool isn't shown goes on the answer rather than opening a tile of its own (a definition
+        # question keeps its cards tile)
+        target = next((t for t in prefs + C.SUPPORTS[sid]["attach"] if t in order and t != "supports"),
+                      "supports" if q["intent"] == "definition" else "answer")
         attach.setdefault(target, []).append(sid)
     if "supports" in order and not attach.get("supports"):
         order.remove("supports")
@@ -1995,9 +1998,9 @@ def compose(prompt, force_tiles=(), engine=None, overrides=None, history=None, s
         if main:
             main["worry"] = LR.LIMIT
     layout = _layout_slots(tiles, q) if arm == "new" else _layout(tiles, q, scores)
-    # offered: tools a reading or the model thought possibly relevant, and tools that qualified to be shown but did not
-    # fit under the cap (before, those vanished: neither shown nor offered)
-    available = [{"id": t, "title": C.TILES[t]["title"], "p": s["p"], "rules": s["rules"] + ([] if s["p"] < ENABLE else ["offered: the screen was full"])}
+    # offered: tools a reading or the model thought possibly relevant, including ones the model scored high that the
+    # question did not call for (before, those vanished: neither shown nor offered)
+    available = [{"id": t, "title": C.TILES[t]["title"], "p": s["p"], "rules": s["rules"] + ([] if s["p"] < ENABLE else ["offered: the question did not call for it"])}
                  for t, s in scores.items() if s["p"] >= OFFER and t not in order and t != "supports"]
     s_ = C.SUBJECTS[q["subject"]]
 
@@ -2368,26 +2371,86 @@ def _brief(a):
     return out
 
 
+_ASKS_TABLE = re.compile(r"\b(table|list|each year|year by year|all the (numbers|scores)|the numbers)\b", re.I)
+
+
+# What a question needs, from Von's reading of it (q["features"]), and the tools that can meet each need. The design
+# table's tools come first; a need none of them meets gets the decision model's best-scoring tool for it. One tool per
+# need: a second view of the same numbers is offered instead (docs/research/how-many-tools.md; Ainsworth 2006).
+NEEDS = (
+    ("time", "asks about change over time", lambda f: "change" in f.get("intent", []) or "change" in f.get("time", []) or "past" in f.get("target", []),
+     ("trend",)),
+    ("places", "compares places", lambda f: "compare_places" in f.get("intent", []) or {"place", "nation"} & set(f.get("target", [])),
+     ("compare", "map", "districts")),
+    ("ranking", "asks about rankings", lambda f: "rank" in f.get("intent", []) or "yes" in f.get("rank", []),
+     ("uncertainty", "map", "districts")),
+    ("groups", "compares groups of students", lambda f: "compare_groups" in f.get("intent", []) or "group" in f.get("target", []),
+     ("gap", "compare", "who")),
+    ("levels", "asks about achievement levels", lambda f: "levels" in f.get("measure", []) or "cut" in f.get("target", []),
+     ("levels",)),
+    ("spread", "asks about low and high scorers", lambda f: "spread" in f.get("measure", []), ("distribution",)),
+    ("who", "asks who was tested", lambda f: "who" in f.get("measure", []), ("who",)),
+)
+
+
+def _covers(t, q):
+    """The needs a shown tool already meets. Rank ranges show places side by side, so they meet both."""
+    rank_view = t == "uncertainty" and (q.get("force_preset") or {}).get("uncertainty") == "ranks"
+    return {n for n, _, _, tools in NEEDS if t in tools} | ({"places", "ranking"} if rank_view else set())
+
+
 def _order(q, enabled, scores):
+    """The answer and key figure, then the tools, then Next steps, Methods and Tools to try. The question sets how many
+    tools open: the design table's tools for the misreadings and patterns it calls for, then one tool for each other
+    thing Von reads it as needing (comparing places, a ranking, change over time...), the one the decision model scores
+    highest for that need. Plus a table it asks for, a tool whose subject it names outright, and any tool the person
+    opened or pinned. A question that needs nothing in particular gets the model's strongest tool. The rest are offered
+    under "Add a view" (Mayer, coherence: extra material lowers learning; Aleven 2003: learners rarely open help they
+    didn't ask for)."""
     if q.get("arm") == "new":  # the design table's tools come first (server/design.py); the strongest is the hero
-        head = ["answer", "keystat"] + [t for t in (q.get("dyn_tools") or []) if t in enabled]
-        tail = [t for t in ("grow", "methods", "followups") if t in enabled]
-        middle = sorted([t for t in enabled if t not in head + tail], key=lambda t: -scores[t]["p"])
-        return head + middle[:max(0, MAX_TILES + 1 - len(head) - len(tail))] + tail
-    hero = {"trend": "trend", "compare": "compare", "groups": "compare", "rank": "map", "definition": "supports"}.get(q["intent"])
-    if "gap" in enabled and re.search(r"\bgaps?\b|narrow|widen", q.get("prompt", ""), re.I):
-        hero = "gap"
-    elif "districts" in enabled and _DISTRICT_WORDS.search(q.get("prompt", "")) and q["focus"] not in C.DISTRICTS:
-        hero = "districts"
-    elif "distribution" in enabled and scores["distribution"]["p"] >= 0.6:
-        hero = "distribution"
+        lead = [t for t in (q.get("dyn_tools") or []) if t in enabled]
+    else:
+        hero = {"trend": "trend", "compare": "compare", "groups": "compare", "rank": "map", "definition": "supports"}.get(q["intent"])
+        if "gap" in enabled and re.search(r"\bgaps?\b|narrow|widen", q.get("prompt", ""), re.I):
+            hero = "gap"
+        elif "districts" in enabled and _DISTRICT_WORDS.search(q.get("prompt", "")) and q["focus"] not in C.DISTRICTS:
+            hero = "districts"
+        elif "distribution" in enabled and scores["distribution"]["p"] >= 0.6:
+            hero = "distribution"
+        lead = [hero] if hero in enabled and hero != "supports" else []
     head = ["answer", "keystat"]
-    if hero in enabled:
-        head.append(hero)
     tail = [t for t in ("grow", "methods", "followups") if t in enabled]
-    middle = sorted([t for t in enabled if t not in head + tail], key=lambda t: -scores[t]["p"])
-    cap = MAX_TILES + (1 if q.get("arm") == "new" else 0)  # one more slot for the dynamic tools in new sessions
-    return head + middle[:max(0, cap - len(head) - len(tail))] + tail
+    fixed = head + tail + ["supports"]
+    # every chart folds its own numbers under "Show the numbers", so the data table opens only when the question asks
+    # for a table or each year's numbers
+    asked = ["table"] if "table" in enabled and _ASKS_TABLE.search(q.get("prompt", "")) else []
+    # a tool whose subject the question names outright ("is that a fair comparison?", "how much does sample size
+    # matter?") opens when the model also scores it high enough; otherwise it stays an offer
+    named = [t for t in enabled if any(r.startswith("question words:") for r in scores[t]["rules"])]
+    called = list(dict.fromkeys(lead + asked + named))
+    # each other need Von reads in the question: the model's best tool for it (it was fetched if offered)
+    usable = lambda t: t in scores and scores[t]["p"] >= OFFER and t not in fixed and _eligible(t, q)[0]
+    met = set().union(*[_covers(t, q) for t in called]) if called else set()
+    for need, why, asks, tools in NEEDS if q.get("arm") == "new" else ():
+        if need in met or not asks(q.get("features") or {}):
+            continue
+        best = max([t for t in tools if usable(t)], key=lambda t: scores[t]["p"], default=None)
+        if best:
+            called.append(best)
+            met |= _covers(best, q)
+            if best not in enabled:
+                scores[best]["p"] = max(scores[best]["p"], ENABLE)
+            scores[best]["rules"].append(f"the question {why}: the model's best tool for that")
+    called = list(dict.fromkeys(called))
+    if not called:  # nothing called for in particular: the model's strongest tool (fetched if offered), a chart first
+        rest = sorted([t for t in scores if usable(t)],
+                      key=lambda t: (not any(r.startswith("question words:") for r in scores[t]["rules"]),
+                                     t == "table", -scores[t]["p"]))
+        called = rest[:1]
+    mine = [t for t in enabled if "added by you" in scores[t]["rules"] and t not in fixed]
+    tools = list(dict.fromkeys(called + mine))[:MAX_TILES + 1 - len(head) - len(tail)]
+    # the cards tile isn't a tool: it stays only if cards end up on it (a definition question)
+    return head + tools + (["supports"] if "supports" in enabled else []) + tail
 
 
 # --------------------------------------------------------------------------- tile builders
@@ -2415,7 +2478,7 @@ _SIZE = re.compile(r"\bhow (big|large|much does|meaningful|important)\b|\b(a lot
                    r"\bis (that|this|it) (a lot|much|big|small|large|meaningful)\b|\bdoes (it|that|this) matter\b|\b(large|small|big) (drop|decline|gain|change|increase)\b", re.I)
 _SAMPLE = re.compile(r"\bsampl(e|es|ed|ing)\b(?! (questions?|items?|tests?|problems?)\b)|\bhow many (students|kids|children)\b|\bmargins? of error\b|\bstandard errors?\b|"
                      r"\b(only|just) (tests?|tested) (a few|some)\b", re.I)
-_FAIR = re.compile(r"\blike (with|for) like\b|\bapples\b|\bfair(ly)? compar\w*|\bsame (kinds? of )?students\b|\bdemograph\w*|"
+_FAIR = re.compile(r"\blike (with|for) like\b|\bapples\b|\bfair(ly)?( to)? compar\w*|\bsame (kinds? of )?students\b|\bdemograph\w*|"
                    r"\b(account|accounting|control|controlling|adjust|adjusting)( for)?\b.{0,30}\b(poverty|income|race|demograph\w*|students|differences)\b|"
                    r"\bricher|\bwealthi\w*|\bpoorer\b|\bdifferent (kinds of )?students\b|"
                    r"\b(students|populations?|families|kids|children)\b.{0,25}\b(differ|are (so |very )?different)\b|"
