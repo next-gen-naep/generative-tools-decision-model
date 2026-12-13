@@ -29,12 +29,12 @@ KIND = {
 }
 # Each setting the design table can switch on: what it changes, when, and the source behind it (server/design.py).
 SETTINGS = {
-    "band_on": ("Opens the trend with the chance band drawn", "the question is about change or claims one", "Hullman et al. 2015"),
+    "band_on": ("Opens the trend with each year's margin of error drawn", "the question is about change or claims one", "Hullman et al. 2015"),
     "baseline_band": ("Draws a band around the base year; a later score inside it is not a measurable change",
                       "the question is about change", "docs/research/uncertainty-by-question.md"),
     "hops": ("Plays animated plausible outcomes", "the question asks whether a result is real, or claims a change",
              "Hullman et al. 2015; Kale et al. 2019"),
-    "rank_preset": ("Opens the uncertainty tool on the range of ranks each place could hold",
+    "rank_preset": ("Opens Uncertainty on the range of ranks each place could hold",
                     "the question asks for a ranking or names a place as best", "NCES's caution on rankings"),
     "split": ("Suggests splitting the result by student group", "the question says every student or group moved alike",
               "NCES's caution on averages"),

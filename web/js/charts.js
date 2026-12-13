@@ -11,6 +11,8 @@ export function el(tag, attrs = {}, parent) {
   return n;
 }
 
+// a signed number with a true minus sign: +2.4, −0.2, 0.0
+export function sgn(v, dp = 1) { const r = Number(v.toFixed(dp)); return `${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r).toFixed(dp)}`; }
 export function fmt(v, unit, precise = false) {
   if (v === null || v === undefined) return '‡';
   return unit === '%' ? `${Math.round(v)}%` : precise ? v.toFixed(1) : String(Math.round(v));
@@ -92,8 +94,12 @@ export function lineChart(host, opts) {
   const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': opts.aria || 'Line chart' }, host);
 
   const taken = [];   // boxes of labels already placed, so later labels keep clear of them
+  const rules = [];   // horizontal lines a label shouldn't sit on: [x0, x1, y, weight] (gridlines weigh little, dashed lines more)
   if (opts.covid && years.includes(2019) && years.includes(2022)) {
-    el('rect', { x: x(2019), y: M.t, width: x(2022) - x(2019), height: H - M.t - M.b, fill: 'var(--covid)' }, svg);
+    // hatched, so the COVID period doesn't look like the grey "no measurable change" box
+    const defs = el('defs', {}, svg), pat = el('pattern', { id: `covid-${Math.random().toString(36).slice(2, 8)}`, width: 6, height: 6, patternUnits: 'userSpaceOnUse', patternTransform: 'rotate(45)' }, defs);
+    el('line', { x1: 0, x2: 0, y1: 0, y2: 6, stroke: 'var(--axis)', 'stroke-width': 1.5, opacity: 0.5 }, pat);
+    el('rect', { x: x(2019), y: M.t, width: x(2022) - x(2019), height: H - M.t - M.b, fill: `url(#${pat.id})` }, svg);
     const t = el('text', { x: (x(2019) + x(2022)) / 2, y: M.t + 11, 'text-anchor': 'middle' }, svg);
     t.textContent = 'COVID-19 disruption';
     taken.push(textBox((x(2019) + x(2022)) / 2, M.t + 11, 'middle', t.textContent));
@@ -101,6 +107,7 @@ export function lineChart(host, opts) {
   if (!glance || opts.zero) {
     for (let v = lo; v <= hi + 1e-9; v += glance ? Math.max(step, (hi - lo) / 2) : step) {
       el('line', { x1: M.l, x2: W - M.r, y1: yS(v), y2: yS(v), stroke: 'var(--grid)', 'stroke-width': 1 }, svg);
+      rules.push([M.l, W - M.r, yS(v), 2]);
       const t = el('text', { x: M.l - 6, y: yS(v) + 4, 'text-anchor': 'end' }, svg);
       t.textContent = opts.unit === '%' ? `${v}%` : v;
     }
@@ -110,17 +117,17 @@ export function lineChart(host, opts) {
     const up = bandPts.map((p) => `${x(p.year)},${yS(p.value + 1.96 * p.se)}`);
     const dn = bandPts.slice().reverse().map((p) => `${x(p.year)},${yS(p.value - 1.96 * p.se)}`);
     el('polygon', { points: up.concat(dn).join(' '), fill: bandSeries.color, 'fill-opacity': 0.14, stroke: 'none' }, svg);
-    const tb = el('text', { x: x(bandPts.at(-1).year) - 4, y: yS(bandPts.at(-1).value - 1.96 * bandPts.at(-1).se) + 12, 'text-anchor': 'end', 'font-size': 12 }, svg);
-    tb.textContent = 'margin of error (95%)';
+    const tb = el('text', { x: x(bandPts.at(-1).year) - 4, y: yS(bandPts.at(-1).value - 1.96 * bandPts.at(-1).se) + 12, 'text-anchor': 'end', 'font-size': 12, class: 'halo' }, svg);
+    tb.textContent = 'margin of error';
   }
   let bandLabel = null;
   if (base && years.includes(base.from)) {
     const x0 = x(base.from), x1 = x(Math.max(...years.filter((y) => y >= base.from)));
     const y0 = yS(base.value + base.margin), y1 = yS(base.value - base.margin);
     el('rect', { x: x0, y: y0, width: Math.max(1, x1 - x0), height: Math.max(1, y1 - y0), fill: 'var(--ink)', 'fill-opacity': 0.06 }, svg);
-    for (const yy of [y0, y1]) el('line', { x1: x0, x2: x1, y1: yy, y2: yy, stroke: 'var(--ink-2)', 'stroke-width': 1, 'stroke-dasharray': '3 3' }, svg);
+    for (const yy of [y0, y1]) { el('line', { x1: x0, x2: x1, y1: yy, y2: yy, stroke: 'var(--ink-2)', 'stroke-width': 1, 'stroke-dasharray': '3 3' }, svg); rules.push([x0, x1, yy, 6]); }
     // its label is placed after the lines, where it crosses none of them
-    bandLabel = { x0, x1, y0, y1, text: `within chance of ${base.from}` };
+    bandLabel = { x0, x1, y0, y1, text: `no measurable change from ${base.from}` };
   }
   const tickYears = glance ? [years[0], years.at(-1)] : years.filter((y, i) => years.length <= 7 || i % 2 === 0 || i === years.length - 1);
   for (const yr of tickYears) {
@@ -157,8 +164,10 @@ export function lineChart(host, opts) {
           if (p.latest_vs === 'ns') { fill = 'var(--surface)'; stroke = color; r = 4; }
           else if (p.latest_vs === 'higher' || p.latest_vs === 'lower') { r = 4.5; }
         }
-        if (showSig && isLatest) r = 5;
+        if (showSig && isLatest) r = 4.5;
         el('circle', { cx: x(p.year), cy: yS(p.value), r, fill, stroke, 'stroke-width': 2 }, svg);
+        // the year every other dot is tested against gets a ring, so it doesn't read as "different from itself"
+        if (showSig && isLatest) el('circle', { cx: x(p.year), cy: yS(p.value), r: 8, fill: 'none', stroke: color, 'stroke-width': 1.5 }, svg);
       }
     }
     // opts.values: each value written on its mark (readers who ask for a value)
@@ -193,7 +202,8 @@ export function lineChart(host, opts) {
   const inPlot = (b) => b.x0 >= 0 && b.x1 <= W && b.y0 >= M.t - 2 && b.y1 <= H - M.b + 2;
   const place = (cands, text, strong) => {
     const scored = cands.map((c, i) => { const b = textBox(c.x, c.y, c.anchor, text, strong);
-      return { c, b, bad: (inPlot(b) ? 0 : 50) + hits(b, lines) + 5 * taken.filter((o) => overlap(b, o)).length + i * 0.01 }; });
+      const ruled = rules.reduce((n, [a, z, ry, wt]) => n + (ry > b.y0 + 1 && ry < b.y1 - 1 && a < b.x1 && z > b.x0 ? wt : 0), 0);
+      return { c, b, bad: (inPlot(b) ? 0 : 50) + hits(b, lines) + ruled + 5 * taken.filter((o) => overlap(b, o)).length + i * 0.01 }; });
     const best = scored.sort((a, b) => a.bad - b.bad)[0];
     taken.push(best.b);
     return best.c;
@@ -201,6 +211,7 @@ export function lineChart(host, opts) {
   if (opts.diff) {
     const { y0, v0, y1, v1 } = opts.diff, xa = x(y0), xb = x(y1), ya = yS(v0), yb = yS(v1);
     el('line', { x1: xa, x2: xb, y1: ya, y2: ya, stroke: 'var(--ink-2)', 'stroke-width': 1, 'stroke-dasharray': '3 3' }, svg);
+    rules.push([xa, xb, ya, 6]);
     el('line', { x1: xb - 6, x2: xb - 6, y1: ya, y2: yb, stroke: 'var(--ink)', 'stroke-width': 1.5 }, svg);
     const d = v1 - v0, text = `${d >= 0 ? '+' : '−'}${fmt(Math.abs(d), opts.unit)} since ${y0}`;
     const top = Math.min(ya, yb), bot = Math.max(ya, yb), mid = (ya + yb) / 2 + 4;
@@ -218,6 +229,7 @@ export function lineChart(host, opts) {
       { x: x0 + 4, y: y0 - 4, anchor: 'start' }, { x: x0 + 4, y: y1 + 13, anchor: 'start' },
       { x: (x0 + x1) / 2, y: y0 - 4, anchor: 'middle' }, { x: (x0 + x1) / 2, y: y1 + 13, anchor: 'middle' },
       { x: x1 - 4, y: y0 - 4, anchor: 'end' }, { x: x1 - 4, y: y1 + 13, anchor: 'end' },
+      ...(y1 - y0 > 16 ? [{ x: x0 + 4, y: (y0 + y1) / 2 + 4, anchor: 'start' }, { x: (x0 + x1) / 2, y: (y0 + y1) / 2 + 4, anchor: 'middle' }] : []),
     ], text, false);
     const t = el('text', { x: c.x, y: c.y, 'text-anchor': c.anchor, 'font-size': 12, fill: 'var(--ink-2)', class: 'halo' }, svg);
     t.textContent = text;
@@ -259,7 +271,7 @@ export const TILE_GRID = {
 const SEQ = ['--seq-100', '--seq-200', '--seq-300', '--seq-400', '--seq-500', '--seq-600', '--seq-700'];
 
 const DIV = ['--div-neg', '--div-neg-2', '--div-mid', '--div-pos-2', '--div-pos'];
-const SIG_WORD = { higher: 'significantly higher than', lower: 'significantly lower than', ns: 'not significantly different from' };
+const SIG_WORD = { higher: 'measurably higher than', lower: 'measurably lower than', ns: 'not measurably different from' };
 
 // near-black or white text, whichever has more contrast on this background (the shades swap lightness in dark mode)
 export function inkOn(bg, fallback) {
@@ -319,7 +331,7 @@ export function stateMap(host, { states, national, unit, mode, highlight, ref_ye
     }
     if (s) {
       const rank = ranked.indexOf(code) + 1;
-      const verdict = tested ? (mode === 'change' ? (tested.sig === 'ns' ? `no significant change since ${ref_year}` : `significantly ${tested.sig === 'higher' ? 'up' : 'down'} since ${ref_year}`)
+      const verdict = tested ? (mode === 'change' ? (tested.sig === 'ns' ? `no measurable change since ${ref_year}` : `measurably ${tested.sig === 'higher' ? 'up' : 'down'} since ${ref_year}`)
         : `${SIG_WORD[tested.sig]} ${mode === 'vs_state' ? focus_label : 'the nation'}`) : '';
       cell.setAttribute('aria-label', `${s.label}, ${s.value === null ? 'no result' : fmt(s.value, unit, true)}${rank ? `, rank ${rank} of ${ranked.length}` : ''}${verdict ? `, ${verdict}` : ''}${onPick ? '. Press Enter to add it to the comparison' : ''}`);
     } else cell.setAttribute('aria-hidden', 'true');
@@ -329,10 +341,10 @@ export function stateMap(host, { states, national, unit, mode, highlight, ref_ye
       const diff = s.value !== null && national !== null ? s.value - national : null;
       const chg = s.ref_value != null && s.value !== null ? s.value - s.ref_value : null;
       showTip(`<b>${s.label}</b><div class="tt-row"><span>Result</span><span>${fmt(s.value, unit, true)}${s.se ? ` ± ${(1.96 * s.se).toFixed(1)}` : ''}</span></div>` +
-        (chg !== null ? `<div class="tt-row"><span>Change since ${ref_year}</span><span>${chg >= 0 ? '+' : ''}${chg.toFixed(1)}</span></div>` : '') +
+        (chg !== null ? `<div class="tt-row"><span>Change since ${ref_year}</span><span>${sgn(chg, 1)}</span></div>` : '') +
         (rank ? `<div class="tt-row"><span>Rank</span><span>${rank} of ${ranked.length}</span></div>` : '') +
-        (diff !== null ? `<div class="tt-row"><span>vs national</span><span>${diff >= 0 ? '+' : ''}${diff.toFixed(1)}</span></div>` : '') +
-        (tested ? `<div class="tt-note">NAEP: ${mode === 'change' ? `the change since ${ref_year} is ${tested.sig === 'ns' ? 'not significant' : `significant (${tested.sig === 'higher' ? 'up' : 'down'})`}`
+        (diff !== null ? `<div class="tt-row"><span>vs national</span><span>${sgn(diff, 1)}</span></div>` : '') +
+        (tested ? `<div class="tt-note">NAEP: ${mode === 'change' ? `the change since ${ref_year} is ${tested.sig === 'ns' ? 'not measurable' : `measurable (${tested.sig === 'higher' ? 'up' : 'down'})`}`
           : `${SIG_WORD[tested.sig]} ${mode === 'vs_state' ? focus_label : 'the nation'}`}${tested.src === 'approx' ? ' (estimated from margins of error)' : ''}</div>` : ''),
       e.clientX, e.clientY);
     });
@@ -368,13 +380,14 @@ export function stateMap(host, { states, national, unit, mode, highlight, ref_ye
   const leg = document.createElement('div');
   leg.className = 'map-legend';
   const anyTested = states.some((s) => s.shade?.[mode]);
-  const sw = (v, label) => `<span class="sw" style="background:var(${v})"></span><span>${label}</span>`;
+  // each swatch stays with its words when the legend wraps on a phone
+  const sw = (v, label) => `<span class="lg-item"><span class="sw" style="background:var(${v})"></span><span>${label}</span></span>`;
   if (anyTested && mode === 'vs_state') {
-    leg.innerHTML = `${sw('--div-neg', '▼ Lower than')}${sw('--div-mid', 'Not significantly different from')}${sw('--div-pos', '▲ Higher than')}<span>${focus_label}</span><span style="margin-left:auto">NAEP's test</span>`;
+    leg.innerHTML = `${sw('--div-neg', '▼ Lower than')}${sw('--div-mid', 'Not measurably different from')}${sw('--div-pos', '▲ Higher than')}<span>${focus_label}</span><span style="margin-left:auto">NAEP's test</span>`;
   } else if (anyTested && mode === 'change') {
-    leg.innerHTML = `${sw('--div-neg', '▼ Fell')}${sw('--div-mid', 'No significant change')}${sw('--div-pos', `▲ Rose since ${ref_year}`)}<span style="margin-left:auto">NAEP's test · darker = larger</span>`;
+    leg.innerHTML = `${sw('--div-neg', '▼ Fell')}${sw('--div-mid', 'No measurable change')}${sw('--div-pos', `▲ Rose since ${ref_year}`)}<span style="margin-left:auto">NAEP's test · darker = larger</span>`;
   } else if (anyTested) {
-    leg.innerHTML = `${sw('--div-neg', '▼ Below')}${sw('--div-mid', 'Not significantly different')}${sw('--div-pos', '▲ Above the nation')}<span style="margin-left:auto">NAEP's test · darker = farther</span>`;
+    leg.innerHTML = `${sw('--div-neg', '▼ Below')}${sw('--div-mid', 'Not measurably different')}${sw('--div-pos', '▲ Above the nation')}<span style="margin-left:auto">NAEP's test · darker = farther</span>`;
   } else if (mode === 'change') {
     leg.innerHTML = `<span>Fell</span><span class="ramp" style="background:linear-gradient(90deg,var(--div-neg),var(--div-mid),var(--div-pos))"></span><span>Rose since ${ref_year}</span><span style="margin-left:auto">±${maxChg.toFixed(0)}</span>`;
   } else if (mode === 'vs_national') {
@@ -421,13 +434,14 @@ export function slopeChart(host, { series, unit, from, to, focus }) {
     el('circle', { cx: x1, cy: y(r.b), r: 4.5, fill: c, stroke: 'var(--surface)', 'stroke-width': 2 }, svg);
     const d = r.b - r.a;
     L.push({ y: y(r.a), text: `${truncate(r.s.label, narrow ? 9 : 16)} ${fmt(r.a, unit)}`, focus: f });
-    R.push({ y: y(r.b), text: `${fmt(r.b, unit)} (${d >= 0 ? '+' : ''}${unit === '%' ? Math.round(d) : d.toFixed(0)})`, focus: f });
+    R.push({ y: y(r.b), text: `${fmt(r.b, unit)} (${sgn(d, 0)})`, focus: f });
   }
   place(L, 'l'); place(R, 'r');
 }
 
 // ------------------------------------------------------------------ gap chart
 export function gapChart(host, { points, mode, unit, latest, a, b, colorA, colorB, band = false }) {
+  const GAPC = 'var(--ink-2)';   // the gap is a difference, not a place or group, so it takes no series color
   host.innerHTML = '';
   const W = Math.max(260, host.clientWidth), H = Math.max(130, host.clientHeight || 200);
   const pts = points.filter((p) => p.gap !== null);
@@ -459,7 +473,7 @@ export function gapChart(host, { points, mode, unit, latest, a, b, colorA, color
   const bw = bw0;
   if (showBand && mode === 'line') {   // advanced: each year's margin of error around the gap
     const up = pts.map((p) => `${x(p.year)},${y(p.gap + m(p))}`), dn = pts.map((p) => `${x(p.year)},${y(p.gap - m(p))}`).reverse();
-    el('path', { d: `M${up.join('L')}L${dn.join('L')}Z`, fill: 'var(--series-1)', opacity: 0.14 }, svg);
+    el('path', { d: `M${up.join('L')}L${dn.join('L')}Z`, fill: GAPC, opacity: 0.14 }, svg);
   }
   if (mode === 'bars') {
     // the bar itself says whether that year's gap differs from the latest: solid if it does, outlined if not
@@ -482,16 +496,19 @@ export function gapChart(host, { points, mode, unit, latest, a, b, colorA, color
       if (Math.abs(ya - yb) < 14) { const m = (ya + yb) / 2; ya = m + (ya < yb ? -7 : 7); yb = m + (yb <= ya ? -7 : 7); }
       for (const [v, yy, lab] of [[l.a, ya, a.label], [l.b, yb, b.label]]) {
         const t = el('text', { x: x(l.year) + 10, y: yy + 4, class: 'lbl-ink halo' }, svg);
-        t.textContent = `${fmt(v, unit)} ${truncate(lab, 13)}`;
+        // whole numbers can disagree with the headline gap (287 − 250 = 37 against a gap of 36.1), so keep the decimal
+        const r = Math.round(l.a) - Math.round(l.b) !== Math.round(l.gap);
+        t.textContent = `${fmt(v, unit, r && unit !== '%')} ${truncate(lab, 13)}`;
       }
     }
   } else {
-    el('path', { d: pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.year)},${y(p.gap)}`).join(''), fill: 'none', stroke: 'var(--series-1)', 'stroke-width': 2 }, svg);
+    el('path', { d: pts.map((p, i) => `${i ? 'L' : 'M'}${x(p.year)},${y(p.gap)}`).join(''), fill: 'none', stroke: GAPC, 'stroke-width': 2 }, svg);
   }
   if (mode === 'line') {
     for (const p of pts) {
       const ns = p.latest_vs === 'ns', isL = p.year === latest;
-      el('circle', { cx: x(p.year), cy: y(p.gap), r: isL ? 5 : 4, fill: ns ? 'var(--surface)' : 'var(--series-1)', stroke: ns ? 'var(--series-1)' : 'var(--surface)', 'stroke-width': 2 }, svg);
+      el('circle', { cx: x(p.year), cy: y(p.gap), r: isL ? 4.5 : 4, fill: ns && !isL ? 'var(--surface)' : GAPC, stroke: ns && !isL ? GAPC : 'var(--surface)', 'stroke-width': 2 }, svg);
+      if (isL) el('circle', { cx: x(p.year), cy: y(p.gap), r: 8, fill: 'none', stroke: GAPC, 'stroke-width': 1.5 }, svg);
     }
   }
   const hit = el('rect', { x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b, fill: 'transparent' }, svg);
@@ -500,7 +517,7 @@ export function gapChart(host, { points, mode, unit, latest, a, b, colorA, color
     const px = (e.clientX - bb.left) * (W / bb.width);
     const yr = years.reduce((m, v) => (Math.abs(x(v) - px) < Math.abs(x(m) - px) ? v : m));
     const p = points.find((q) => q.year === yr);
-    const sig = p.latest_vs ? { ns: `not significantly different from the ${latest} gap`, wider: `the ${latest} gap is significantly wider`, narrower: `the ${latest} gap is significantly narrower` }[p.latest_vs] : '';
+    const sig = p.latest_vs ? { ns: `not measurably different from the ${latest} gap`, wider: `the ${latest} gap is measurably wider`, narrower: `the ${latest} gap is measurably narrower` }[p.latest_vs] : '';
     showTip(`<b>${yr}</b><div class="tt-row"><span>${a.label}</span><span>${fmt(p.a, unit, true)}</span></div><div class="tt-row"><span>${b.label}</span><span>${fmt(p.b, unit, true)}</span></div>` +
       `<div class="tt-row"><span>Gap</span><span>${p.gap === null ? '—' : p.gap.toFixed(1)}${band && p.gap_se ? ` ± ${(1.96 * p.gap_se).toFixed(1)}` : ''}</span></div>${sig ? `<div style="opacity:.8">${sig}</div>` : ''}`, e.clientX, e.clientY);
   });
@@ -513,7 +530,8 @@ export function spreadChart(host, { places, year, colorOf, focus }) {
   const W = Math.max(260, host.clientWidth);
   const rows = places.map((p) => ({ p, v: p.points.find((q) => q.year === year) })).filter((r) => r.v && r.v.p10 != null && r.v.p90 != null);
   if (!rows.length) { host.textContent = 'Percentiles are not available for this selection.'; return; }
-  const rowH = 34, M = { t: 18, r: 18, b: 24, l: 120 };
+  const longest = Math.max(...rows.map((r) => Math.min(19, r.p.label.length)));   // room for the longest name, up to 19 letters
+  const rowH = 34, M = { t: 18, r: 18, b: 24, l: Math.max(80, Math.min(150, longest * 6.8 + 14)) };
   const H = M.t + rows.length * rowH + M.b;
   // a fixed-height chart: the box doesn't stretch to fill a tall tile, so no empty band opens under the axis
   Object.assign(host.style, { minHeight: `${H}px`, flex: 'none' });
@@ -526,10 +544,12 @@ export function spreadChart(host, { places, year, colorOf, focus }) {
     el('line', { x1: x(v), x2: x(v), y1: M.t - 4, y2: H - M.b, stroke: 'var(--grid)' }, svg);
     const t = el('text', { x: x(v), y: H - M.b + 15, 'text-anchor': 'middle' }, svg); t.textContent = v;
   }
-  const lab = el('text', { x: M.l, y: 10 }, svg); lab.textContent = '10th · 25th · median · 75th · 90th percentile';
+  const narrowH = W - M.l < 300;   // on a phone the full header doesn't fit beside the names
+  const lab = el('text', { x: narrowH ? W - M.r : M.l, y: 10, 'text-anchor': narrowH ? 'end' : 'start' }, svg);
+  lab.textContent = narrowH ? 'percentiles 10 · 25 · 50 · 75 · 90' : '10th · 25th · median · 75th · 90th percentile';
   rows.forEach((r, i) => {
     const cy = M.t + i * rowH + rowH / 2, c = colorOf(r.p.key), v = r.v;
-    const t = el('text', { x: M.l - 10, y: cy + 4, 'text-anchor': 'end', class: r.p.key === focus ? 'lbl-strong' : 'lbl-ink' }, svg); t.textContent = truncate(r.p.label, 16);
+    const t = el('text', { x: M.l - 10, y: cy + 4, 'text-anchor': 'end', class: r.p.key === focus ? 'lbl-strong' : 'lbl-ink' }, svg); t.textContent = truncate(r.p.label, 19);
     el('line', { x1: x(v.p10), x2: x(v.p90), y1: cy, y2: cy, stroke: c, 'stroke-width': 2, 'stroke-linecap': 'round' }, svg);
     el('rect', { x: x(v.p25), y: cy - 8, width: Math.max(2, x(v.p75) - x(v.p25)), height: 16, rx: 4, fill: c, opacity: 0.85 }, svg);
     el('line', { x1: x(v.p50), x2: x(v.p50), y1: cy - 9, y2: cy + 9, stroke: 'var(--surface)', 'stroke-width': 2.5 }, svg);

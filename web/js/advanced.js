@@ -5,7 +5,7 @@
 // value is Normal(estimate, SE^2). Pairwise and rank probabilities treat
 // samples as independent (true across states, districts and years; only
 // approximate for overlapping groups such as a district and large cities).
-import { el, fmt, showTip, hideTip } from './charts.js';
+import { el, fmt, sgn, showTip, hideTip } from './charts.js';
 import { samplesizeView } from './versions.js';
 
 // one quiet announcer for results that change (index.html #announcer), instead of re-reading the whole grid
@@ -72,7 +72,7 @@ function posteriorView(body, t, items, ctx) {
     for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
       const tx = el('text', { x: x(v), y: H - M.b + 15, 'text-anchor': 'middle' }, svg); tx.textContent = v;
     }
-    const placed = [];   // label boxes already drawn, so close peaks don't print over each other
+    const placed = [], labs = [];   // label boxes already drawn, so close peaks don't print over each other
     const rivalKeys = new Set((p.rivals || []).map((r) => r.key));
     let ri = 0;
     for (const it of items) {
@@ -85,11 +85,25 @@ function posteriorView(body, t, items, ctx) {
       el('path', { d: pts.map(([a, b], k) => `${k ? 'L' : 'M'}${a.toFixed(1)},${b.toFixed(1)}`).join(''), fill: 'none', stroke: c, 'stroke-width': it.key === p.focus ? 2.5 : 2, ...(dash ? { 'stroke-dasharray': dash } : {}) }, svg);
       const txt = it.label.length > 16 ? `${it.label.slice(0, 15)}…` : it.label;
       const lx = x(it.est), half = txt.length * 3.4;
-      let ly = y(pdf(it.est, it.est, it.se)) - 5;
+      const ly0 = y(pdf(it.est, it.est, it.se)) - 5;
+      let ly = ly0;
       while (placed.some((b) => Math.abs(b.x - lx) < b.half + half + 4 && Math.abs(b.y - ly) < 13)) ly -= 13;
       placed.push({ x: lx, y: ly, half });
-      const lab = el('text', { x: lx, y: Math.max(11, ly), 'text-anchor': 'middle', class: it.key === p.focus ? 'lbl-strong' : 'lbl-ink' }, svg);
-      lab.textContent = txt;
+      labs.push({ lx, ly, txt, it, moved: ly !== ly0, out: lx - half < 0 || lx + half > W });
+    }
+    // labels that had to be stacked or run off the edge sit on other curves: name the curves in a legend instead
+    if (labs.some((l) => l.moved || l.out)) {
+      let ri2 = 0;
+      const leg = h(`<div class="legend">${items.map((it) => {
+        const dash = rivalKeys.has(it.key) ? ['', '5 3', '2 3'][ri2++ % 3] : '';
+        return `<span class="mk"><svg width="22" height="10" aria-hidden="true"><line x1="1" x2="21" y1="5" y2="5" stroke="${ctx.color(it.key)}" stroke-width="2.5"${dash ? ` stroke-dasharray="${dash}"` : ''}/></svg>${esc(it.label)}</span>`;
+      }).join('')}</div>`);
+      host.after(leg);
+    } else {
+      for (const l of labs) {
+        const lab = el('text', { x: l.lx, y: Math.max(11, l.ly), 'text-anchor': 'middle', class: `${l.it.key === p.focus ? 'lbl-strong' : 'lbl-ink'} halo` }, svg);
+        lab.textContent = l.txt;
+      }
     }
     const hit = el('rect', { x: M.l, y: M.t, width: W - M.l - M.r, height: H - M.t - M.b, fill: 'transparent' }, svg);
     hit.addEventListener('pointermove', (e) => {
@@ -129,7 +143,7 @@ function probabilityView(body, t, items, ctx) {
   if (p.asks_change && p.ref !== p.latest) {
     const ch = items.filter((i) => i.ref_est != null && i.ref_se).map((i) => {
       const d = i.est - i.ref_est, sd = Math.sqrt(i.se ** 2 + i.ref_se ** 2);
-      return `<li><i class="sw" style="background:${ctx.color(i.key)}"></i>${esc(i.label)}: ${d >= 0 ? '+' : ''}${d.toFixed(1)} since ${p.ref};
+      return `<li><i class="sw" style="background:${ctx.color(i.key)}"></i>${esc(i.label)}: ${sgn(d, 1)} since ${p.ref};
         P(rose) = <b>${pctStr(1 - Phi(-d / sd))}</b>, P(change &gt; 3 points either way) = <b>${pctStr(Phi((-3 - d) / sd) + 1 - Phi((3 - d) / sd))}</b></li>`;
     });
     if (ch.length) body.append(h(`<ul class="prob-list">${ch.join('')}</ul>`));
@@ -232,7 +246,7 @@ function samplingView(body, t, ctx) {
     // what if the true difference were smaller, or zero? The same samples, redrawn around it (how often does the order flip?)
     const maxT = Math.max(6, Math.ceil(Math.abs(obs) * 1.5));
     const unitW = t.unit === '%' ? 'percentage points' : 'points';
-    const wi = h(`<div class="controls rec-controls"><label>If the true difference were <input type="range" min="0" max="${maxT}" step="0.1" value="${mag.toFixed(1)}" aria-valuetext="${mag.toFixed(1)} ${unitW}"> <b>${mag.toFixed(1)}</b> ${unitW}</label>
+    const wi = h(`<div class="controls rec-controls"><label>If ${esc(aLabel)} were truly <input type="range" min="0" max="${maxT}" step="0.1" value="${mag.toFixed(1)}" aria-valuetext="${mag.toFixed(1)} ${unitW} ${down ? 'lower' : 'higher'}"> <b>${mag.toFixed(1)}</b> ${unitW} ${down ? 'lower' : 'higher'} than ${esc(B.label)}</label>
       ${whatIf ? `<button type="button" class="chip chip--ghost" data-obs>Back to NAEP's estimate (${Math.abs(obs).toFixed(1)})</button>` : ''}</div>`);
     const inp = wi.querySelector('input');
     inp.addEventListener('input', (e) => { wi.querySelector('label b').textContent = (+e.target.value).toFixed(1); });
@@ -246,12 +260,12 @@ function samplingView(body, t, ctx) {
   const verdict = whatIf ? (mag < 0.05 ? `With no true difference, the order flips about half the time: that is what chance alone looks like.`
       : rare ? `At this size the order almost never flips.` : `At this size the order flips in ${flips} of ${n}: a difference this small is hard to tell from chance with samples like NAEP's.`)
     : rare ? `The order almost never flips, so NAEP's test would usually call this difference real.`
-    : `The order flips in ${flips} of ${n}. When it flips in more than about 1 sample in 40, the difference could be chance.`;
+    : `The order flips in ${flips} of ${n}, more than about 1 sample in 40, so this difference isn't measurable: it could be chance.`;
   const guessed = { all: 'almost all', most: 'most', half: 'about half' }[st.guess];
-  const lead = whatIf ? `If the true difference were ${mag.toFixed(1)}, ` : '';
+  const lead = whatIf ? `If ${esc(aLabel)} were truly ${mag.toFixed(1)} ${down ? 'lower' : 'higher'}, ` : '';
   const head = intro
     ? `If NAEP had tested different students, <b style="font-size:17px">${esc(aLabel)}</b> would come out ${word} ${esc(B.label)} in <b style="font-size:17px">${same} of ${n}</b> samples.${guessed ? ` You guessed ${guessed}.` : ''} ${verdict}`
-    : `${lead}<b style="font-size:17px">${esc(aLabel)}</b> ${whatIf ? 'would come' : 'came'} out ${word} ${esc(B.label)} in <b style="font-size:17px">${same} of ${n}</b> simulated samples (${Math.round(same / n * 100)}%).${guessed ? ` You guessed ${guessed}.` : ''}${expert ? ` Difference ${(A.est - B.est).toFixed(1)}, SE of difference ${Math.sqrt(A.se ** 2 + B.se ** 2).toFixed(2)}.` : ''} ${verdict}`;
+    : `${lead}<b style="font-size:17px">${esc(aLabel)}</b> ${whatIf ? 'would come' : 'came'} out ${word} ${esc(B.label)} in <b style="font-size:17px">${same} of ${n}</b> simulated samples (${Math.round(same / n * 100)}%).${guessed ? ` You guessed ${guessed}.` : ''}${expert ? ` Difference ${(A.est - B.est).toFixed(1).replace('-', '−')}, SE of difference ${Math.sqrt(A.se ** 2 + B.se ** 2).toFixed(2)}.` : ''} ${verdict}`;
   body.append(h(`<p class="gap-head">${head}</p>`));
   announce(`${aLabel} came out ${word} ${B.label} in ${same} of ${n} samples.`);
   const host = document.createElement('div');
@@ -278,7 +292,7 @@ function samplingView(body, t, ctx) {
   });
   body.append(h(intro
     ? `<div class="bar-note">Each dot is one possible result had NAEP tested a different group of students. The black line is the actual result. Count how often the order flips: the rarer the flips, the more likely the difference is real.</div>`
-    : `<div class="bar-note">Each dot is one simulated NAEP sample, assuming ${whatIf ? `a true difference of ${mag.toFixed(1)}` : "the true values equal today's estimates"}. Black line: ${whatIf ? 'the true value assumed' : 'estimate'}; colored bar: ${expert ? '±1.96 SE' : 'margin of error (95%)'}. Two clouds can overlap and the order still rarely flip; how often it flips is what NAEP's test measures.</div>`));
+    : `<div class="bar-note">Each dot is one simulated NAEP sample, assuming ${whatIf ? `a true difference of ${mag.toFixed(1)}` : "the true values equal today's estimates"}. Black line: ${whatIf ? 'the true value assumed' : 'estimate'}; colored bar: ${expert ? 'margin of error, ±1.96 SE' : 'margin of error'}. Two clouds can overlap and the order still rarely flip; how often it flips is what NAEP's test measures.</div>`));
 }
 
 function recoveryView(body, t, ctx) {
@@ -297,7 +311,7 @@ function recoveryView(body, t, ctx) {
   const T = targets.find((x) => x.id === st.target);
   const focusLabel = (p.items.find((i) => i.key === p.focus) || {}).label || 'This group';
   const ctr = h(`<div class="controls rec-controls">
-    <label>Gain per assessment <input type="range" min="-2" max="6" step="0.5" value="${st.gain}"> <b>${st.gain >= 0 ? '+' : ''}${st.gain}</b> points</label>
+    <label>Gain per assessment <input type="range" min="-2" max="6" step="0.5" value="${st.gain}"> <b>${sgn(st.gain, 1)}</b> points</label>
     <label>Target <select>${targets.map((x) => `<option value="${x.id}" ${x.id === st.target ? 'selected' : ''}>${esc(x.label)}: ${x.v.toFixed(0)}</option>`).join('')}</select></label></div>`);
   ctr.querySelector('input').addEventListener('input', (e) => { st.gain = +e.target.value; ctx.rerender(); });
   ctr.querySelector('select').addEventListener('change', (e) => { st.target = e.target.value; ctx.rerender(); });
@@ -341,7 +355,7 @@ function recoveryView(body, t, ctx) {
     el('path', { d: proj.map((d, k) => `${k ? 'L' : 'M'}${x(d.year)},${y(d.est)}`).join(''), fill: 'none', stroke: 'var(--series-1)', 'stroke-width': 2, 'stroke-dasharray': '5 4' }, svg);
     for (const d of trend) el('circle', { cx: x(d.year), cy: y(d.est), r: 3, fill: 'var(--series-1)' }, svg);
   });
-  body.append(h(`<div class="bar-note">Scenario, not a forecast. Recent pace: ${recent >= 0 ? '+' : ''}${recent.toFixed(1)} points per assessment. Band: today's standard error plus ±1 point of assumed uncertainty per assessment.</div>`));
+  body.append(h(`<div class="bar-note">Scenario, not a forecast. Recent pace: ${sgn(recent, 1)} points per assessment. Band: today's standard error plus ±1 point of assumed uncertainty per assessment.</div>`));
 }
 
 function shrinkageView(body, t, ctx) {
@@ -391,7 +405,9 @@ export function districts(body, t, ctx) {
   const items = p.items.filter((i) => i.value !== null);
   if (!items.length) { body.append(h('<p class="bar-note">District results are not available for this selection.</p>')); return; }
   const mode = t.preset;
-  const val = (i) => (mode === 'vs_large_city' ? i.value - p.large_city : mode === 'change' ? (i.ref_value == null ? null : i.value - i.ref_value) : i.value);
+  // differences from the scores as shown (one decimal), so 230.9 against 231.1 reads −0.2, not −0.1
+  const r1 = (v) => Math.round(v * 10) / 10;
+  const val = (i) => (mode === 'vs_large_city' ? r1(r1(i.value) - r1(p.large_city)) : mode === 'change' ? (i.ref_value == null ? null : r1(r1(i.value) - r1(i.ref_value))) : i.value);
   const rows = items.map((i) => ({ ...i, v: val(i) })).filter((i) => i.v !== null).sort((a, b) => b.v - a.v);
   const hl = new Set(p.highlight || []);
   const expert = t.depth === 'expert';
@@ -407,14 +423,14 @@ export function districts(body, t, ctx) {
   } else {
     const m = Math.max(1, ...rows.map((r) => Math.abs(r.v)));
     html = rows.map((r) => `<div class="diff-row rk-row ${hl.has(r.key) ? 'hl' : ''}" data-k="${r.key}"><span class="name">${esc(r.label)}</span>
-      <div class="diff-track"><span class="zero"></span><i style="${r.v >= 0 ? 'left:50%' : `left:${50 - (Math.abs(r.v) / m) * 50}%`};width:${(Math.abs(r.v) / m) * 50}%;background:var(--seq-400)"></i></div>
-      <span class="rk-val">${r.v >= 0 ? '+' : ''}${r.v.toFixed(1)}</span></div>`).join('');
+      <div class="diff-track"><span class="zero"></span><i style="${r.v >= 0 ? 'left:50%' : `left:${50 - (Math.abs(r.v) / m) * 50}%`};width:${(Math.abs(r.v) / m) * 50}%;background:var(--muted-mark)"></i></div>
+      <span class="rk-val">${r.v > 0 ? '+' : r.v < 0 ? '−' : ''}${Math.abs(r.v).toFixed(1)}</span></div>`).join('');
   }
-  // one colour either way: these differences aren't tested for significance, so red and blue would claim too much
+  // grey either way: these differences aren't tested, so red, blue or the blue used for rises elsewhere would claim too much
   const ref = mode === 'rank' && p.large_city != null ? `<div class="legend"><span class="mk"><i class="sw-line"></i>Large-city average, ${fmt(p.large_city, t.unit, true)}</span><span class="mk"><i class="sw-range"></i>margin of error</span></div>` : '';
   body.append(h(`${ref}<div class="ranks${expert && mode === 'rank' ? ' ranks--se' : ''}" style="max-height:330px">${html}</div>`));
   const lcTied = mode === 'rank' && p.large_city != null ? rows.filter((r) => r.se && Math.abs(r.value - p.large_city) < 1.96 * r.se).length : 0;
-  const note = mode === 'rank' ? `${p.year}. Each bar is a district's margin of error (95%).${expert ? ` Margins are ±1.96 standard errors. ${lcTied} of ${rows.length} districts have the large-city average inside their margin (a rough check; NAEP's own tests are in the comparison tool).` : ''}`
+  const note = mode === 'rank' ? `${p.year}. Each bar is a district's margin of error.${expert ? ` Margins are ±1.96 standard errors. ${lcTied} of ${rows.length} districts have the large-city average inside their margin (a rough check; NAEP's own tests are in Comparison).` : ''}`
     : mode === 'vs_large_city' ? `${p.year}. Difference from large city (${fmt(p.large_city, t.unit, true)}); not tested for significance here.`
       : `Change from ${p.ref_year} to ${p.year}; districts that joined later are left out.`;
   const sortedBy = mode === 'rank' ? 'average score' : mode === 'vs_large_city' ? 'difference from large city' : 'change';

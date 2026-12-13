@@ -2087,8 +2087,8 @@ def _data_supports(q, fl, shown):
             tied = [F.place_name(j) for j in rk["tied"][:4]] + (["others"] if len(rk["tied"]) > 4 else [])
             names = tied[0] if len(tied) == 1 else ", ".join(tied[:-1]) + " and " + tied[-1]
             rng = f"#{best}" if best == worst else f"anywhere from #{best} to #{worst}"
-            lead = (f"{name} is statistically tied with {names}, so its rank among {where} could be {rng}. " if rid == "rank_places" else
-                    f"{len(rk['tied'])} of the other {rk['of'] - 1} districts are not significantly different from {name}, so its rank could be {rng}. ")
+            lead = (f"{name} is not measurably different from {names}, so its rank among {where} could be {rng}. " if rid == "rank_places" else
+                    f"{len(rk['tied'])} of the other {rk['of'] - 1} districts are not measurably different from {name}, so its rank could be {rng}. ")
         else:
             lead = f"{name} is measurably different from every other {'place' if rid == 'rank_places' else 'district'} shown, so its #{best} holds up. "
         text["rank_uncertainty"] = lead + ("Places" if rid == "rank_places" else "Districts") + " that NAEP's test can't tell apart are tied, not ranked."
@@ -2266,7 +2266,7 @@ def _explore(q, a1, fl, order, history, fups):
         unit = "percentage-point" if C.STATS[q["stat"]]["unit"] == "%" else "point"
         size = (f"{abs(ch['diff']):.0f}-{unit} {'drop' if ch['diff'] < 0 else 'rise'}" if abs(ch["diff"]) >= 0.5
                 else "change of less than one point")
-        deepen["noise"] = {"text": "Open the sampling simulator" if tile.startswith("simulate") else "Open the uncertainty tool",
+        deepen["noise"] = {"text": "Open Simulations" if tile.startswith("simulate") else "Open Uncertainty",
                            "why": ((f"Watch {place}'s score bounce across simulated samples: could a {size} since {ch['from_year']} be chance?"
                                     if tile.startswith("simulate") else
                                     f"See where {place}'s true score could plausibly be: could a {size} since {ch['from_year']} be chance?")
@@ -2776,7 +2776,11 @@ def _version_props(tid, base, q, d, facts):
             p["within"] = {"a": {"key": a, "label": C.JURIS.get(a, a), "value": (tot.get(a) or {}).get("value")},
                            "b": {"key": b, "label": C.JURIS.get(b, b), "value": (tot.get(b) or {}).get("value")},
                            "overall_sig": (d.get("sig_juris") or {}).get((a, b)), "year": L,
-                           "rows": [{**r, "share_a": share.get(a, {}).get(r["label"]), "share_b": share.get(b, {}).get(r["label"])} for r in rows]}
+                           "rows": [{**r, "share_a": share.get(a, {}).get(r["label"]), "share_b": share.get(b, {}).get(r["label"])} for r in rows],
+                           # groups NAEP has too few students in to report for one place: named, so they aren't silently gone
+                           "missing": [{"label": r["label"]}
+                                       for r in (d.get("within") or []) if (r.get("a") is None or r.get("b") is None)
+                                       and max(share.get(a, {}).get(r["label"]) or 0, share.get(b, {}).get(r["label"]) or 0) >= 2]}
         else:
             drop.add("within")
     if tid == "levels":
@@ -3020,9 +3024,9 @@ def _grow(q, shown):
         vis_tip = "Next, read between the data: compare this number with another year, place or group."
         vis_try = change_q if len(years) >= 2 else vs_q
     elif vis["level"] == "between":
-        vis_tip = ("Reading the trend: a filled dot marks a year that is significantly different from the latest one; small wiggles "
+        vis_tip = ("Reading the trend: the ringed dot is the latest year, and a filled dot marks a year that is measurably different from it; small wiggles "
                    "between hollow dots may be noise." if "trend" in shown else
-                   "Bars that look different may not be: check whether the difference is statistically significant.")
+                   "Bars that look different may not be: check whether NAEP's test calls the difference measurable.")
     else:
         vis_tip = "Before explaining a pattern, check that it is real (significance) and who was tested (exclusions, demographics)."
     seen, out = set(), []
@@ -3067,7 +3071,10 @@ _CHANGE_WORDS = re.compile(r"chang|since|trend|over time|rose|fell|drop|declin|i
 def _default_span(t, q):
     tid, p = t["id"], t.get("props") or {}
     if tid == "districts":
-        return [2, 3] if len(p.get("items", [])) > 12 else [2, 2]  # one row per district
+        # one row per district shown: the change view drops districts without the first year, and lists past 15
+        # are cut to 10 with "Show all", so a long list alone doesn't need the third row
+        items = [i for i in p.get("items", []) if i.get("value") is not None and (t.get("preset") != "change" or i.get("ref_value") is not None)]
+        return [2, 3] if 12 < len(items) <= 15 else [2, 2]
     if tid in ("trend", "map", "uncertainty", "simulate", "gap", "distribution"):
         return [2, 2]  # charts need two rows
     if tid == "compare":
@@ -3340,7 +3347,7 @@ def _checked(fl):
     if not t["tested"]:
         return None
     n, k = t["tested"], t["significant"]
-    tail = f"{k} {'is' if k == 1 else 'are'} statistically significant." if k else "none is statistically significant."
+    tail = f"{k} {'is' if k == 1 else 'are'} measurable." if k else "none is measurable."
     return f"Checked {n} comparison{'s' if n != 1 else ''} with NAEP's significance tests: {tail}"
 
 
@@ -3394,7 +3401,7 @@ def _summary(q, d, facts, technical):
             d10, d90 = pv[("p10", L)] - pv[("p10", R)], pv[("p90", L)] - pv[("p90", R)]
             s += (f" Since {R}, the lowest-performing students (10th percentile) {'gained' if d10 >= 0 else 'lost'} {abs(d10):.0f} points"
                   f" and the highest-performing (90th percentile) {'gained' if d90 >= 0 else 'lost'} {abs(d90):.0f}"
-                  f" (whether these percentile changes are statistically significant isn't tested here).")
+                  f" (these percentile changes aren't tested here).")
     if (d.get("districts") and _DISTRICT_WORDS.search(q.get("prompt", "")) and q["focus"] not in C.DISTRICTS
             and q["focus"] not in C.STATES):
         st = [r for r in d["districts"] if r["juris"] in C.DISTRICTS and r["value"] is not None and r["year"] == L]

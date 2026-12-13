@@ -92,7 +92,7 @@ def series(q, juris, years, variable="TOTAL", stat=None):
     try:
         res = _get(_base(qq, variable, juris, years))
         rows = [{
-            "juris": r["jurisdiction"], "juris_label": r.get("jurisLabel", JURIS.get(r["jurisdiction"], r["jurisdiction"])),
+            "juris": r["jurisdiction"], "juris_label": NATIONAL.get(r["jurisdiction"]) or r.get("jurisLabel", JURIS.get(r["jurisdiction"], r["jurisdiction"])),
             "group": str(r.get("varValue", "1")), "group_label": r.get("varValueLabel", "All students"),
             "year": r["year"], "value": r["value"] if r.get("isStatDisplayable") == 1 else None,
             "se": r.get("stdError") if r.get("isStatDisplayable") == 1 and (r.get("stdError") or -1) > 0 else None,

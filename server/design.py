@@ -463,7 +463,7 @@ def evidence(facts_list):
 # answer it: a problematizing prompt, not a correction (Reiser 2004). One per tool.
 WORRY = [
     (("f:assumes", "schools_cause"), "who", "What else could explain the difference? Places differ in who is tested, family income and more."),
-    (("f:assumes", "real_change"), "trend", "Could this change be chance? Is it bigger than the chance band?"),
+    (("f:assumes", "real_change"), "trend", "Could this change be chance? Is it bigger than the margin of error?"),
     (("f:assumes", "unique_best"), "uncertainty", "Are the places near the top really different, or statistically tied?"),
     (("f:assumes", "all_alike"), "distribution", "Is an average the right summary? Did low and high scorers move the same way?"),
     (("f:everyone", "yes"), "distribution", "Is an average the right summary? Did low and high scorers move the same way?"),

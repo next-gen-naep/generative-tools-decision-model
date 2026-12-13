@@ -1,7 +1,7 @@
 // One renderer per tile type. Each gets (body, tile, ctx) and draws from tile.props
 // using tile.preset and tile.toggles. Presets switch client-side: all the data each
 // preset needs is already in the spec.
-import { lineChart, stateMap, slopeChart, gapChart, spreadChart, fmt, showTip, hideTip, el, inkOn } from './charts.js';
+import { lineChart, stateMap, slopeChart, gapChart, spreadChart, fmt, sgn, showTip, hideTip, el, inkOn } from './charts.js';
 import { uncertainty, simulate, districts } from './advanced.js';
 import { contextView, stepsView, cutsView, withinView, versionRows } from './versions.js';
 
@@ -30,7 +30,7 @@ function hopsControls(body, host, pts, color, onPlay, autoplay) {
     el('path', { d: v.map(([a, b], i) => `${i ? 'L' : 'M'}${a.toFixed(1)},${b.toFixed(1)}`).join(''), fill: 'none', stroke: color, 'stroke-width': 2.5, 'stroke-dasharray': '6 3' }, g);
     for (const [a, b] of v) el('circle', { cx: a, cy: b, r: 3, fill: color }, g);
     n += 1;
-    note.textContent = `Plausible line ${n} (dashed): one result NAEP could have found with a different sample. If lines like this often reverse the change, the change could be chance.`;
+    note.textContent = `Plausible line ${n} (dashed): one result NAEP could have found with a different sample. If lines like this often reverse the change, the change isn't measurable.`;
   };
   btn.addEventListener('click', () => {
     onPlay?.();
@@ -43,7 +43,7 @@ function hopsControls(body, host, pts, color, onPlay, autoplay) {
   if (autoplay && !reduce) requestAnimationFrame(() => { if (!timer) { draw(); timer = setInterval(draw, 650); btn.textContent = 'Pause'; } });
 }
 
-const SIG_WORD = { higher: 'higher', lower: 'lower', ns: 'not sig. different' };
+const SIG_WORD = { higher: 'higher', lower: 'lower', ns: 'not measurably different' };
 
 export const RENDERERS = {
   uncertainty, simulate, districts,
@@ -79,8 +79,8 @@ export const RENDERERS = {
       const d = p.value - p.ref_value;
       const cls = p.sig === 'higher' ? 'up' : p.sig === 'lower' ? 'down' : '';
       const arrow = p.sig === 'higher' ? '▲' : p.sig === 'lower' ? '▼' : '≈';
-      const note = p.sig === 'ns' ? '<span class="ns">not significant</span>' : p.sig ? '<span>significant</span>' : '<span class="ns">not tested</span>';
-      delta = `<div class="delta ${cls}"><b>${arrow} ${d >= 0 ? '+' : ''}${t.unit === '%' ? Math.round(d) + ' pts' : d.toFixed(0)}</b> since ${p.ref_year} · ${note}</div>`;
+      const note = p.sig === 'ns' ? '<span class="ns">not a measurable change</span>' : p.sig ? '<span>a measurable change</span>' : '<span class="ns">not tested</span>';
+      delta = `<div class="delta ${cls}"><b>${arrow} ${d > 0 ? '+' : d < 0 ? '−' : ''}${t.unit === '%' ? Math.round(Math.abs(d)) + ' pts' : Math.abs(d).toFixed(1)}</b> since ${p.ref_year} · ${note}</div>`;
     }
     let feedback = '';
     if (p.guess && spec && spec._guessed && spec._guessed !== 'skipped') {
@@ -90,7 +90,7 @@ export const RENDERERS = {
         actual === 'same' ? 'NAEP finds no measurable change' : `NAEP finds a measurable ${actual === 'up' ? 'rise' : 'drop'}`}.</p>`;
     }
     // the margin of error sits beside the number, so the figure is never read as exact
-    const moe = p.se ? `<span class="kpi-moe" title="95% margin of error">±${(1.96 * p.se).toFixed(1)}</span>` : '';
+    const moe = p.se ? `<span class="kpi-moe" title="margin of error">±${(1.96 * p.se).toFixed(1)}</span>` : '';
     body.append(h(`<div class="kpi"><div class="kpi-value">${fmt(p.value, t.unit)}${moe}</div>
       <div class="kpi-label">${esc(p.label)}<br>${esc(p.place)}, ${p.year}</div>${delta}${feedback}</div>`));
   },
@@ -117,7 +117,7 @@ export const RENDERERS = {
       const said = series.map((s) => {
         const a = s.points.find((pt) => pt.year === state.from), b = s.points.find((pt) => pt.year === p.latest);
         if (a?.value == null || b?.value == null) return '';
-        const d = b.value - a.value, v = a.latest_vs === 'ns' ? 'not a statistically significant change' : a.latest_vs ? `a statistically significant ${d > 0 ? 'rise' : 'drop'}` : 'not tested';
+        const d = b.value - a.value, v = a.latest_vs === 'ns' ? 'not a measurable change' : a.latest_vs ? `a measurable ${d > 0 ? 'rise' : 'drop'}` : 'not tested';
         return `<li><b>${esc(s.label)}</b>: ${d >= 0 ? '+' : '−'}${fmt(Math.abs(d), t.unit)}, ${v}</li>`;
       }).filter(Boolean);
       body.append(h(`${said.length ? `<ul class="prob-list">${said.join('')}</ul>` : ''}<div class="bar-note">Change from ${state.from} to ${p.latest}, with NAEP's test of whether each change is real.</div>`));
@@ -160,8 +160,8 @@ export const RENDERERS = {
     // readers who take the numbers as exact: a countable sentence first (Garcia-Retamero et al. 2012)
     if (unc.freq) body.prepend(h(`<p class="bar-note freq-note">${esc(unc.freq)}</p>`));
     if (hopsPts.length >= 2) hopsControls(body, host, hopsPts, fs.color, () => ctx.noteDid?.('hops', t.type), unc.autoplay);
-    if (unc.numbers) body.append(h(`<div class="bar-note">Change ${unc.numbers.diff >= 0 ? '+' : ''}${unc.numbers.diff.toFixed(1)}, standard error ${unc.numbers.se.toFixed(2)}, z = ${unc.numbers.z.toFixed(2)} (|z| above 1.96 is significant at the 5% level).</div>`));
-    if (baseline) body.append(h(`<div class="bar-note">Shaded box: results within chance of ${baseline.from} (±${baseline.margin.toFixed(1)}${t.unit === '%' ? ' points' : ''}). A later result inside it is not a measurable change from ${baseline.from}; it is not "no change" either.</div>`));
+    if (unc.numbers) body.append(h(`<div class="bar-note">Change ${sgn(unc.numbers.diff, 1)}, standard error ${unc.numbers.se.toFixed(2)}, z = ${unc.numbers.z.toFixed(2)} (|z| above 1.96 is significant at the 5% level).</div>`));
+    if (baseline) body.append(h(`<div class="bar-note">Shaded box: results within the margin of error of ${baseline.from} (±${baseline.margin.toFixed(1)}${t.unit === '%' ? ' points' : ''}). A later result inside it is not a measurable change from ${baseline.from}; it is not "no change" either.</div>`));
     if (p.axis_note && !state.zero) {
       const all = series.flatMap((s) => s.points.map((pt) => pt.value)).filter((v) => v !== null && v !== undefined);
       if (all.length) body.append(h(`<div class="bar-note">The vertical axis is zoomed to the data (about ${Math.floor(Math.min(...all))} to ${Math.ceil(Math.max(...all))}${t.unit === '%' ? '%' : ''}); on NAEP's ${t.unit === '%' ? '0–100%' : '0–500'} scale these changes would look much smaller.</div>`));
@@ -178,8 +178,8 @@ export const RENDERERS = {
         }
       }
       if (showSig) {
-        leg.append(h(`<span class="mk"><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="var(--ink-2)"/></svg>significantly different from ${p.latest}</span>
-          <span class="mk"><svg width="10" height="10"><circle cx="5" cy="5" r="3.5" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/></svg>not significantly different</span>`));
+        leg.append(h(`<span class="mk"><svg width="14" height="14"><circle cx="7" cy="7" r="3" fill="var(--ink-2)"/><circle cx="7" cy="7" r="6" fill="none" stroke="var(--ink-2)" stroke-width="1.3"/></svg>${p.latest}, the year the others are tested against</span><span class="mk"><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="var(--ink-2)"/></svg>measurably different from ${p.latest}</span>
+          <span class="mk"><svg width="10" height="10"><circle cx="5" cy="5" r="3.5" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/></svg>not measurably different</span>`));
       }
       body.append(leg);
     }
@@ -216,7 +216,7 @@ export const RENDERERS = {
     body.append(wrap);
     const axisNote = t.unit === '%' ? '' : ' Bars start at zero, so small differences look small.';
     const where = p.dimension === 'groups' ? `${esc(p.place)}, ` : '';
-    body.append(h(`<div class="bar-note">${sorted ? 'Sorted by value, highest first. ' : ''}${where}${p.year}.${axisNote}${sigMode ? ` ▲▼ significantly higher/lower than ${esc(p.focus_label)}; = not significantly different.` : ''}</div>`));
+    body.append(h(`<div class="bar-note">${sorted ? 'Sorted by value, highest first. ' : ''}${where}${p.year}.${axisNote}${sigMode ? ` ▲▼ measurably higher/lower than ${esc(p.focus_label)}; = not measurably different.` : ''}</div>`));
   },
 
   map(body, t, ctx) {
@@ -233,11 +233,18 @@ export const RENDERERS = {
       : "Shades show NAEP's test of each state against the nation.";
     body.append(h(`<div class="bar-note">${note} ${sig} Click a state, or move to it with the arrow keys and press Enter, to add it to the comparison.</div>`));
     const st = (t.props.states || []).filter((s) => s.value != null && s.se);
-    if (t.depth === 'expert' && st.length > 5) {
+    if (t.depth === 'expert' && st.length > 5 && t.preset !== 'rank') {
+      // the advanced note for the shaded views: how big a difference has to be, and how many NAEP's test calls real
+      const chg = t.preset === 'change';
+      const me = st.map((s) => 1.96 * (chg ? Math.hypot(s.se, s.ref_se || 0) : Math.hypot(s.se, t.props.national?.se || 0))).sort((a, b) => a - b);
+      const shaded = st.map((s) => s.shade?.[t.preset]?.sig).filter(Boolean), real = shaded.filter((x) => x !== 'ns').length;
+      body.append(h(`<p class="bar-note">Margins of error for ${chg ? `each state's change since ${t.props.ref_year}` : "each state's difference from the nation"} run from ±${me[0].toFixed(1)} to ±${me.at(-1).toFixed(1)} points (±1.96 standard errors). ${shaded.length ? `NAEP's own test calls ${real} of ${shaded.length} ${chg ? 'changes' : 'differences'} real; the shading follows that test, which also accounts for how the samples overlap.` : ''} Hover a state for its score and standard error.</p>`));
+    }
+    if (t.depth === 'expert' && st.length > 5 && t.preset === 'rank') {
       const ses = st.map((s) => s.se).sort((a, b) => a - b), med = ses[Math.floor(ses.length / 2)];
       const top = [...st].sort((a, b) => b.value - a.value), lead = top[0];
       const tied = top.filter((s) => s !== lead && lead.value - s.value < 1.96 * Math.sqrt(lead.se ** 2 + s.se ** 2)).length;
-      body.append(h(`<p class="bar-note">State margins of error (95%) run from ±${(1.96 * ses[0]).toFixed(1)} to ±${(1.96 * ses.at(-1)).toFixed(1)} points. Two states with typical standard errors (${med.toFixed(1)}) need to differ by about ${(1.96 * Math.SQRT2 * med).toFixed(1)} points before the difference is likely to be real. By that rough rule, ${tied} state${tied === 1 ? '' : 's'} can't be told apart from ${esc(lead.label)} at the top. Hover a state for its score and standard error; for NAEP's own tests, shade by the nation or open the ranking's uncertainty view.</p>`));
+      body.append(h(`<p class="bar-note">State margins of error run from ±${(1.96 * ses[0]).toFixed(1)} to ±${(1.96 * ses.at(-1)).toFixed(1)} points. Two states with typical standard errors (${med.toFixed(1)}) need to differ by about ${(1.96 * Math.SQRT2 * med).toFixed(1)} points before the difference is likely to be real. By that rough rule, ${tied} state${tied === 1 ? '' : 's'} can't be told apart from ${esc(lead.label)} at the top. Hover a state for its score and standard error; for NAEP's own tests, shade by the nation or open the ranking's uncertainty view.</p>`));
     }
   },
 
@@ -249,28 +256,36 @@ export const RENDERERS = {
       body.append(w);
     }
     const hd = p.headline;
-    const verdict = { wider: 'significantly wider than', narrower: 'significantly narrower than', ns: 'not significantly different from' }[hd.sig] || 'compared with';
+    const verdict = { wider: 'measurably wider than', narrower: 'measurably narrower than', ns: 'not measurably different from' }[hd.sig] || 'compared with';
     const unitWord = t.unit === '%' ? ' pts' : hd.now !== null && Math.abs(Math.round(hd.now)) === 1 ? ' point' : ' points';
     const where = p.dimension === 'groups' ? ` in ${esc(p.place)}` : '';
     const intro = t.depth === 'intro', expert = t.depth === 'expert';
     const nowPt = p.points.find((q) => q.year === p.latest), mo = (pt) => (pt?.gap_se ? ` ± ${(1.96 * pt.gap_se).toFixed(1)}` : '');
     body.append(h(`<p class="gap-head"><b>${hd.now === null ? '‡' : hd.now.toFixed(0) + unitWord}</b>${expert ? mo(nowPt) : ''} between ${esc(p.a.label)} and ${esc(p.b.label)}${where} in ${p.latest},
       ${verdict} ${hd.then === null ? '‡' : hd.then.toFixed(0)} in ${p.ref}.</p>`));
-    if (intro && hd.sig) body.append(h(`<p class="bar-note">${hd.sig === 'ns' ? `In plain words: NAEP can't be sure the gap changed since ${p.ref}. A difference this small could come from which students happened to be tested.`
+    // the headline tests one pair of years; say so when other years tell a different story
+    const others = p.points.filter((q) => q.year !== p.latest && q.year !== p.ref && q.latest_vs);
+    const wider = others.filter((q) => q.latest_vs === 'wider').length, narrower = others.filter((q) => q.latest_vs === 'narrower').length;
+    const yrs = (n) => `${n} of the ${others.length} other years`;
+    const but = hd.sig !== 'ns' ? '' : wider > others.length / 2 ? ` But the ${p.latest} gap is measurably wider than in ${yrs(wider)}, so it has grown recently even though it is close to its ${p.ref} size.`
+      : narrower > others.length / 2 ? ` But the ${p.latest} gap is measurably narrower than in ${yrs(narrower)}, so it has shrunk recently even though it is close to its ${p.ref} size.` : '';
+    if (intro && hd.sig) body.append(h(`<p class="bar-note">${hd.sig === 'ns' ? `In plain words: NAEP can't be sure the gap is different now than in ${p.ref}. A difference this small could come from which students happened to be tested.${but}`
       : `In plain words: the gap really did ${hd.sig === 'wider' ? 'grow' : 'shrink'} since ${p.ref}. Check which group moved: a gap can shrink because the higher group fell.`}</p>`));
+    else if (but) body.append(h(`<p class="bar-note">${but.trim()}</p>`));
     const host = document.createElement('div');
     host.className = 'chart';
     host.style.minHeight = '170px';
     body.append(host);
-    const colorA = p.dimension === 'places' ? ctx.color(p.a.key) : 'var(--series-1)';
-    const colorB = p.dimension === 'places' ? ctx.color(p.b.key) : 'var(--series-2)';
+    // student groups take the third and fourth colors, so they never share a color with a place elsewhere in the answer
+    const colorA = p.dimension === 'places' ? ctx.color(p.a.key) : 'var(--series-3)';
+    const colorB = p.dimension === 'places' ? ctx.color(p.b.key) : 'var(--series-4)';
     requestAnimationFrame(() => gapChart(host, { ...p, mode: t.preset, unit: t.unit, colorA, colorB, band: expert }));
     const leg = t.preset === 'dumbbell'
       ? `<span class="mk"><i class="sw" style="background:${colorA}"></i>${esc(p.a.label)}</span><span class="mk"><i class="sw" style="background:${colorB}"></i>${esc(p.b.label)}</span>`
       : t.preset === 'bars'
-      ? `<span class="mk"><i class="sw" style="background:var(--seq-700)"></i>${p.latest}</span><span class="mk"><i class="sw" style="background:var(--seq-400)"></i>gap significantly different from ${p.latest}</span><span class="mk"><i class="sw" style="background:var(--surface);outline:1.5px dashed var(--seq-400);outline-offset:-1.5px"></i>not significantly different</span>`
-      : `<span class="mk"><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="var(--series-1)"/></svg>gap significantly different from ${p.latest}</span><span class="mk"><svg width="10" height="10"><circle cx="5" cy="5" r="3.5" fill="none" stroke="var(--series-1)" stroke-width="1.5"/></svg>not significantly different</span>`;
-    const bandLeg = expert && t.preset === 'line' && p.points.some((q) => q.gap_se) ? '<span class="mk"><i class="sw-range"></i>95% margin of each year\'s gap</span>' : '';
+      ? `<span class="mk"><i class="sw" style="background:var(--seq-700)"></i>${p.latest}, the year the others are tested against</span><span class="mk"><i class="sw" style="background:var(--seq-400)"></i>gap measurably different from ${p.latest}</span><span class="mk"><i class="sw" style="background:var(--surface);outline:1.5px dashed var(--seq-400);outline-offset:-1.5px"></i>not measurably different</span>`
+      : `<span class="mk"><svg width="14" height="14"><circle cx="7" cy="7" r="3" fill="var(--ink-2)"/><circle cx="7" cy="7" r="6" fill="none" stroke="var(--ink-2)" stroke-width="1.3"/></svg>${p.latest}, the year the others are tested against</span><span class="mk"><svg width="10" height="10"><circle cx="5" cy="5" r="4" fill="var(--ink-2)"/></svg>gap measurably different from ${p.latest}</span><span class="mk"><svg width="10" height="10"><circle cx="5" cy="5" r="3.5" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/></svg>not measurably different</span>`;
+    const bandLeg = expert && t.preset === 'line' && p.points.some((q) => q.gap_se) ? '<span class="mk"><i class="sw-range"></i>margin of error of each year\'s gap</span>' : '';
     body.append(h(`<div class="legend">${leg}${bandLeg}</div><div class="bar-note">Gap = ${esc(p.a.label)} minus ${esc(p.b.label)}. Whether the gap changed is tested by the NAEP Data Service.${expert ? ` Margins combine both groups' standard errors (±1.96 × √(SE₁² + SE₂²)); NAEP's own test of the change also accounts for how the samples overlap, so use the marks, not the margins, to judge change.` : ''}</div>`));
   },
 
@@ -314,8 +329,8 @@ export const RENDERERS = {
       });
       const f = rows[0], sg = (v) => `${v > 0 ? '+' : v < 0 ? '−' : ''}${Math.abs(v).toFixed(1)}`;
       const lo = f?.d[0], hi = f?.d.at(-1);
-      const said = lo != null && hi != null ? (lo < hi - 2 ? `In ${esc(f.pl.label)}, low performers (10th percentile) changed by ${sg(lo)} and high performers (90th) by ${sg(hi)}: the bottom lost more ground, so the spread widened.`
-        : hi < lo - 2 ? `In ${esc(f.pl.label)}, high performers (90th percentile) changed by ${sg(hi)} and low performers (10th) by ${sg(lo)}: the top lost more ground, so the spread narrowed.`
+      const said = lo != null && hi != null ? (lo < hi - 2 ? `In ${esc(f.pl.label)}, low performers (10th percentile) changed by ${sg(lo)} and high performers (90th) by ${sg(hi)}: in these numbers the bottom lost more ground, so the spread looks wider, but these changes weren't tested for significance.`
+        : hi < lo - 2 ? `In ${esc(f.pl.label)}, high performers (90th percentile) changed by ${sg(hi)} and low performers (10th) by ${sg(lo)}: in these numbers the top lost more ground, so the spread looks narrower, but these changes weren't tested for significance.`
         : `In ${esc(f.pl.label)}, low and high performers changed by about the same amount.`) : '';
       body.append(h(`<p class="gap-head">${said}</p><div class="bar-note">Change in each percentile's score from ${y0} to ${p.latest}. NAEP's significance tests for percentiles aren't shown here, so treat changes of a few points with care.</div>`));
     } else if (t.preset === 'trend') {
@@ -346,7 +361,7 @@ export const RENDERERS = {
     const fp = p.places.find((pl) => pl.key === p.focus) || p.places[0], f = at(fp), fm = (p.means || {})[fp?.key];
     if (f && f.p10 != null && f.p90 != null) {
       const sd = (f.p90 - f.p10) / 2.563;
-      const lines = [`In ${esc(fp.label)}, the middle 80% of students score from ${Math.round(f.p10)} to ${Math.round(f.p90)}, a spread of ${Math.round(f.p90 - f.p10)} points.${fm && fm.se ? ` The chance range for the average is only ±${(1.96 * fm.se).toFixed(1)}.` : ''}`];
+      const lines = [`In ${esc(fp.label)}, the middle 80% of students score from ${Math.round(f.p10)} to ${Math.round(f.p90)}, a spread of ${Math.round(f.p90 - f.p10)} points.${fm && fm.se ? ` The margin of error of the average is only ±${(1.96 * fm.se).toFixed(1)}.` : ''}`];
       const op = p.places.find((pl) => pl !== fp && at(pl)?.p10 != null && at(pl)?.p90 != null && (p.means || {})[pl.key]?.value != null);
       if (op && fm?.value != null) {
         const o = at(op), osd = (o.p90 - o.p10) / 2.563, ps = Phi((fm.value - p.means[op.key].value) / Math.sqrt(sd * sd + osd * osd));
@@ -407,7 +422,7 @@ export const RENDERERS = {
       return `<td>${pt ? fmt(pt.value, t.unit, true) : '—'}${star}</td>`;
     }).join('')}</tr>`).join('');
     body.append(h(`<div class="table-wrap"><table class="data"><thead><tr><td></td>${years.map((y) => `<th scope="col">${y}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
-      <div class="table-note">${esc(t.stat_label)}.${suppressed ? ' ‡ Reporting standards not met.' : ''}${full ? ` * Significantly different from ${p.latest}.` : ''}</div>`));
+      <div class="table-note">${esc(t.stat_label)}.${suppressed ? ' ‡ Reporting standards not met.' : ''}${full ? ` * Measurably different from ${p.latest} by NAEP's test.` : ''}</div>`));
   },
 
   who(body, t, ctx) {
@@ -543,7 +558,7 @@ function compareAlt(items, t, p, ctx) {
       row.addEventListener('pointerleave', hideTip);
       wrap.append(row);
     }
-    wrap.append(h(`<div class="bar-note">${p.year}. Lines show each result's margin of error (95%), on a scale from ${fmt(lo, t.unit)} to ${fmt(hi, t.unit)}. NAEP's test, not whether the lines overlap, decides whether two results differ.</div>`));
+    wrap.append(h(`<div class="bar-note">${p.year}. Lines show each result's margin of error, on a scale from ${fmt(lo, t.unit)} to ${fmt(hi, t.unit)}. NAEP's test, not whether the lines overlap, decides whether two results differ.</div>`));
   } else {
     // each difference with its own margin of error around zero; differences NAEP doesn't call significant are grey
     wrap.className = 'diffs';
@@ -557,14 +572,14 @@ function compareAlt(items, t, p, ctx) {
       const color = !real ? 'var(--muted-mark)' : it.d >= 0 ? 'var(--div-pos)' : 'var(--div-neg)';
       const bar = it.d === null ? '' : `<i style="left:${Math.min(50, pos(it.d)).toFixed(1)}%;width:${Math.abs(pos(it.d) - 50).toFixed(1)}%;background:${color}"></i>`;
       const ci = it.d === null || !it.sd ? '' : `<b class="ci" style="left:${pos(it.d - z * it.sd).toFixed(1)}%;width:${(pos(it.d + z * it.sd) - pos(it.d - z * it.sd)).toFixed(1)}%"></b>`;
-      const sig = it.sig === 'ns' ? ' <span class="sig-tag">not sig.</span>' : it.sig ? ' <span class="sig-tag hi">sig.</span>' : '';
-      const said = it.d === null ? 'no result' : `${it.d >= 0 ? '+' : ''}${it.d.toFixed(1)}${it.sd ? `, margin of error ±${(z * it.sd).toFixed(1)}` : ''}${it.sig === 'ns' ? ', not significant' : it.sig ? ', significant' : ''}`;
+      const sig = it.sig === 'ns' ? ' <span class="sig-tag">not measurable</span>' : it.sig ? ' <span class="sig-tag hi">measurable</span>' : '';
+      const said = it.d === null ? 'no result' : `${sgn(it.d, 1)}${it.sd ? `, margin of error ±${(z * it.sd).toFixed(1)}` : ''}${it.sig === 'ns' ? ', not measurable' : it.sig ? ', measurable' : ''}`;
       const row = h(`<div class="diff-row"><span class="name">${esc(it.label)}</span>
         <div class="diff-track" role="img" aria-label="${esc(`${it.label}: ${said}`)}"><span class="zero"></span>${bar}${ci}</div>
-        <span class="bar-val">${it.d === null ? '‡' : (it.d >= 0 ? '+' : '') + it.d.toFixed(1)}${sig}</span></div>`).firstChild;
+        <span class="bar-val">${it.d === null ? '‡' : sgn(it.d, 1)}${sig}</span></div>`).firstChild;
       wrap.append(row);
     }
-    wrap.append(h(`<div class="bar-note">Difference from ${esc(p.focus_label)} (${fmt(fv, t.unit, true)}), ${p.year}, with each difference's margin of error (95%). Grey: not significantly different, by NAEP's test. The scale runs ±${m.toFixed(0)}.</div>`));
+    wrap.append(h(`<div class="bar-note">Difference from ${esc(p.focus_label)} (${fmt(fv, t.unit, true)}), ${p.year}, with each difference's margin of error. Grey: not measurably different, by NAEP's test. The scale runs ±${m.toFixed(0)}.</div>`));
   }
   return wrap;
 }

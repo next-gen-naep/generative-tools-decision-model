@@ -5,33 +5,27 @@ import { announce } from './advanced.js';
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-// home-page examples, grouped to show what changes with the question: layout, literacy coaching, misreadings, charts
-const EXAMPLES = [
-  ['Layouts', [
-    "How did Ohio's 4th grade reading change since 2019?",
-    'How did Texas and California compare in 8th grade math in 2024?',
-    'Has the gap between Black and White 8th graders in math narrowed since 2013?',
-    'Which states scored highest in 4th grade reading in 2024?',
-    "What was Florida's average 4th grade math score in 2024?",
-    'Are low-performing 8th graders in Texas falling further behind in math?',
-    'How do large city districts compare in 8th grade math?',
-  ]],
-  ['Literacy levels and coaching', [
-    'how are kids doing in reading',
-    "Did Mississippi's phonics law raise its 4th grade reading scores?",
-    'Texas 8th grade math dropped since 2019. Is that a real decline, or did who gets tested change?',
-    'Is the decline in Texas 8th grade math since 2019 statistically significant?',
-  ]],
-  ['Misreadings it catches', [
-    "Two-thirds of 4th graders can't read at grade level, right?",
-    'Our state test says 60% are proficient but NAEP says 30%. Which one is right?',
-    "Proficiency went from 4% to 6%. That's a 50% improvement!",
-    'Massachusetts is #1 in 8th grade math, so it must have the best teachers.',
-  ]],
-  ['Charts and concepts', [
-    'The chart makes the drop in Texas 8th grade math since 2019 look like a cliff. Does the axis start at zero?',
-    'What does NAEP Proficient mean?',
-  ]],
+// home-page ideas: a few at a time, rotating. Each set mixes a plain question, one that opens a particular tool, and
+// one built on a common wrong assumption, so any set shows what the app does differently.
+const IDEAS = [
+  ['How has Texas 8th grade math changed since 2003?',
+    'Which states score highest in 4th grade reading?',
+    'Only 30% of 8th graders are proficient in reading, so 70% are below grade level, right?'],
+  ['how are kids doing in reading',
+    "Is Ohio's 4th grade reading score higher than Indiana's?",
+    'Did the pandemic cause reading scores to drop?'],
+  ['Has the Black-White gap in 8th grade math in Georgia narrowed since 2003?',
+    'How does Los Angeles compare with the large-city average in 8th grade reading?',
+    'Proficiency went from 20% to 25%, so is that a 5 percent increase?'],
+  ['What share of 8th graders are proficient in reading?',
+    'Did low-performing 4th grade readers fall further behind than high performers since 2019?',
+    "Massachusetts is number one in reading, so it's the best state for schools."],
+  ['Is the drop in Texas 8th grade math since 2019 statistically significant?',
+    'Is Massachusetts really the top state in 4th grade reading, or could others be tied?',
+    'Texas says most students passed STAAR, so why are NAEP results lower?'],
+  ['What does NAEP Proficient mean?',
+    "Small states have noisy results. How much does sample size matter for Wyoming's 8th grade math score?",
+    'Why does Massachusetts score higher than Mississippi in 4th grade reading?'],
 ];
 const TOGGLE_LABELS = { show_significance: 'Show significance markers', annotate_pandemic: 'Mark the COVID-19 period' };
 const ENGINE_LABELS = { von: 'Von', d1: 'd1-omni', compare: 'Compare' };
@@ -114,21 +108,59 @@ function remember(spec) {
 }
 
 // ------------------------------------------------------------------ boot
-for (const [label, qs] of EXAMPLES) {
-  const group = document.createElement('div');
-  group.className = 'ex-group';
-  group.innerHTML = `<h3 class="ex-label">${esc(label)}</h3>`;
-  const row = document.createElement('div');
-  row.className = 'ex-row';
-  for (const q of qs) {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'chip'; b.textContent = q;
-    b.addEventListener('click', () => ask(q));
-    row.append(b);
+// the ideas rotate every few seconds; they stop while the pointer or focus is on them, while the tab is hidden, when
+// the person presses pause, and always for people who ask their system for reduced motion
+(function ideas() {
+  const root = $('ideas'), track = root.querySelector('.ideas-track'), dots = root.querySelector('.ideas-dots');
+  const pause = root.querySelector('.ideas-pause');
+  const slides = IDEAS.map((qs, i) => {
+    const slide = document.createElement('div');
+    slide.className = 'ideas-slide';
+    slide.setAttribute('role', 'group');
+    slide.setAttribute('aria-roledescription', 'slide');
+    slide.setAttribute('aria-label', `${i + 1} of ${IDEAS.length}`);
+    for (const q of qs) {
+      const b = document.createElement('button');
+      b.type = 'button'; b.className = 'chip'; b.textContent = q;
+      b.addEventListener('click', () => ask(q));
+      slide.append(b);
+    }
+    track.append(slide);
+    const d = document.createElement('button');
+    d.type = 'button'; d.className = 'ideas-dot'; d.setAttribute('aria-label', `Show ideas ${i + 1} of ${IDEAS.length}`);
+    d.addEventListener('click', () => show(i, true));
+    dots.append(d);
+    return slide;
+  });
+  let at = Math.floor(Math.random() * IDEAS.length), stopped = false, held = false, timer = null;
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  function show(i, byHand) {
+    at = (i + IDEAS.length) % IDEAS.length;
+    slides.forEach((s, j) => { s.classList.toggle('on', j === at); s.inert = j !== at; });
+    [...dots.children].forEach((d, j) => d.setAttribute('aria-current', j === at ? 'true' : 'false'));
+    if (byHand) { stopped = true; sync(); }
   }
-  group.append(row);
-  $('examples').append(group);
-}
+  function sync() {
+    clearInterval(timer);
+    const auto = !stopped && !held && !still.matches && !document.hidden && !$('hero').hidden;
+    if (auto) timer = setInterval(() => show(at + 1), 7000);
+    pause.hidden = still.matches;
+    pause.setAttribute('aria-pressed', stopped ? 'true' : 'false');
+    pause.setAttribute('aria-label', stopped ? 'Rotate ideas' : 'Pause ideas');
+    pause.dataset.state = stopped ? 'stopped' : 'playing';
+  }
+  root.querySelector('.ideas-prev').addEventListener('click', () => show(at - 1, true));
+  root.querySelector('.ideas-next').addEventListener('click', () => show(at + 1, true));
+  pause.addEventListener('click', () => { stopped = !stopped; sync(); });
+  root.addEventListener('pointerenter', () => { held = true; sync(); });
+  root.addEventListener('pointerleave', () => { held = false; sync(); });
+  root.addEventListener('focusin', () => { held = true; sync(); });
+  root.addEventListener('focusout', (e) => { if (!root.contains(e.relatedTarget)) { held = false; sync(); } });
+  document.addEventListener('visibilitychange', sync);
+  still.addEventListener?.('change', sync);
+  show(at);
+  sync();
+})();
 $('hero-form').addEventListener('submit', (e) => { e.preventDefault(); ask($('hero-input').value); });
 $('bar-form').addEventListener('submit', (e) => { e.preventDefault(); ask($('bar-input').value); });
 document.addEventListener('click', (e) => { if (!e.target.closest('.popover, [data-pop]')) closePopover(); });
@@ -208,7 +240,12 @@ async function ask(prompt, force = [], { keep = false, reveal = null } = {}) {
     render(current);
     if (reveal) revealTile(reveal);
   } catch (err) {
-    $('bento').innerHTML = `<div class="tile tile--W"><p>Something went wrong: ${esc(err.message)}</p></div>`;
+    // plain words and a way back in, not the browser's own error text
+    const offline = err instanceof TypeError || /fetch|network/i.test(err.message);
+    $('bento').innerHTML = `<div class="tile tile--W tile--error" role="alert"><p><b>${offline ? "Couldn't reach the server." : "This answer couldn't be put together."}</b>
+      ${offline ? 'Check your connection, then try again.' : 'Trying again often works; rewording the question can help too.'}</p>
+      <p><button type="button" class="chip" data-retry>Try again</button></p><p class="muted" style="font-size:12px">Details: ${esc(err.message)}</p></div>`;
+    $('bento').querySelector('[data-retry]').addEventListener('click', () => ask(prompt, force, { keep: true, reveal }));
   } finally {
     $('bento').removeAttribute('aria-busy');
     document.querySelectorAll('.btn-primary').forEach((b) => { b.disabled = false; });
@@ -323,16 +360,58 @@ function renderOfftopic(spec) {
 const SETTING_LABELS = { subject: 'Subject', grade: 'Grade', places: 'Where', from: 'Years', stat: 'Measure', group: 'Student groups', support: 'Support level' };
 // tools the data checks look at (server/checks.py); kept for reference
 const CHECKED_TILES = ['trend', 'keystat', 'compare', 'districts'];
-const SOURCE_TILES = ['keystat', 'trend', 'compare', 'gap', 'map', 'districts', 'distribution', 'levels', 'table'];
+const SOURCE_TILES = ['keystat', 'trend', 'compare', 'gap', 'map', 'districts', 'distribution', 'levels', 'table', 'uncertainty', 'simulate', 'who'];
 // where each number comes from, on the tile itself (provenance changed how 40% of readers ranked charts: Peck et al. 2019)
-const sourceLine = (spec) => {
-  const q = spec?.query || {};
-  return `Source: NAEP ${q.subject || ''}, grade ${q.grade || ''}, ${(q.years || []).join('–')}, NAEP Data Service. Significance, where shown, is NAEP's own test.`;
+// the years named are the ones the tile shows, and the significance clause appears only where something is tested
+const ONE_YEAR = { compare: '*', map: ['rank', 'vs_national', 'vs_state'], districts: ['rank', 'vs_large_city'], distribution: ['latest'], levels: '*', keystat: ['single'],
+  uncertainty: '*', who: '*', simulate: ['recovery', 'shrinkage', 'samplesize'] };
+const TWO_YEARS = { keystat: ['change', 'context'], map: ['change'], districts: ['change'], distribution: ['change'], simulate: ['sampling'] };
+const has = (m, t) => m[t.type] === '*' || (m[t.type] || []).includes(t.preset);
+function tileTested(t) {
+  const p = t.props || {};
+  if (t.type === 'keystat') return t.preset !== 'single' && !!(p.sig || p.context?.sig);
+  if (t.type === 'trend') return t.preset === 'steps' || t.preset === 'rigorous' || !!t.toggles?.show_significance;
+  if (t.type === 'compare') return ['significance', 'dots', 'difference'].includes(t.preset) && (p.items || []).some((i) => i.sig);
+  if (t.type === 'gap') return !!p.headline?.sig || (p.points || []).some((q) => q.latest_vs);
+  if (t.type === 'map') return (p.states || []).some((s) => s.shade?.[t.preset]);
+  return false;
+}
+const sourceLine = (spec, t) => {
+  const q = spec?.query || {}, p = t?.props || {};
+  const ys = [...(q.years || [])].sort((a, b) => a - b);
+  const latest = p.latest ?? p.year ?? ys.at(-1), first = p.ref_year ?? p.ref ?? ys[0];
+  const shown = !t ? ys.join('–')
+    : has(ONE_YEAR, t) ? `${latest}`
+    : has(TWO_YEARS, t) && !(t.type === 'simulate' && !p.compare_years && (p.items || []).length > 1) ? (first === latest ? `${latest}` : `${first} and ${latest}`)
+    : t.type === 'table' && t.preset === 'compact' && p.years ? `${p.years.slice(-3)[0]}–${p.years.at(-1)}`
+    : ys.length > 1 ? `${ys[0]}–${ys.at(-1)}` : `${ys[0] ?? ''}`;
+  return `Source: NAEP ${q.subject || ''}, grade ${q.grade || ''}, ${shown}, NAEP Data Service.${t && tileTested(t) ? " Measurable means statistically significant by NAEP's own test." : ''}`;
 };
 const BAND_TOGGLES = ['show_band', 'show_significance'];  // switching these counts as using the chance tools
 // every chart can be read as a table too (WCAG 1.1.1): the same rows as the CSV download, folded away by default
 const NUMBERS_TILES = ['trend', 'compare', 'gap', 'distribution', 'map', 'districts', 'uncertainty', 'levels'];
 const NUMBERS_VERSIONS = ['context', 'within', 'samplesize'];
+// a "+" on a suggestion means it opens another tool: say so once, at the end of the row, and on each such chip
+function opensKey(row) {
+  const opens = row.querySelectorAll('.chip--opens');
+  opens.forEach((b) => { if (!b.title) b.title = 'Opens another tool'; b.setAttribute('aria-description', 'opens another tool'); });
+  if (opens.length) row.append(Object.assign(document.createElement('span'), { className: 'moves-note', textContent: '+ opens another tool' }));
+}
+// a table wider than its tile says so: a line above it, a fade at the cut edge, and row names that stay put
+function scrollCues(root) {
+  requestAnimationFrame(() => root.querySelectorAll('.table-wrap').forEach((w) => {
+    if (w.dataset.cue || w.scrollWidth <= w.clientWidth + 2) return;
+    w.dataset.cue = '1';
+    w.classList.add('scrolls');
+    Object.assign(w, { tabIndex: 0 });
+    w.setAttribute('role', 'region'); w.setAttribute('aria-label', 'Table; scroll sideways to see every column');
+    const hint = Object.assign(document.createElement('p'), { className: 'scroll-hint', textContent: 'Scroll sideways to see every column →' });
+    hint.setAttribute('aria-hidden', 'true');
+    w.before(hint);
+    const edge = () => w.classList.toggle('at-end', w.scrollLeft + w.clientWidth >= w.scrollWidth - 2);
+    w.addEventListener('scroll', edge, { passive: true }); edge();
+  }));
+}
 function numbersTable(t) {
   const d = document.createElement('details');
   d.className = 'numbers';
@@ -344,6 +423,7 @@ function numbersTable(t) {
     const cell = (c) => (c === null || c === undefined || c === '' ? '—' : typeof c === 'number' ? (Number.isInteger(c) ? String(c) : c.toFixed(1)) : esc(c));
     d.insertAdjacentHTML('beforeend', `<div class="table-wrap"><table class="data"><thead><tr>${rows[0].map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead>
       <tbody>${rows.slice(1).map((r) => `<tr><th scope="row">${cell(r[0])}</th>${r.slice(1).map((c) => `<td>${cell(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`);
+    scrollCues(d);
   });
   return d;
 }
@@ -614,13 +694,13 @@ function describeTile(t) {
       return p.series.filter((s) => s.points.length).map((s) => {
         const a = s.points[0], b = s.points.at(-1);
         const dir = b.value > a.value ? 'rise' : b.value < a.value ? 'decline' : 'change';
-        const sig = ['higher', 'lower'].includes(a.latest_vs) ? `, a statistically significant ${dir}` : a.latest_vs === 'ns' ? ', not a statistically significant change' : '';
+        const sig = ['higher', 'lower'].includes(a.latest_vs) ? `, a measurable ${dir}` : a.latest_vs === 'ns' ? ', not a measurable change' : '';
         return `${s.label}: ${v(a.value)} in ${a.year}, ${v(b.value)} in ${b.year}${sig}.`;
       }).join(' ');
     }
     if (t.type === 'map' && p.states) {
       const st = p.states.filter((x) => x.value !== null).sort((a, b) => b.value - a.value);
-      return st.length ? `${st.length} states and jurisdictions in ${p.year}. Highest: ${st.slice(0, 3).map((x) => `${x.label} ${v(x.value)}`).join(', ')}. Lowest: ${st.slice(-3).map((x) => `${x.label} ${v(x.value)}`).join(', ')}.${p.national ? ` National public: ${v(p.national)}.` : ''}` : '';
+      return st.length ? `${st.length} states and jurisdictions in ${p.year}. Highest: ${st.slice(0, 3).map((x) => `${x.label} ${v(x.value)}`).join(', ')}. Lowest: ${st.slice(-3).map((x) => `${x.label} ${v(x.value)}`).join(', ')}.${p.national ? ` U.S. public schools: ${v(p.national)}.` : ''}` : '';
     }
     if (t.type === 'distribution' && p.places) {
       return p.places.map((pl) => {
@@ -641,7 +721,9 @@ function describeTile(t) {
 
 function drawTile(tile, t, ctx) {
   const hasMenu = Object.keys(t.presets).length > 1 || Object.keys(t.toggles || {}).length;
-  const sub = Object.keys(t.presets).length > 1 && !['answer', 'keystat'].includes(t.type) ? `<span class="tile-sub">${esc(viewName(t, t.preset))}</span>` : '';
+  // the version's name under the title, unless it only repeats the title ("Gap over time / Gap over time")
+  const vn = Object.keys(t.presets).length > 1 && !['answer', 'keystat'].includes(t.type) ? viewName(t, t.preset) : '';
+  const sub = vn && vn.toLowerCase() !== String(t.title).toLowerCase() ? `<span class="tile-sub">${esc(vn)}</span>` : '';
   const csv = tileCsv(t);
   const canRemove = !['answer'].includes(t.type);
   const canPin = ctx.spec?.supports_mode !== 'classic' && !['answer', 'keystat', 'followups', 'grow', 'supports'].includes(t.type);
@@ -651,14 +733,14 @@ function drawTile(tile, t, ctx) {
     <div class="tile-head">
       <h2 class="tile-title">${esc(t.title)}${sub}</h2>
       <div class="tile-actions">
-        <button type="button" class="icon-btn" data-pop="why" aria-label="Why this tile?" aria-expanded="false" title="Why this tile?">${ICONS.why}</button>
-        ${hasMenu ? `<button type="button" class="icon-btn" data-pop="menu" aria-label="Change view" aria-expanded="false" title="Change view">${ICONS.menu}</button>` : ''}
         <span class="more-actions">
           ${csv ? `<button type="button" class="icon-btn" data-act="csv" aria-label="Download data as CSV" title="Download CSV">${ICONS.csv}</button>` : ''}
           ${canExpand ? `<button type="button" class="icon-btn" data-act="expand" aria-label="${t._expanded ? 'Restore size' : 'Expand'}" title="${t._expanded ? 'Restore size' : 'Expand'}">${t._expanded ? ICONS.shrink : ICONS.expand}</button>` : ''}
           ${canPin ? `<button type="button" class="icon-btn${pins.includes(t.type) ? ' is-on' : ''}" data-act="pin" aria-pressed="${pins.includes(t.type)}" aria-label="${pins.includes(t.type) ? 'Unpin' : 'Pin'} this view for the session" title="${pins.includes(t.type) ? 'Unpin' : 'Keep this view in every answer this session'}">${ICONS.pin}</button>` : ''}
           ${canRemove ? `<button type="button" class="icon-btn" data-act="remove" aria-label="Remove tile" title="Remove tile">${ICONS.close}</button>` : ''}
         </span>
+        <button type="button" class="icon-btn" data-pop="why" aria-label="Why this tile?" aria-expanded="false" title="Why this tile?">${ICONS.why}</button>
+        ${hasMenu ? `<button type="button" class="icon-btn" data-pop="menu" aria-label="Change view" aria-expanded="false" title="Change view">${ICONS.menu}</button>` : ''}
       </div>
     </div>
     <div class="tile-body"></div>`;
@@ -671,8 +753,9 @@ function drawTile(tile, t, ctx) {
       body.append(b);
     } else RENDERERS[t.type]?.(body, t, ctx);
     shortenLists(body, t);
+    scrollCues(body);
     if (SOURCE_TILES.includes(t.type) && ctx.spec?.supports_mode !== 'classic' && !(guessPending(ctx.spec) && GUESS_HIDES.includes(t.type))) {
-      body.append(Object.assign(document.createElement('p'), { className: 'tile-source', textContent: sourceLine(ctx.spec) }));
+      body.append(Object.assign(document.createElement('p'), { className: 'tile-source', textContent: sourceLine(ctx.spec, t) }));
     }
     if ((NUMBERS_TILES.includes(t.type) || NUMBERS_VERSIONS.includes(t.preset)) && !(guessPending(ctx.spec) && GUESS_HIDES.includes(t.type))) body.append(numbersTable(t));
     const desc = describeTile(t);
@@ -715,7 +798,7 @@ function drawTile(tile, t, ctx) {
     if (f.offers?.length) {
       const row = document.createElement('div');
       row.className = 'moves';
-      row.append(Object.assign(document.createElement('span'), { className: 'moves-k', textContent: 'Compare views' }));
+      row.append(Object.assign(document.createElement('span'), { className: 'moves-k', textContent: 'Try' }));   // one label for every row of suggestions
       for (const o of f.offers) {
         const on = (o.action === 'toggle' && t.toggles?.[o.toggle]) || (o.action === 'zero' && t._ui?.zero) || (o.action === 'preset' && t.preset === o.preset);
         const b = Object.assign(document.createElement('button'), { type: 'button', className: `chip chip--move${on ? ' is-on' : ''}`, title: o.why || '' });
@@ -732,6 +815,7 @@ function drawTile(tile, t, ctx) {
         });
         row.append(b);
       }
+      opensKey(row);
       note.append(row);
     }
     body.append(note);
@@ -767,6 +851,7 @@ function drawTile(tile, t, ctx) {
       });
       row.append(b);
     }
+    opensKey(row);
     body.append(row);
   }
   const hidden = guessPending(ctx.spec) && GUESS_HIDES.includes(t.type);

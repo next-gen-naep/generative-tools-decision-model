@@ -28,8 +28,8 @@ export function contextView(body, t) {
   const intro = t.depth === 'intro', expert = t.depth === 'expert';
   const ad = Math.abs(c.diff), word = c.diff < 0 ? 'drop' : 'rise';
   const real = c.sig && c.sig !== 'ns';
-  const verdict = real ? `a real ${word} by NAEP's test` : c.sig === 'ns' ? "not a measurable change by NAEP's test" : 'not tested by NAEP';
-  body.append(h(`<p class="gap-head"><b style="font-size:17px">${signed(c.diff)} points</b> in ${esc(p.place)} from ${c.from_year} to ${p.year}, ${verdict}.
+  const verdict = real ? `a measurable ${word} by NAEP's test` : c.sig === 'ns' ? "not a measurable change by NAEP's test" : 'not tested by NAEP';
+  body.append(h(`<p class="gap-head"><b style="font-size:17px">${signed(c.diff, 1)} points</b> in ${esc(p.place)} from ${c.from_year} to ${p.year}, ${verdict}.
     ${p.value != null ? `<span class="muted">Now ${fmt(p.value, t.unit)}.</span>` : ''}</p>`));
   const lv = c.cuts ? c.cuts[1] - c.cuts[0] : null;
   const bars = [
@@ -54,7 +54,7 @@ export function contextView(body, t) {
   const lines = [`The ${word} is about ${pct(es)} of the spread between students${lv ? ` and ${pct(ad / lv)} of the distance from Basic to Proficient` : ''}.`];
   lines.push(real ? `It is ${(ad / c.margin).toFixed(1)} times its margin of error, so sampling alone is unlikely to explain it.`
     : `NAEP doesn't call it a measurable change, so much of it could be sampling error.`);
-  if (!intro) lines.push('An average that moves a few points can still mean many students crossing a cut score, so the levels tool is worth a look too.');
+  if (!intro) lines.push('An average that moves a few points can still mean many students crossing a cut score, so the achievement levels are worth a look too.');
   if (expert) lines.push(`Standardized change (change ÷ student standard deviation): d = ${(c.diff / c.sd).toFixed(2)}.`);
   body.append(h(`<p class="bar-note outcome-note">${lines.join(' ')}</p>
     <div class="bar-note">All bars are in NAEP scale points (0–500). We don't convert points into months or grade levels: NAEP's scale isn't built for that.</div>`));
@@ -62,7 +62,7 @@ export function contextView(body, t) {
 
 // ---------------------------------------------------------------------------------------------------------------
 // Step by step: one bar per change from one assessment to the next. Solid if NAEP's test calls the step real,
-// outlined if it could be chance. Where NAEP's test of a step isn't in the data, an approximate test from the two
+// outlined if it isn't measurable. Where NAEP's test of a step isn't in the data, an approximate test from the two
 // standard errors is used and marked (it leaves out linking error, so it can call a step real that NAEP wouldn't).
 export function stepsView(body, t, ctx) {
   const p = t.props;
@@ -87,7 +87,11 @@ export function stepsView(body, t, ctx) {
   const chance = steps.filter((x) => x.tested && !x.real).length;
   const parts = [up && `${up} up`, down && `${down} down`].filter(Boolean).join(', ');
   const unitW = t.unit === '%' ? 'percentage points' : 'points';
-  body.append(h(`<p class="gap-head">Of ${steps.length} steps for <b>${esc(s.label)}</b>, ${up + down === 0 ? 'none was' : `<b>${up + down}</b> ${up + down === 1 ? 'was' : 'were'}`} a real change by NAEP's test${parts ? ` (${parts})` : ''}${chance ? `; the other ${chance} could be chance` : ''}.</p>`));
+  // whole-number steps can add up to a different total than the other trend views show (−6 against −8): say the
+  // total, and keep a decimal on the bars when the rounded steps don't add up to it
+  const total = P.at(-1).value - P[0].value;
+  const dp = steps.reduce((a, x) => a + Math.round(x.d), 0) !== Math.round(total) ? 1 : 0;
+  body.append(h(`<p class="gap-head">Of ${steps.length} steps for <b>${esc(s.label)}</b>, ${up + down === 0 ? 'none was' : `<b>${up + down}</b> ${up + down === 1 ? 'was' : 'were'}`} a measurable change by NAEP's test${parts ? ` (${parts})` : ''}${chance ? `; the other ${chance} ${chance === 1 ? 'was' : 'were'} not` : ''}. Together they add up to <b>${signed(total, dp)}</b> ${unitW} from ${P[0].year} to ${P.at(-1).year}.</p>`));
   const host = document.createElement('div');
   host.className = 'chart';
   host.style.minHeight = '210px';
@@ -98,7 +102,7 @@ export function stepsView(body, t, ctx) {
     const y = (v) => M.t + (1 - (v + m) / (2 * m)) * (H - M.t - M.b);
     const bw = (W - M.l - M.r) / steps.length, x = (i) => M.l + i * bw;
     const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img',
-      'aria-label': `Change from each assessment to the next for ${s.label}: ${steps.map((x) => `${x.a.year} to ${x.b.year} ${signed(x.d, 1)}${x.real ? ', real' : x.tested ? ', could be chance' : ''}`).join('; ')}` }, host);
+      'aria-label': `Change from each assessment to the next for ${s.label}: ${steps.map((x) => `${x.a.year} to ${x.b.year} ${signed(x.d, 1)}${x.real ? ', measurable' : x.tested ? ', not measurable' : ''}`).join('; ')}` }, host);
     const tick = m > 12 ? 5 : m > 5 ? 2 : 1;
     for (let v = -Math.floor(m / tick) * tick; v <= m; v += tick) {
       el('line', { x1: M.l, x2: W - M.r, y1: y(v), y2: y(v), stroke: v === 0 ? 'var(--ink-2)' : 'var(--grid)', 'stroke-width': v === 0 ? 1.2 : 1 }, svg);
@@ -110,17 +114,17 @@ export function stepsView(body, t, ctx) {
       const x0 = x(i) + bw * 0.18, w = bw * 0.64, top = y(Math.max(0, sp.d)), hgt = Math.max(1.5, Math.abs(y(sp.d) - y(0)));
       el('rect', { x: x0, y: top, width: w, height: hgt, rx: 2, fill: sp.real ? color : 'var(--surface, transparent)', stroke: sp.real ? 'none' : 'var(--ink-2)', 'stroke-width': 1.5, 'stroke-dasharray': sp.real ? null : '3 2' }, svg);
       const lv = el('text', { x: x0 + w / 2, y: sp.d >= 0 ? top - 5 : top + hgt + 13, 'text-anchor': 'middle', class: 'lbl-ink' }, svg);
-      lv.textContent = `${signed(sp.d)}${sp.approx ? '†' : ''}`;
+      lv.textContent = `${signed(sp.d, dp)}${sp.approx ? '†' : ''}`;
       if (!narrow || i % 2 === steps.length % 2 || i === steps.length - 1) { const yl = el('text', { x: x0 + w / 2, y: H - 8, 'text-anchor': 'middle' }, svg); yl.textContent = narrow ? `’${String(sp.b.year).slice(2)}` : sp.b.year; }
       const hit = el('rect', { x: x(i), y: M.t, width: bw, height: H - M.t - M.b, fill: 'transparent' }, svg);
       tipOn(hit, `<b>${esc(s.label)}, ${sp.a.year} to ${sp.b.year}</b><div class="tt-row"><span>Change</span><span>${signed(sp.d, 1)}</span></div>
-        <div>${sp.real ? "A real change by NAEP's test" : sp.tested ? 'Could be chance' : 'Not tested'}${sp.approx ? ' (approximate test)' : ''}</div>`);
+        <div>${sp.real ? "A measurable change by NAEP's test" : sp.tested ? 'Not a measurable change' : 'Not tested'}${sp.approx ? ' (approximate test)' : ''}</div>`);
     });
   });
   const anyApprox = steps.some((x) => x.approx);
-  body.append(h(`<div class="legend"><span class="mk"><i class="sw" style="background:var(--div-pos)"></i>Real rise</span><span class="mk"><i class="sw" style="background:var(--div-neg)"></i>Real drop</span>
-      <span class="mk"><i class="sw sw--outline"></i>Could be chance</span></div>
-    <div class="bar-note">Each bar is the change in ${unitW} from the previous assessment to the year below it.${anyApprox ? " † NAEP's own test of this step isn't in the data; this one uses an approximate test from the two margins of error." : ''} ${t.depth === 'intro' ? 'Small steps up and down are often chance; look for the solid bars.' : 'A run of steps that are each chance can still add up to a real change over a longer span; the trend tool tests each year against the latest.'}</div>`));
+  body.append(h(`<div class="legend"><span class="mk"><i class="sw" style="background:var(--div-pos)"></i>Measurable rise</span><span class="mk"><i class="sw" style="background:var(--div-neg)"></i>Measurable drop</span>
+      <span class="mk"><i class="sw sw--outline"></i>Not measurable</span></div>
+    <div class="bar-note">Each bar is the change in ${unitW} from the previous assessment to the year below it.${dp ? ' Rounded to whole points the bars would not add up to the total, so they keep one decimal.' : ''}${anyApprox ? " † NAEP's own test of this step isn't in the data; this one uses an approximate test from the two margins of error." : ''} ${t.depth === 'intro' ? 'Small steps up and down are often sampling noise; look for the solid bars.' : 'A run of steps that are each not measurable can still add up to a real change over a longer span; Trend over time tests each year against the latest.'}</div>`));
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -186,10 +190,11 @@ export function withinView(body, t, ctx) {
   if (oWin) {
     const other = oWin === A ? B : A, same = oWin === A ? gA : gB, rev = oWin === A ? gB : gA;
     head = `Overall, <b>${esc(oWin.label)}</b> scores ${pts(overallGap)} higher than ${esc(other.label)}. `;
-    if (!same.length && rev.length) head += `But inside student groups the order <b>reverses</b>: ${esc(other.label)} scores higher for ${esc(names(rev))}${gN.length ? `, and the rest are too close to call` : ''}.`;
+    if (!same.length && rev.length && rev.length > gN.length) head += `But inside student groups the order <b>reverses</b>: ${esc(other.label)} scores higher for ${esc(names(rev))}${gN.length ? `, and ${esc(names(gN))} ${gN.length === 1 ? 'is' : 'are'} not measurably different` : ''}.`;
+    else if (!same.length && rev.length) head += `But inside student groups, ${esc(oWin.label)} is <b>not measurably higher for any</b>: ${esc(other.label)} scores higher for ${esc(names(rev))}, and ${esc(names(gN))} ${gN.length === 1 ? 'is' : 'are'} not measurably different. Much of the overall gap comes from who was tested.`;
     else if (!same.length) head += `But inside student groups, <b>none</b> of the differences is measurable. Much of the overall gap comes from who was tested.`;
     else if (rev.length) head += `Inside groups it's mixed: ${esc(oWin.label)} is higher for ${esc(names(same))}, ${esc(other.label)} for ${esc(names(rev))}.`;
-    else head += `${esc(oWin.label)} is also higher inside ${same.length === rows.length ? 'every' : `${same.length} of ${rows.length}`} student group${same.length === 1 ? '' : 's'}${gN.length ? `; ${esc(names(gN))} ${gN.length === 1 ? 'is' : 'are'} too close to call` : ''}.`;
+    else head += `${esc(oWin.label)} is also higher inside ${same.length === rows.length ? 'every' : `${same.length} of ${rows.length}`} student group${same.length === 1 ? '' : 's'}${gN.length ? `; ${esc(names(gN))} ${gN.length === 1 ? 'is' : 'are'} not measurably different` : ''}.`;
   } else {
     head = `Overall, ${esc(A.label)} and ${esc(B.label)} are not measurably different. Inside groups: ${gA.length ? `${esc(A.label)} is higher for ${esc(names(gA))}. ` : ''}${gB.length ? `${esc(B.label)} is higher for ${esc(names(gB))}. ` : ''}${!gA.length && !gB.length ? 'no measurable differences either.' : ''}`;
   }
@@ -198,7 +203,7 @@ export function withinView(body, t, ctx) {
   let lo = Math.min(...all) - 4, hi = Math.max(...all) + 4;
   if (hi - lo < 24) { const mid = (lo + hi) / 2; lo = mid - 12; hi = mid + 12; }
   const pos = (v) => ((v - lo) / (hi - lo)) * 100;
-  const verdict = (gap, sig) => { const x = who(gap, sig); return x ? `<span class="sig-tag hi">${esc(x.label)} higher</span>` : sig === 'ns' ? '<span class="sig-tag">too close to call</span>' : '<span class="sig-tag">not tested</span>'; };
+  const verdict = (gap, sig) => { const x = who(gap, sig); return x ? `<span class="sig-tag hi">${esc(x.label)} higher</span>` : sig === 'ns' ? '<span class="sig-tag">not measurably different</span>' : '<span class="sig-tag">not tested</span>'; };
   const wrap = document.createElement('div');
   wrap.className = 'dots within';
   const line = (label, sub, a, b, gap, sig, cls = '') => {
@@ -217,6 +222,10 @@ export function withinView(body, t, ctx) {
     line(r.label, sh, r.a, r.b, r.gap, r.sig);
   }
   body.append(wrap);
+  // a bigger difference called "not measurably different" beside a smaller measurable one needs a reason
+  const sigGaps = [[overallGap, w.overall_sig], ...rows.map((r) => [r.gap, r.sig])].filter(([g, s]) => g != null && s && s !== 'ns').map(([g]) => Math.abs(g));
+  const oddSig = sigGaps.length && rows.some((r) => r.sig === 'ns' && r.gap != null && Math.abs(r.gap) > Math.min(...sigGaps));
+  const missing = (w.missing || []).map((m) => ` ${esc(m.label)} students are left out because NAEP tested too few of them to report an average in ${esc(A.label)}, ${esc(B.label)} or both.`).join('');
   // a rough reweighting: B's group averages, weighted by A's mix of students (only over the groups shown)
   const cov = rows.filter((r) => r.share_a != null && r.b != null);
   const covered = cov.reduce((s, r) => s + r.share_a, 0);
@@ -227,7 +236,8 @@ export function withinView(body, t, ctx) {
   }
   body.append(h(`<div class="legend"><span class="mk"><i class="sw" style="background:${ca};border-radius:50%"></i>${esc(A.label)}</span><span class="mk"><i class="sw" style="background:${cb}"></i>${esc(B.label)}</span></div>
     <p class="bar-note outcome-note">${intro ? 'Each row compares the same kind of students in the two places.' : `Average scores by race/ethnicity, ${w.year}, with NAEP's test of each difference. Under each group: its share of ${esc(A.label)}'s and ${esc(B.label)}'s tested students.`}${mix}</p>
-    <div class="bar-note">Groups that make up under 2% of both places' students are left out. Comparing within groups is fairer, but not the whole story: students in the same group can still differ in income, language and schooling.</div>`));
+    ${oddSig ? `<div class="bar-note">A bigger difference can be not measurable while a smaller one is: when fewer students of a group were tested, their average is less certain and needs a bigger difference to count.</div>` : ''}
+    <div class="bar-note">Groups that make up under 2% of both places' students are left out.${missing} Comparing within groups is fairer, but not the whole story: students in the same group can still differ in income, language and schooling.</div>`));
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -290,6 +300,12 @@ export function samplesizeView(body, t, ctx) {
     el('line', { x1: x(n), x2: x(n), y1: M.t, y2: H - M.b, stroke: 'var(--ink-2)', 'stroke-dasharray': '2 3' }, svg);
     el('line', { x1: x(L.n), x2: x(L.n), y1: M.t, y2: H - M.b, stroke: 'var(--series-2)', 'stroke-width': 2 }, svg);
     const nl = el('text', { x: x(L.n) - 4, y: M.t + 10, 'text-anchor': 'end', class: 'lbl-ink' }, svg); nl.textContent = `NAEP: ${L.n.toLocaleString()}`;
+    // the shading is a simple random sample; NAEP samples whole schools, so its real margin is wider: draw it on NAEP's line
+    if (L.se) {
+      const rm = 1.96 * L.se;
+      el('line', { x1: x(L.n), x2: x(L.n), y1: y(L.mean + rm), y2: y(L.mean - rm), stroke: 'var(--series-2)', 'stroke-width': 6, 'stroke-linecap': 'round' }, svg);
+      const rl = el('text', { x: x(L.n) - 8, y: y(L.mean + rm) - 6, 'text-anchor': 'end', class: 'lbl-ink halo' }, svg); rl.textContent = `NAEP's real margin ±${rm.toFixed(1)}`;
+    }
     const jr = rng(5);
     for (const d of st.draws.slice(-600)) el('circle', { cx: x(d.n) + (jr() - 0.5) * 6, cy: Math.max(M.t, Math.min(H - M.b, y(d.m))), r: 2.6, fill: 'var(--series-1)', opacity: 0.8 }, svg);
   });
@@ -298,7 +314,7 @@ export function samplesizeView(body, t, ctx) {
   const real = reported ? `NAEP tested <b>${L.n.toLocaleString()}</b> students in ${esc(L.place)} in ${L.year}. A simple random sample that size would give ±${simple.toFixed(1)}; NAEP reports <b>±${reported.toFixed(1)}</b>, because it samples whole schools, and students in the same school tend to score alike.${expert && deff ? ` Design effect about ${deff.toFixed(1)}.` : ''}` : '';
   const halfS = reported ? ` With half as many students (${half.toLocaleString()}), the margin would be about ±${(reported * Math.SQRT2).toFixed(1)}: 1.4 times wider, so smaller differences would stop counting as real.` : '';
   body.append(h(`<p class="bar-note outcome-note">${real}${intro ? '' : halfS}</p>
-    <div class="bar-note">Each dot is one simulated sample's average, drawn from students who spread out like ${esc(L.place)}'s (standard deviation ${L.sd.toFixed(0)}) around an average of ${L.mean.toFixed(0)}. Shaded: where 95% of sample averages land at each sample size.</div>`));
+    <div class="bar-note">Each dot is one simulated sample's average, drawn from students who spread out like ${esc(L.place)}'s (standard deviation ${L.sd.toFixed(0)}) around an average of ${L.mean.toFixed(0)}. Shaded: where 95% of sample averages land at each sample size if students were picked one by one.${L.se ? ` The thick bar on NAEP's line is its real margin, wider than the shading because NAEP picks whole schools.` : ''}</div>`));
 }
 
 // the numbers behind each version, as rows (first row = headers), or null

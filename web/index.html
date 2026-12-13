@@ -35,7 +35,18 @@
                aria-label="Ask a question about NAEP results">
         <button type="submit" class="btn-primary">Ask</button>
       </form>
-      <div class="examples" id="examples" aria-label="Example questions"></div>
+      <section class="ideas" id="ideas" aria-roledescription="carousel" aria-label="Question ideas">
+        <div class="ideas-head">
+          <h2 class="ideas-label">Try asking</h2>
+          <div class="ideas-nav">
+            <button type="button" class="ideas-btn ideas-prev" aria-label="Previous ideas"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg></button>
+            <div class="ideas-dots"></div>
+            <button type="button" class="ideas-btn ideas-next" aria-label="Next ideas"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg></button>
+            <button type="button" class="ideas-btn ideas-pause" aria-pressed="false" aria-label="Pause ideas"><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M5.5 3.5v9M10.5 3.5v9"/></svg><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3.5v9l7-4.5z"/></svg></button>
+          </div>
+        </div>
+        <div class="ideas-track" aria-live="off"></div>
+      </section>
     </section>
 
     <section class="result" id="result" hidden tabindex="-1">

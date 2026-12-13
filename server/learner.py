@@ -28,8 +28,8 @@ UNC_LEVELS = ["exact", "doubts", "names", "technical"]
 # what each uncertainty view shows, for the person to see and change (the support control on the page)
 UNC_VIEWS = {
     "exact": ("Counts", "A sentence counting 20 new samples, with plausible lines to play"),
-    "doubts": ("Chance band", "The chance band, with plausible lines"),
-    "names": ("Significance", "The chance band and NAEP's significance marks"),
+    "doubts": ("Margin of error", "Each year's margin of error, with plausible lines"),
+    "names": ("Measurable change", "Each year's margin of error and NAEP's test marks"),
     "technical": ("Standard errors", "Band, marks, the change's standard error and z"),
 }
 UNC_NOTES = {

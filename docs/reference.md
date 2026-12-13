@@ -129,9 +129,11 @@ ever clipped or scrolls; tiles in a row stay aligned. Long rank lists show the f
 their cell (the tile map scales to the cell's height as well as its width). Expand gives a tile the full width and three rows.
 
 Views Von rates between 0.25 and 0.5 don't get a tile; they appear as "Add a view"
-chips above the bento, and clicking one adds it. The home page groups example questions
-by what they show: the layouts, the literacy levels and coaching, the misreadings it
-catches, and chart and concept questions.
+chips above the bento, and clicking one adds it. The home page shows three suggested
+questions at a time and rotates through six sets. Each set has a plain question, one that
+opens a particular tool, and one built on a common wrong assumption. The rotation stops
+while the pointer or keyboard focus is on it, when the person pauses it or picks a set,
+and for anyone whose system asks for reduced motion.
 
 ## Speed
 

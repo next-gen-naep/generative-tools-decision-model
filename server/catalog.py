@@ -156,7 +156,8 @@ OTHER_CITIES = {
 }
 TERRITORIES = ["guam", "u.s. virgin islands", "us virgin islands", "virgin islands", "american samoa",
                "northern mariana islands"]
-NATIONAL = {"NP": "National public", "NT": "Nation", "NL": "Large city"}
+# "U.S. public schools" reads as a place in a sentence ("higher than U.S. public schools"); NAEP's own name is "National public"
+NATIONAL = {"NP": "U.S. public schools", "NT": "Nation", "NL": "Large city"}
 JURIS = {**NATIONAL, **STATES, **DISTRICTS}
 
 INTENTS = {
@@ -183,7 +184,7 @@ VIEWS = {
                 "context": ("How big is it?", "The change set against its margin of error, the spread of students and the levels")},
     "trend": {"glance": ("Quick look", "The direction at a glance"),
               "explore": ("Explore years", "Pick a starting year and compare each year with it"),
-              "rigorous": ("Real change?", "Which changes NAEP finds statistically significant"),
+              "rigorous": ("Measurable change?", "Which changes NAEP's test finds measurable (statistically significant)"),
               "compare": ("Side by side", "Several places or groups on one chart"),
               "slope": ("Start and end", "How much each one changed from the first year to the last"),
               "steps": ("Step by step", "Each change from one assessment to the next, and whether it was real")},
@@ -260,7 +261,7 @@ TILES = {
         "presets": {
             "bars": "Simple side-by-side bars of the latest results",
             "ranked": "Bars sorted from highest to lowest",
-            "significance": "Bars that mark which differences are statistically significant",
+            "significance": "Bars that mark which differences NAEP's test finds measurable",
             "dots": "Dots on one shared scale, for seeing how close results are",
             "difference": "How far each one is above or below the main place or group",
         },
@@ -375,7 +376,7 @@ SUPPORTS = {
     "significance": {
         "title": "Statistically significant?",
         "ask": "Could the reader mistake a small or non-significant difference for a real change?",
-        "text": "NAEP is a sample, so every result has a margin of error. A difference is only reported as higher or lower when it is statistically significant; differences that look large may not be.",
+        "text": "NAEP is a sample, so every result has a margin of error. A difference is only reported as higher or lower when NAEP's test finds it measurable (statistically significant); differences that look large may not be.",
         "attach": ["trend", "compare", "keystat"],
     },
     "suppression": {
@@ -414,7 +415,7 @@ SUPPORTS = {
     "state_comparisons": {
         "title": "Comparing states fairly",
         "ask": "Does the question compare states with each other?",
-        "text": "States differ in student populations and in how many students with disabilities and English learners are included. Check significance before calling one state ahead of another.",
+        "text": "States differ in student populations and in how many students with disabilities and English learners are included. Check NAEP's test before calling one state ahead of another.",
         "attach": ["compare", "map"],
         "when": "multi_state",
     },
@@ -765,10 +766,10 @@ TOOL_GUIDE = {
         "rigorous": "Each dot is one assessment year. A filled dot differs measurably from the latest year by NAEP's own test; a hollow one doesn't. The shaded box is measured from the starting year.",
         "compare": "Each line is one place or group. Lines a few points apart are often not measurably different, so check NAEP's test before ranking them.",
         "slope": "Each line joins a result's first and latest year, so its slant shows how much it changed.",
-        "steps": "Each bar is the change from one assessment to the next. A solid bar is a step NAEP finds real; an outlined one could be chance.",
+        "steps": "Each bar is the change from one assessment to the next. A solid bar is a step NAEP's test finds measurable; an outlined one isn't.",
     },
     "compare": {
-        "bars": "Each bar is one result, drawn from zero so the lengths compare fairly. Small differences are often not statistically significant; the note says which are.",
+        "bars": "Each bar is one result, drawn from zero so the lengths compare fairly. Small differences are often not measurable by NAEP's test; the note says which are.",
         "ranked": "Each bar is one result, sorted from highest to lowest and drawn from zero. A higher place is not always a measurably higher one; the note says which are.",
         "significance": "Bars are sorted from highest to lowest. ▲ and ▼ mark results NAEP finds measurably higher or lower than the first place named; = means no measurable difference.",
         "dots": "Each dot is one result and the line through it is its margin of error. NAEP's test, not whether the lines overlap, decides whether two results differ.",
