@@ -233,6 +233,11 @@ export function withinView(body, t, ctx) {
   if (covered >= 80 && B.value != null && A.value != null) {
     const adj = cov.reduce((s, r) => s + r.share_a * r.b, 0) / covered;
     mix = ` If ${esc(B.label)}'s students had ${esc(A.label)}'s mix of groups, its average would be roughly <b>${adj.toFixed(0)}</b>, against ${esc(A.label)}'s ${A.value.toFixed(0)} (a rough estimate from the groups shown).`;
+    // advanced: the same reweighting as a direct standardization, with the share of the gap it accounts for
+    if (t.depth === 'expert' && overallGap) {
+      const after = A.value - adj, share = 1 - after / overallGap;
+      mix += ` Directly standardized to ${esc(A.label)}'s mix (over ${covered.toFixed(0)}% of its students), the gap goes from ${signed(overallGap, 1)} to ${signed(after, 1)} points${share > 0 && share <= 1 ? `: the mix of students accounts for about ${Math.round(share * 100)}% of it` : ''}. NAEP's tests of each group's gap use standard errors that aren't in this data.`;
+    }
   }
   body.append(h(`<div class="legend"><span class="mk"><i class="sw" style="background:${ca};border-radius:50%"></i>${esc(A.label)}</span><span class="mk"><i class="sw" style="background:${cb}"></i>${esc(B.label)}</span></div>
     <p class="bar-note outcome-note">${intro ? 'Each row compares the same kind of students in the two places.' : `Average scores by race/ethnicity, ${w.year}, with NAEP's test of each difference. Under each group: its share of ${esc(A.label)}'s and ${esc(B.label)}'s tested students.`}${mix}</p>

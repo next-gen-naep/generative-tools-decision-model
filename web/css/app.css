@@ -576,3 +576,6 @@ details.numbers .table-wrap { max-height: 260px; overflow: auto; margin-top: 6px
 .table-wrap.scrolls:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .table-wrap.scrolls tbody th[scope="row"], .table-wrap.scrolls thead tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--surface); }
 .moves-note { font-size: 11px; color: var(--muted); }
+.answer-tech { font-size: 13px; color: var(--ink-2); margin: 8px 0 0; max-width: 75ch; }
+.cell-se { color: var(--muted); font-size: 11px; }
+.rank-no { display: inline-block; min-width: 1.6em; color: var(--muted); font-variant-numeric: tabular-nums; }

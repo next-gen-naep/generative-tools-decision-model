@@ -1920,7 +1920,11 @@ def compose(prompt, force_tiles=(), engine=None, overrides=None, history=None, s
     cap = {"guided": 3, "standard": 4, "advanced": 3}[q["support"]]
     # the data's own cards first, then the question's; at most two open by default, the rest folded
     must = sorted([s for s in sup if sup[s]["p"] >= 0.99], key=lambda s: not sup[s].get("data"))
-    chosen_supports = must + [s for s in sorted(sup, key=lambda s: -sup[s]["p"]) if s not in must and sup[s]["p"] >= threshold]
+    # a caution about the data itself, not a reading lesson, keeps the standard bar at every level: an expert comparing
+    # states still needs to know the states test different students
+    caution = {"state_comparisons"}
+    chosen_supports = must + [s for s in sorted(sup, key=lambda s: -sup[s]["p"]) if s not in must
+                              and sup[s]["p"] >= (min(threshold, SUPPORT_ON) if s in caution else threshold)]
     chosen_supports = chosen_supports[:max(cap, len(must))]
     if q["intent"] == "definition":
         scores["supports"]["p"] = max(scores["supports"]["p"], 0.9)
@@ -2632,6 +2636,9 @@ def _tile(tid, q, d, facts, a1, scores, sids, sup, links, a2, fups):
         base["props"] = {"series": series, "focus": series[0]["key"] if by_group else q["focus"], "show": show,
                          "latest": q["latest"], "years": q["years"], "pandemic_years": [2019, 2022],
                          "axis_note": LR.axis_note(q.get("vis"))}
+        # "Side by side" with one line draws the same chart as "Explore years": offer it only with two or more
+        if len(series) < 2 and base["preset"] != "compare":
+            base["presets"] = {k: v for k, v in base["presets"].items() if k != "compare"}
         u, chg = q.get("unc") or {}, next((x for x in (facts.get("_fl") or []) if x.get("id") == "change"), None)
         base["props"]["unc"] = {
             # plausible lines (HOPs) for "is it real?" questions and for novices (Kale et al. 2019)
@@ -2682,10 +2689,13 @@ def _tile(tid, q, d, facts, a1, scores, sids, sup, links, a2, fups):
         rows_ = d.get("districts", [])
         L, R = q["latest"], q["ref"]
         cur = {r["juris"]: r for r in rows_ if r["year"] == L}
-        old = {r["juris"]: r["value"] for r in rows_ if r["year"] == R}
+        old = {r["juris"]: r for r in rows_ if r["year"] == R}
+        # standard errors for both years and for large cities, so the advanced level can show each difference's margin
         base["props"] = {"items": [{"key": j, "label": r["juris_label"], "value": r["value"], "se": r.get("se"),
-                                    "ref_value": old.get(j) if R != L else None} for j, r in cur.items() if j in C.DISTRICTS],
-                         "large_city": cur.get("NL", {}).get("value"), "year": L, "ref_year": R if R != L else None,
+                                    "ref_value": (old.get(j) or {}).get("value") if R != L else None,
+                                    "ref_se": (old.get(j) or {}).get("se") if R != L else None} for j, r in cur.items() if j in C.DISTRICTS],
+                         "large_city": cur.get("NL", {}).get("value"), "large_city_se": cur.get("NL", {}).get("se"),
+                         "year": L, "ref_year": R if R != L else None,
                          "highlight": [j for j in q["juris"] if j in C.DISTRICTS]}
         if R == L:
             base["presets"] = {k: v for k, v in base["presets"].items() if k != "change"}

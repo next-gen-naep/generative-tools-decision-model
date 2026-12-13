@@ -421,18 +421,23 @@ export function districts(body, t, ctx) {
       <i class="rk-dot" style="left:${pos(r.value)}%"></i>${p.large_city != null ? `<i class="rk-ref" style="left:${pos(p.large_city)}%"></i>` : ''}</div>
       <span class="rk-val">${fmt(r.value, t.unit, true)}${expert && r.se ? `<span class="rk-se"> ±${(1.96 * r.se).toFixed(1)}</span>` : ''}</span></div>`).join('');
   } else {
-    const m = Math.max(1, ...rows.map((r) => Math.abs(r.v)));
+    // advanced: each difference's margin of error from both standard errors (NAEP's own test isn't in this data)
+    const dse = (r) => (mode === 'vs_large_city' ? (r.se && p.large_city_se != null ? Math.hypot(r.se, p.large_city_se) : null) : (r.se && r.ref_se ? Math.hypot(r.se, r.ref_se) : null));
+    rows.forEach((r) => { r.me = expert && dse(r) ? 1.96 * dse(r) : null; });
+    const m = Math.max(1, ...rows.map((r) => Math.abs(r.v) + (r.me || 0)));
     html = rows.map((r) => `<div class="diff-row rk-row ${hl.has(r.key) ? 'hl' : ''}" data-k="${r.key}"><span class="name">${esc(r.label)}</span>
-      <div class="diff-track"><span class="zero"></span><i style="${r.v >= 0 ? 'left:50%' : `left:${50 - (Math.abs(r.v) / m) * 50}%`};width:${(Math.abs(r.v) / m) * 50}%;background:var(--muted-mark)"></i></div>
-      <span class="rk-val">${r.v > 0 ? '+' : r.v < 0 ? '−' : ''}${Math.abs(r.v).toFixed(1)}</span></div>`).join('');
+      <div class="diff-track"><span class="zero"></span><i style="${r.v >= 0 ? 'left:50%' : `left:${50 - (Math.abs(r.v) / m) * 50}%`};width:${(Math.abs(r.v) / m) * 50}%;background:var(--muted-mark)"></i>${r.me ? `<b class="ci" style="left:${50 + ((r.v - r.me) / m) * 50}%;width:${(2 * r.me / m) * 50}%"></b>` : ''}</div>
+      <span class="rk-val">${r.v > 0 ? '+' : r.v < 0 ? '−' : ''}${Math.abs(r.v).toFixed(1)}${r.me ? `<span class="rk-se"> ±${r.me.toFixed(1)}</span>` : ''}</span></div>`).join('');
   }
   // grey either way: these differences aren't tested, so red, blue or the blue used for rises elsewhere would claim too much
   const ref = mode === 'rank' && p.large_city != null ? `<div class="legend"><span class="mk"><i class="sw-line"></i>Large-city average, ${fmt(p.large_city, t.unit, true)}</span><span class="mk"><i class="sw-range"></i>margin of error</span></div>` : '';
   body.append(h(`${ref}<div class="ranks${expert && mode === 'rank' ? ' ranks--se' : ''}" style="max-height:330px">${html}</div>`));
   const lcTied = mode === 'rank' && p.large_city != null ? rows.filter((r) => r.se && Math.abs(r.value - p.large_city) < 1.96 * r.se).length : 0;
+  const crossing = rows.filter((r) => r.me && Math.abs(r.v) < r.me).length, withMe = rows.filter((r) => r.me).length;
+  const meNote = expert && withMe ? ` Thin lines and ± are each difference's margin of error, ±1.96 × √(SE₁² + SE₂²); ${crossing} of ${withMe} cross zero, a rough sign that the difference may not be measurable. NAEP's own test, which also counts how the samples overlap, isn't in this data.` : '';
   const note = mode === 'rank' ? `${p.year}. Each bar is a district's margin of error.${expert ? ` Margins are ±1.96 standard errors. ${lcTied} of ${rows.length} districts have the large-city average inside their margin (a rough check; NAEP's own tests are in Comparison).` : ''}`
-    : mode === 'vs_large_city' ? `${p.year}. Difference from large city (${fmt(p.large_city, t.unit, true)}); not tested for significance here.`
-      : `Change from ${p.ref_year} to ${p.year}; districts that joined later are left out.`;
+    : mode === 'vs_large_city' ? `${p.year}. Difference from large city (${fmt(p.large_city, t.unit, true)}); not tested by NAEP here.${meNote}`
+      : `Change from ${p.ref_year} to ${p.year}; districts that joined later are left out.${meNote}`;
   const sortedBy = mode === 'rank' ? 'average score' : mode === 'vs_large_city' ? 'difference from large city' : 'change';
   body.append(h(`<div class="bar-note">Sorted by ${sortedBy}, highest first. ${note} Click a district to add it.</div>`));
   body.querySelectorAll('.rk-row').forEach((row) => {

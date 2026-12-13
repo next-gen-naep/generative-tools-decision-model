@@ -761,8 +761,8 @@ TOOL_GUIDE = {
     # one line per version, describing only the marks that version draws; overlap never settles a difference, so
     # every line that mentions ranges points to NAEP's own test (the overlap rule misleads: Schenker & Gentleman 2001)
     "trend": {
-        "glance": "The line joins the average from each assessment year. The shaded box marks results within chance of the first year: a later year inside it is not a measurable change.",
-        "explore": "Each dot is one assessment year. Pick a starting year: the shaded box marks results within chance of it, so a later dot inside the box is not a measurable change.",
+        "glance": "The line joins the average from each assessment year. The shaded box marks results within the margin of error of the first year: a later year inside it is not a measurable change.",
+        "explore": "Each dot is one assessment year. Pick a starting year: the shaded box marks results within the margin of error of it, so a later dot inside the box is not a measurable change.",
         "rigorous": "Each dot is one assessment year. A filled dot differs measurably from the latest year by NAEP's own test; a hollow one doesn't. The shaded box is measured from the starting year.",
         "compare": "Each line is one place or group. Lines a few points apart are often not measurably different, so check NAEP's test before ranking them.",
         "slope": "Each line joins a result's first and latest year, so its slant shows how much it changed.",
@@ -773,7 +773,7 @@ TOOL_GUIDE = {
         "ranked": "Each bar is one result, sorted from highest to lowest and drawn from zero. A higher place is not always a measurably higher one; the note says which are.",
         "significance": "Bars are sorted from highest to lowest. ▲ and ▼ mark results NAEP finds measurably higher or lower than the first place named; = means no measurable difference.",
         "dots": "Each dot is one result and the line through it is its margin of error. NAEP's test, not whether the lines overlap, decides whether two results differ.",
-        "difference": "Each bar is how far a result is above or below the first place named, with its margin of error. Grey bars are differences NAEP doesn't call significant.",
+        "difference": "Each bar is how far a result is above or below the first place named, with its margin of error. Grey bars are differences NAEP's test doesn't find measurable.",
     },
     "gap": {
         "line": "The line is the distance between the two groups in each year. A filled dot means that year's gap differs measurably from the latest.",
@@ -801,7 +801,21 @@ TOOL_GUIDE = {
         "samplesize": "Each dot is one student drawn at random. The black line is the sample's average; draw again and watch how much it moves at each sample size.",
         "shrinkage": "Each state's result is pulled toward the average, more when its result is less precise. Ranks that change were less certain than they looked.",
     },
+    "answer": {
+        "plain": "This is the answer in words. The tools below show the numbers behind it; the ? on each one says why it was picked.",
+        "technical": "This is the answer with its statistics: the ± is the margin of error, and \"measurable\" means NAEP's test finds the difference real.",
+    },
+    "table": {
+        "compact": "Each row is a place or group and each column a year; the numbers are average scores. ‡ means NAEP tested too few students to report.",
+        "full": "Each row is a place or group and each column a year. A * marks a year NAEP's test finds measurably different from the latest one.",
+    },
+    "methods": {"list": "Each link opens NAEP's own explanation. Start with how schools and students are picked: it is why every result has a margin of error."},
+    "supports": {"cards": "Each card explains one thing that often trips readers up with results like these. Open the others below it."},
+    "grow": {"coach": "A next question to try, picked from what your question took for granted. Press Ask to see its answer."},
+    "followups": {"chips": "Each button asks a related question about the same data. Press one to see its answer."},
     "keystat": {
+        "single": "The big number is the average score. The ± is its margin of error: the true average is very likely within that many points.",
+        "change": "The arrow and number are the change since the year named. The words say whether NAEP's test finds the change measurable.",
         "context": "Each bar is a yardstick on the same scale as the change: its margin of error, the spread of students, and the distance between achievement levels.",
     },
     "who": {
@@ -810,11 +824,11 @@ TOOL_GUIDE = {
     },
     "districts": {
         "rank": "Each dot is a district's result and the line its margin of error. NAEP's test, not whether the lines overlap, decides whether two districts differ.",
-        "vs_large_city": "Each bar is how far a district is above or below the large-city average. These differences aren't tested for significance here.",
-        "change": "Each bar is how much a district changed since the starting year. These changes aren't tested for significance here.",
+        "vs_large_city": "Each bar is how far a district is above or below the large-city average. NAEP doesn't test these differences here.",
+        "change": "Each bar is how much a district changed since the starting year. NAEP doesn't test these changes here.",
     },
     "map": {
-        "rank": "Darker states scored higher. Neighbouring shades are often not statistically different, so the order is less certain than it looks.",
+        "rank": "Darker states scored higher. Neighbouring shades are often not measurably different, so the order is less certain than it looks.",
         "vs_national": "Each shade is NAEP's own test of a state against the nation: ▲ above, ▼ below, and a neutral tile means no measurable difference.",
         "change": "Each shade is NAEP's own test of a state's change since the starting year: ▲ up, ▼ down, and a neutral tile means no measurable change.",
         "vs_state": "Each shade is NAEP's own test of a state against the one you chose: ▲ higher, ▼ lower, and a neutral tile means no measurable difference.",

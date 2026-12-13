@@ -44,6 +44,17 @@ function hopsControls(body, host, pts, color, onPlay, autoplay) {
 }
 
 const SIG_WORD = { higher: 'higher', lower: 'lower', ns: 'not measurably different' };
+// advanced: the 90th–10th spread then and now for each place, with the standard deviation it implies if scores are
+// roughly normal (SD ≈ (P90 − P10) / 2.563); NAEP's own tests of percentiles aren't in this data
+function spreadStats(p, y0) {
+  const parts = p.places.map((pl) => {
+    const a = pl.points.find((q) => q.year === y0), b = pl.points.find((q) => q.year === p.latest);
+    if (a?.p10 == null || a?.p90 == null || b?.p10 == null || b?.p90 == null) return null;
+    const s0 = a.p90 - a.p10, s1 = b.p90 - b.p10;
+    return `${esc(pl.label)}: ${s0.toFixed(1)} in ${y0} to ${s1.toFixed(1)} in ${p.latest} (${sgn(s1 - s0, 1)}; standard deviation about ${(s0 / 2.563).toFixed(1)} to ${(s1 / 2.563).toFixed(1)})`;
+  }).filter(Boolean);
+  return parts.length ? `Spread from the 10th to the 90th percentile, in points. ${parts.join('. ')}. The standard deviation assumes roughly normal scores, and NAEP's tests of percentile changes aren't in this data.` : '';
+}
 
 export const RENDERERS = {
   uncertainty, simulate, districts,
@@ -53,6 +64,8 @@ export const RENDERERS = {
     if (p.guard?.length) body.append(h(`<div class="answer-guard">${p.guard.map((g) => `<p>${esc(g)}</p>`).join('')}</div>`));
     body.append(h(`<p class="answer-text${txt.length > 260 ? ' is-long' : ''}">${esc(txt)}</p>${p.context ? `<p class="answer-context">${esc(p.context)}</p>` : ''}` +
       `${p.meaning ? `<p class="answer-meaning">${esc(p.meaning)}</p>` : ''}${p.checked ? `<p class="answer-checked">${esc(p.checked)}</p>` : ''}`));
+    // advanced: the same answer in statistical terms, under the plain one (standard errors, the test's verdict)
+    if (t.depth === 'expert' && t.preset !== 'technical' && p.technical && p.technical !== txt) body.append(h(`<p class="answer-tech"><b>In statistical terms:</b> ${esc(p.technical)}</p>`));
   },
 
   keystat(body, t, ctx) {
@@ -200,12 +213,13 @@ export const RENDERERS = {
       body.append(compareAlt(items, t, p, ctx));
       return;
     }
-    for (const it of items) {
+    const ranked = t.preset === 'ranked';   // the ranked version numbers each place, so it says more than sorted bars
+    for (const [ri, it] of items.entries()) {
       const isFocus = it.key === p.focus;
       const w = it.value === null ? 0 : ((it.value - floor) / (max - floor)) * 100;
       const color = p.dimension === 'places' ? ctx.color(it.key) : isFocus ? 'var(--series-1)' : 'var(--seq-250)';
       const sig = sigMode && !isFocus && it.sig ? `<span class="sig-tag ${it.sig === 'higher' ? 'hi' : it.sig === 'lower' ? 'lo' : ''}">${it.sig === 'higher' ? '▲' : it.sig === 'lower' ? '▼' : '='}</span>` : '';
-      const row = h(`<div class="bar-row ${isFocus ? 'focus' : ''}"><span class="name" title="${esc(it.label)}">${esc(it.label)}</span>
+      const row = h(`<div class="bar-row ${isFocus ? 'focus' : ''}"><span class="name" title="${esc(it.label)}">${ranked && it.value !== null ? `<span class="rank-no">${ri + 1}</span>` : ''}${esc(it.label)}</span>
         <div class="bar-track"><div class="bar-fill" style="width:${w.toFixed(1)}%;background:${color}"></div></div>
         <span class="bar-val">${fmt(it.value, t.unit, true)}${sig}</span></div>`).firstChild;
       row.addEventListener('pointermove', (e) => showTip(`<b>${esc(it.label)}</b><div class="tt-row"><span>${p.year}</span><span>${fmt(it.value, t.unit, true)}</span></div>` +
@@ -216,7 +230,7 @@ export const RENDERERS = {
     body.append(wrap);
     const axisNote = t.unit === '%' ? '' : ' Bars start at zero, so small differences look small.';
     const where = p.dimension === 'groups' ? `${esc(p.place)}, ` : '';
-    body.append(h(`<div class="bar-note">${sorted ? 'Sorted by value, highest first. ' : ''}${where}${p.year}.${axisNote}${sigMode ? ` ▲▼ measurably higher/lower than ${esc(p.focus_label)}; = not measurably different.` : ''}</div>`));
+    body.append(h(`<div class="bar-note">${sorted ? 'Sorted by value, highest first. ' : ''}${ranked ? "The numbers are each place's position by its average; places NAEP's test can't tell apart could trade places. " : ''}${where}${p.year}.${axisNote}${sigMode ? ` ▲▼ measurably higher/lower than ${esc(p.focus_label)}; = not measurably different.` : ''}</div>`));
   },
 
   map(body, t, ctx) {
@@ -332,7 +346,8 @@ export const RENDERERS = {
       const said = lo != null && hi != null ? (lo < hi - 2 ? `In ${esc(f.pl.label)}, low performers (10th percentile) changed by ${sg(lo)} and high performers (90th) by ${sg(hi)}: in these numbers the bottom lost more ground, so the spread looks wider, but these changes weren't tested for significance.`
         : hi < lo - 2 ? `In ${esc(f.pl.label)}, high performers (90th percentile) changed by ${sg(hi)} and low performers (10th) by ${sg(lo)}: in these numbers the top lost more ground, so the spread looks narrower, but these changes weren't tested for significance.`
         : `In ${esc(f.pl.label)}, low and high performers changed by about the same amount.`) : '';
-      body.append(h(`<p class="gap-head">${said}</p><div class="bar-note">Change in each percentile's score from ${y0} to ${p.latest}. NAEP's significance tests for percentiles aren't shown here, so treat changes of a few points with care.</div>`));
+      body.append(h(`<p class="gap-head">${said}</p><div class="bar-note">Change in each percentile's score from ${y0} to ${p.latest}. NAEP's tests of percentile changes aren't shown here, so treat changes of a few points with care.</div>`));
+      if (t.depth === 'expert') body.append(h(`<div class="bar-note">${spreadStats(p, y0)}</div>`));
     } else if (t.preset === 'trend') {
       const focus = p.places[0];
       // the lightest line still meets 3:1 against the card (WCAG 1.4.11)
@@ -343,6 +358,7 @@ export const RENDERERS = {
       requestAnimationFrame(() => lineChart(host, { series, unit: '', focus: 'p50', mode: 'explore', latest: p.latest, aria: 'Percentiles over time', direct: true, labelChange: true }));
       body.append(h(`<div class="legend">${series.map((x) => `<span class="mk"><i class="sw" style="background:${x.color}"></i>${x.label}</span>`).join('')}<span class="mk muted">percentile</span></div>
         <div class="bar-note">${esc(focus.label)}. Each line ends with its change since ${p.years[0]}. Did low performers (10th percentile) and high performers (90th) move together?</div>`));
+      if (t.depth === 'expert') body.append(h(`<div class="bar-note">${spreadStats(p, p.years[0])}</div>`));
     } else {
       requestAnimationFrame(() => spreadChart(host, { places: p.places, year: p.latest, colorOf: ctx.color, focus: p.focus }));
       body.append(h(`<div class="bar-note">${p.latest}. Box = middle half of students (25th–75th percentile); whiskers reach the 10th and 90th.</div>`));
@@ -414,15 +430,16 @@ export const RENDERERS = {
   table(body, t) {
     const p = t.props;
     const years = t.preset === 'compact' ? p.years.slice(-3) : p.years;
-    const full = t.preset === 'full';
+    const full = t.preset === 'full', expert = t.depth === 'expert';
     const suppressed = p.series.some((s) => years.some((y) => { const pt = s.points.find((q) => q.year === y); return pt && pt.value == null; }));
     const rows = p.series.map((s) => `<tr><th scope="row">${esc(s.label)}</th>${years.map((y) => {
       const pt = s.points.find((q) => q.year === y);
       const star = full && pt && pt.latest_vs && pt.latest_vs !== 'ns' && y !== p.latest ? '*' : '';
-      return `<td>${pt ? fmt(pt.value, t.unit, true) : '—'}${star}</td>`;
+      const se = expert && pt?.se != null && pt.value != null ? `<span class="cell-se"> (${pt.se.toFixed(1)})</span>` : '';
+      return `<td>${pt ? fmt(pt.value, t.unit, true) : '—'}${star}${se}</td>`;
     }).join('')}</tr>`).join('');
     body.append(h(`<div class="table-wrap"><table class="data"><thead><tr><td></td>${years.map((y) => `<th scope="col">${y}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>
-      <div class="table-note">${esc(t.stat_label)}.${suppressed ? ' ‡ Reporting standards not met.' : ''}${full ? ` * Measurably different from ${p.latest} by NAEP's test.` : ''}</div>`));
+      <div class="table-note">${esc(t.stat_label)}.${suppressed ? ' ‡ Reporting standards not met.' : ''}${full ? ` * Measurably different from ${p.latest} by NAEP's test.` : ''}${expert ? ' Standard errors in parentheses; the margin of error is about 1.96 times the standard error.' : ''}</div>`));
   },
 
   who(body, t, ctx) {
@@ -430,7 +447,8 @@ export const RENDERERS = {
     const p = t.props;
     if (t.preset === 'within' && p.within) { withinView(body, t, ctx); return; }
     if (!p.places?.length) { body.append(h('<p class="bar-note">Who was tested isn\'t available for this selection.</p>')); return; }
-    const pct = (v) => (v === null || v === undefined ? '‡' : `${Math.round(v)}%`);
+    const expert = t.depth === 'expert';
+    const pct = (v) => (v === null || v === undefined ? '‡' : `${expert ? v.toFixed(1) : Math.round(v)}%`);
     // a fixed 0-100% track, so 18% looks like 18% rather than filling the bar
     const bar = (v) => `<span class="who-bar" title="0 to 100%"><i style="width:${v == null ? 0 : Math.min(100, v)}%"></i></span>`;
     // the race/ethnicity mix sits under each place's name, so on a phone it isn't pushed off the right edge
@@ -441,6 +459,10 @@ export const RENDERERS = {
     }).join('');
     body.append(h(`<div class="table-wrap"><table class="data who"><thead><tr><th></th><th>Students with disabilities</th><th>English learners</th></tr></thead><tbody>${rows}</tbody></table></div>
       <div class="bar-note">Share of tested students, ${p.year}; each bar runs from 0 to 100%. Under each name: its tested students by race/ethnicity (groups of 5% or more). Places that test different students can differ for that reason alone. Exclusion and accommodation rates: <a href="${esc(p.inclusion_url)}" target="_blank" rel="noopener">NAEP inclusion</a>.</div>`));
+    if (expert && p.places.length >= 2) {
+      const [a, b] = p.places, d = (k) => (a[k] != null && b[k] != null ? `${sgn(a[k] - b[k], 1)} points` : 'not available');
+      body.append(h(`<div class="bar-note">${esc(a.label)} minus ${esc(b.label)}: students with disabilities ${d('swd')}, English learners ${d('ell')}. These are NAEP's weighted shares of each place's tested students; their standard errors aren't in this data, so treat differences of a point or two with care.</div>`));
+    }
   },
 
   supports(body, t, ctx) {
@@ -457,6 +479,8 @@ export const RENDERERS = {
 
   methods(body, t) {
     body.append(h(`<ul class="links">${t.props.links.map((l) => `<li><a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)}</a></li>`).join('')}</ul>`));
+    // advanced: the statistics behind every test in this app, in one place
+    if (t.depth === 'expert') body.append(h(`<div class="bar-note">How NAEP's tests work: each average comes from plausible values, its standard error from jackknife replicate weights, and a comparison across years adds linking error. Tests are two-sided at the 5% level; comparisons of many places are adjusted for the number of comparisons (the Benjamini–Hochberg procedure).</div>`));
   },
 
   grow(body, t, ctx) {
